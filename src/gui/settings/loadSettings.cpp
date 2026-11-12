@@ -153,6 +153,9 @@ void FurnaceGUI::readConfig(DivConfig& conf, FurnaceGUISettingGroups groups) {
     settings.allowEditDocking=conf.getBool("allowEditDocking",1);
 #ifndef FLATPAK_WORKAROUNDS
     settings.sysFileDialog=conf.getBool("sysFileDialog",SYS_FILE_DIALOG_DEFAULT);
+#ifdef __EMSCRIPTEN__
+    settings.sysFileDialog=false; // navegador: sempre o seletor interno
+#endif
 #endif
     settings.displayAllInsTypes=conf.getBool("displayAllInsTypes",0);
 
