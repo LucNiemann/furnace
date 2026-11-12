@@ -6,7 +6,7 @@
 #include <nfd.h>
 #elif defined(ANDROID)
 #include <SDL.h>
-#elif (!defined(SUPPORT_XP) || !defined(_WIN32))
+#elif ((!defined(SUPPORT_XP) || !defined(_WIN32)) && !defined(__EMSCRIPTEN__))
 #include "../../extern/pfd-fixed/portable-file-dialogs.h"
 #endif
 
@@ -175,7 +175,7 @@ bool FurnaceGUIFileDialog::openLoad(String header, std::vector<String> filter, S
     jniEnv->DeleteLocalRef(class_);
     jniEnv->DeleteLocalRef(activity);
     return true;
-#elif (!defined(SUPPORT_XP) || !defined(_WIN32))
+#elif ((!defined(SUPPORT_XP) || !defined(_WIN32)) && !defined(__EMSCRIPTEN__))
     dialogO=new pfd::open_file(header,path,filter,allowMultiple?(pfd::opt::multiselect):(pfd::opt::none));
     hasError=!pfd::settings::available();
 #else
@@ -265,7 +265,7 @@ bool FurnaceGUIFileDialog::openSave(String header, std::vector<String> filter, S
     jniEnv->DeleteLocalRef(class_);
     jniEnv->DeleteLocalRef(activity);
     return true;
-#elif (!defined(SUPPORT_XP) || !defined(_WIN32))
+#elif ((!defined(SUPPORT_XP) || !defined(_WIN32)) && !defined(__EMSCRIPTEN__))
     dialogS=new pfd::save_file(header,path,filter);
     hasError=!pfd::settings::available();
 #else
@@ -307,7 +307,7 @@ bool FurnaceGUIFileDialog::openSelectDir(String header, String path, double dpiS
 #elif defined(ANDROID)
     hasError=true;
     return false;
-#elif (!defined(SUPPORT_XP) || !defined(_WIN32))
+#elif ((!defined(SUPPORT_XP) || !defined(_WIN32)) && !defined(__EMSCRIPTEN__))
     dialogF=new pfd::select_folder(header,path);
     hasError=!pfd::settings::available();
 #else
@@ -402,7 +402,7 @@ bool FurnaceGUIFileDialog::render(const ImVec2& min, const ImVec2& max) {
 #elif defined(ANDROID)
     // TODO: detect when file picker is closed
     return false;
-#elif (!defined(SUPPORT_XP) || !defined(_WIN32))
+#elif ((!defined(SUPPORT_XP) || !defined(_WIN32)) && !defined(__EMSCRIPTEN__))
     if (dialogType==2) {
       if (dialogF!=NULL) {
         if (dialogF->ready(0)) {

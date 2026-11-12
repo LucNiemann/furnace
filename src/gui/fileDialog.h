@@ -19,7 +19,7 @@
 
 #elif defined(ANDROID)
 #include <jni.h>
-#elif (!defined(SUPPORT_XP) || !defined(_WIN32))
+#elif ((!defined(SUPPORT_XP) || !defined(_WIN32)) && !defined(__EMSCRIPTEN__))
 namespace pfd {
   class open_file;
   class save_file;
@@ -51,7 +51,7 @@ class FurnaceGUIFileDialog {
   void* dialogO;
   void* dialogS;
   void* dialogF;
-#elif (!defined(SUPPORT_XP) || !defined(_WIN32))
+#elif ((!defined(SUPPORT_XP) || !defined(_WIN32)) && !defined(__EMSCRIPTEN__))
   pfd::open_file* dialogO;
   pfd::save_file* dialogS;
   pfd::select_folder* dialogF;

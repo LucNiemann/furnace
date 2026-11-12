@@ -53,6 +53,9 @@ typedef std::string String;
 #endif
 #else
 #define _(_str) _str
+#ifndef ngettext
+#define ngettext(_s,_p,_n) (((_n)==1)?(_s):(_p))
+#endif
 #endif
 
 #define _GN(_strS,_strP,_cond) (((_cond)==1)?(_strS):(_strP))
