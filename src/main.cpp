@@ -716,6 +716,9 @@ EM_ASYNC_JS(void, rgWebMountHome, (), {
 });
 #endif
 
+#if defined(__EMSCRIPTEN__) && defined(main)
+#undef main // o SDL troca main por SDL_main; no navegador o main é este
+#endif
 // TODO: CoInitializeEx on Windows?
 // TODO: add crash log
 int main(int argc, char** argv) {
