@@ -589,11 +589,21 @@ bool FurnaceFilePicker::readDirectory(String path) {
   haveStat=false;
   stopReading=false;
   scheduledSort=1;
+#ifdef __EMSCRIPTEN__
+  // navegador sem threads: lê a pasta (que fica na memória) na hora
+  fileThread=NULL;
+  if (isSearch) {
+    _searchThread(this);
+  } else {
+    _fileThread(this);
+  }
+#else
   if (isSearch) {
     fileThread=new std::thread(_searchThread,this);
   } else {
     fileThread=new std::thread(_fileThread,this);
   }
+#endif
 
   // check whether this path is bookmarked
   isPathBookmarked=false;

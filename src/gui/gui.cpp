@@ -24,6 +24,11 @@
 // define!!!!!!
 
 #include "gui.h"
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+// Registro Gamer: devolve o controle ao navegador uma vez por quadro
+EM_ASYNC_JS(void, rgWebWaitFrame, (), { await new Promise(function (r) { requestAnimationFrame(function () { r(); }); }); });
+#endif
 #include "util.h"
 #include "../ta-log.h"
 #include "../fileutils.h"
@@ -4661,6 +4666,9 @@ bool FurnaceGUI::loop() {
   }
 
   while (!quit) {
+#ifdef __EMSCRIPTEN__
+    rgWebWaitFrame();
+#endif
     SDL_Event ev;
     SelectionPoint prevCursor=cursor;
     if (e->isPlaying()) {
@@ -4668,7 +4676,9 @@ bool FurnaceGUI::loop() {
     }
     if (--drawHalt<=0) {
       drawHalt=0;
+#ifndef __EMSCRIPTEN__
       if (settings.powerSave) SDL_WaitEventTimeout(NULL,500);
+#endif
     }
 
     memcpy(perfMetricsLast,perfMetrics,64*sizeof(FurnaceGUIPerfMetric));
@@ -8431,7 +8441,9 @@ bool FurnaceGUI::loop() {
           Sleep((unsigned int)(nextPresentTime-swapTimeBegin)/mDivider);
 #else
           unsigned int mDivider=SDL_GetPerformanceFrequency()/1000000;
+#ifndef __EMSCRIPTEN__
           usleep((unsigned int)(nextPresentTime-swapTimeBegin)/mDivider);
+#endif
 #endif
           nextPresentTime+=presentDelay;
         } else {

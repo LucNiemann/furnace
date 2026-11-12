@@ -140,7 +140,7 @@ extern "C" {
 }
 #endif
 #ifdef __EMSCRIPTEN__
-#include <emscripten/em_js.h>
+#include <emscripten.h>
 #endif
 #undef Status // X11 headers are leaking this.
 

@@ -700,9 +700,25 @@ static void handleTermGUI(int) {
 #endif
 #endif
 
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+// Registro Gamer: pasta do usuário guardada no navegador (IndexedDB)
+EM_ASYNC_JS(void, rgWebMountHome, (), {
+  try { FS.mkdir('/home/web_user'); } catch (e) {}
+  FS.mount(IDBFS, {}, '/home/web_user');
+  await new Promise(function (ok) { FS.syncfs(true, function () { ok(); }); });
+  ['Projetos', 'Exportados', 'Instrumentos'].forEach(function (d) { try { FS.mkdir('/home/web_user/' + d); } catch (e) {} });
+  if (!Module.rgSyncTimer) Module.rgSyncTimer = setInterval(function () { FS.syncfs(false, function () {}); }, 4000);
+  if (Module.onRgReady) Module.onRgReady();
+});
+#endif
+
 // TODO: CoInitializeEx on Windows?
 // TODO: add crash log
 int main(int argc, char** argv) {
+#ifdef __EMSCRIPTEN__
+  rgWebMountHome();
+#endif
   // Windows console thing - thanks dj.tuBIG/MaliceX
 #ifdef _WIN32
 #ifndef TA_SUBSYSTEM_CONSOLE
