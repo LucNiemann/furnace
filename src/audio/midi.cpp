@@ -21,8 +21,18 @@
 #ifdef HAVE_RTMIDI
 #include "rtmidi.h"
 #endif
+#ifdef __EMSCRIPTEN__
+#include "webmidi.h"
+#endif
 
 bool TAAudio::initMidi(bool jack) {
+#ifdef __EMSCRIPTEN__
+  midiIn=new TAMidiInWeb;
+  midiOut=new TAMidiOutWeb;
+  midiIn->init();
+  midiOut->init();
+  return true;
+#endif
 #ifndef HAVE_RTMIDI
   return false;
 #else

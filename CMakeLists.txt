@@ -504,6 +504,7 @@ endif()
 set(AUDIO_SOURCES
 src/audio/abstract.cpp
 src/audio/midi.cpp
+src/audio/webmidi.cpp
 src/audio/pipe.cpp
 )
 

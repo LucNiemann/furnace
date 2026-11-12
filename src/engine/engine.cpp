@@ -4245,6 +4245,9 @@ bool DivEngine::initAudioBackend() {
   }
   if (output->midiIn) {
     String inName=getConfString("midiInDevice","");
+#ifdef __EMSCRIPTEN__
+    if (inName.empty()) inName="Teclado MIDI do navegador"; // navegador: liga o MIDI sempre
+#endif
     if (!inName.empty()) {
       // try opening device
       logI("opening MIDI input.");
