@@ -1,3 +1,6 @@
+#ifdef __EMSCRIPTEN__
+#define SDL_MAIN_HANDLED // navegador: o main é o próprio, sem SDL_main
+#endif
 /**
  * Furnace Tracker - multi-system chiptune tracker
  * Copyright (C) 2021-2026 tildearrow and contributors
