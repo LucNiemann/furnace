@@ -206,6 +206,9 @@ void _logFileThread() {
 }
 
 bool startLogFile(const char* path) {
+#ifdef __EMSCRIPTEN__
+  return false; // navegador: sem arquivo de log (precisaria de thread)
+#endif
   if (logFileAvail) return true;
 
   // rotate log file if possible
