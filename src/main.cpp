@@ -793,7 +793,11 @@ int main(int argc, char** argv) {
   e.prePreInit();
 
 #ifdef HAVE_LOCALE
+#ifdef __EMSCRIPTEN__
+  String reqLocale=e.getConfString("locale","pt_BR"); // Chiptune Studio: português por padrão
+#else
   String reqLocale=e.getConfString("locale","");
+#endif
   if (!reqLocale.empty()) {
     if (reqLocale.find(".")==String::npos) {
       reqLocale+=".UTF-8";

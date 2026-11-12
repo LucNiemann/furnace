@@ -74,6 +74,56 @@ const char* audioBackends[]={
 // the first reads config values from a config object.
 // the next one clamps these values.
 
+// Chiptune Studio: paleta verde neon sobre preto (igual ao Chiptune Player do blog)
+static int rgWebDefaultColor(int i, unsigned int def) {
+#ifdef __EMSCRIPTEN__
+#define RGC(r,g,b,a) ((int)(((unsigned int)(a)<<24)|((unsigned int)(b)<<16)|((unsigned int)(g)<<8)|(unsigned int)(r)))
+  switch (i) {
+    case GUI_COLOR_BACKGROUND: return RGC(5,10,5,255);
+    case GUI_COLOR_FRAME_BACKGROUND: return RGC(7,13,7,245);
+    case GUI_COLOR_FRAME_BACKGROUND_POPUP: return RGC(10,20,10,250);
+    case GUI_COLOR_MODAL_BACKDROP: return RGC(0,0,0,170);
+    case GUI_COLOR_HEADER: return RGC(14,38,14,255);
+    case GUI_COLOR_TEXT: return RGC(200,255,190,255);
+    case GUI_COLOR_TEXT_DISABLED: return RGC(80,135,80,255);
+    case GUI_COLOR_ACCENT_PRIMARY: return RGC(30,120,16,255);
+    case GUI_COLOR_ACCENT_SECONDARY: return RGC(36,150,18,255);
+    case GUI_COLOR_TITLE_INACTIVE: return RGC(5,10,5,255);
+    case GUI_COLOR_TITLE_COLLAPSED: return RGC(0,0,0,130);
+    case GUI_COLOR_MENU_BAR: return RGC(8,18,8,255);
+    case GUI_COLOR_BORDER: return RGC(30,80,30,160);
+    case GUI_COLOR_SCROLL_BACKGROUND: return RGC(4,8,4,120);
+    case GUI_COLOR_SCROLL: return RGC(26,64,26,255);
+    case GUI_COLOR_SCROLL_HOVER: return RGC(40,110,30,255);
+    case GUI_COLOR_SCROLL_ACTIVE: return RGC(57,255,20,255);
+    case GUI_COLOR_SEPARATOR: return RGC(30,80,30,160);
+    case GUI_COLOR_SEPARATOR_HOVER: return RGC(57,200,20,200);
+    case GUI_COLOR_SEPARATOR_ACTIVE: return RGC(57,255,20,255);
+    case GUI_COLOR_DOCKING_PREVIEW: return RGC(57,255,20,150);
+    case GUI_COLOR_DOCKING_EMPTY: return RGC(7,13,7,255);
+    case GUI_COLOR_TABLE_HEADER: return RGC(14,38,14,255);
+    case GUI_COLOR_TABLE_BORDER_HARD: return RGC(30,80,30,255);
+    case GUI_COLOR_TABLE_BORDER_SOFT: return RGC(18,45,18,255);
+    case GUI_COLOR_TABLE_ROW_ODD: return RGC(57,255,20,10);
+    case GUI_COLOR_PLOT_LINES: return RGC(57,255,20,255);
+    case GUI_COLOR_PLOT_HISTOGRAM: return RGC(57,255,20,255);
+    case GUI_COLOR_PLOT_HISTOGRAM_HOVER: return RGC(150,255,120,255);
+    case GUI_COLOR_OSC_BG1: case GUI_COLOR_OSC_BG2: return RGC(8,22,8,255);
+    case GUI_COLOR_OSC_BG3: case GUI_COLOR_OSC_BG4: return RGC(3,10,3,255);
+    case GUI_COLOR_OSC_WAVE: return RGC(57,255,20,255);
+    case GUI_COLOR_PATTERN_ACTIVE: case GUI_COLOR_PATTERN_ACTIVE_HI1: case GUI_COLOR_PATTERN_ACTIVE_HI2: return RGC(57,255,20,255);
+    case GUI_COLOR_PATTERN_INACTIVE: case GUI_COLOR_PATTERN_INACTIVE_HI1: case GUI_COLOR_PATTERN_INACTIVE_HI2: return RGC(30,72,30,255);
+    case GUI_COLOR_PATTERN_ROW_INDEX: return RGC(57,255,20,255);
+    case GUI_COLOR_PATTERN_HI_1: return RGC(57,255,20,18);
+    case GUI_COLOR_PATTERN_HI_2: return RGC(57,255,20,38);
+    case GUI_COLOR_PATTERN_CURSOR: return RGC(30,110,16,255);
+    case GUI_COLOR_PATTERN_PLAY_HEAD: return RGC(57,255,20,60);
+  }
+#undef RGC
+#endif
+  return (int)def;
+}
+
 void FurnaceGUI::readConfig(DivConfig& conf, FurnaceGUISettingGroups groups) {
   /// READING
   if (groups&GUI_SETTINGS_GENERAL) {
@@ -189,7 +239,11 @@ void FurnaceGUI::readConfig(DivConfig& conf, FurnaceGUISettingGroups groups) {
 
     settings.autoFillSave=conf.getBool("autoFillSave",0);
 
+#ifdef __EMSCRIPTEN__
+    settings.locale=conf.getString("locale","pt_BR"); // Chiptune Studio: português por padrão
+#else
     settings.locale=conf.getString("locale","");
+#endif
 
     settings.backgroundPlay=conf.getBool("backgroundPlay",0);
   }
@@ -311,11 +365,22 @@ void FurnaceGUI::readConfig(DivConfig& conf, FurnaceGUISettingGroups groups) {
     settings.patFontSize=conf.getInt("patFontSize",GUI_FONT_SIZE_DEFAULT);
     settings.iconSize=conf.getInt("iconSize",GUI_ICON_SIZE_DEFAULT);
 
+#ifdef __EMSCRIPTEN__
+    // Chiptune Studio: fonte Oxanium na interface e nos títulos (padrão continua monoespaçado)
+    settings.mainFont=conf.getInt("mainFont",6);
+    settings.headFont=conf.getInt("headFont",6);
+#else
     settings.mainFont=conf.getInt("mainFont",GUI_MAIN_FONT_DEFAULT);
     settings.headFont=conf.getInt("headFont",0);
+#endif
     settings.patFont=conf.getInt("patFont",GUI_PAT_FONT_DEFAULT);
+#ifdef __EMSCRIPTEN__
+    settings.mainFontPath=conf.getString("mainFontPath","/fonts/Oxanium-Medium.ttf");
+    settings.headFontPath=conf.getString("headFontPath","/fonts/Oxanium-Bold.ttf");
+#else
     settings.mainFontPath=conf.getString("mainFontPath","");
     settings.headFontPath=conf.getString("headFontPath","");
+#endif
     settings.patFontPath=conf.getString("patFontPath","");
 
     settings.loadFallback=conf.getBool("loadFallback",1);
@@ -426,7 +491,7 @@ void FurnaceGUI::readConfig(DivConfig& conf, FurnaceGUISettingGroups groups) {
 
     // colors
     for (int i=0; i<GUI_COLOR_MAX; i++) {
-      uiColors[i]=ImGui::ColorConvertU32ToFloat4(conf.getInt(guiColors[i].name,guiColors[i].defaultColor));
+      uiColors[i]=ImGui::ColorConvertU32ToFloat4(conf.getInt(guiColors[i].name,rgWebDefaultColor(i,guiColors[i].defaultColor)));
     }
   }
 
