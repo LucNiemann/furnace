@@ -75,6 +75,12 @@ class FurnaceGLTexture: public FurnaceGUITexture {
     lockedData(NULL) {}
 };
 
+#ifdef __EMSCRIPTEN__
+#define FUR_OSC_TEXFMT GL_LUMINANCE // navegador (WebGL 1): GL_RED não existe
+#else
+#define FUR_OSC_TEXFMT GL_RED_EXT
+#endif
+
 #ifdef USE_GLES
 const char* sh_wipe_srcV_ES2=
   "attribute vec4 fur_position;\n"
@@ -83,6 +89,7 @@ const char* sh_wipe_srcV_ES2=
   "}\n";
 
 const char* sh_wipe_srcF_ES2=
+  "precision mediump float;\n"
   "uniform float uAlpha;\n"
   "void main() {\n"
   "  gl_FragColor=vec4(0.0,0.0,0.0,uAlpha);\n"
@@ -111,7 +118,10 @@ const char* sh_oscRender_srcF=
   "  float xMax=ceil(fur_fragCoord.x+uLineWidth);\n"
   "  float valmax=-1024.0;\n"
   "  float valmin=1024.0;\n"
-  "  for (float x=floor(fur_fragCoord.x-uLineWidth); x<=xMax; x+=1.0) {\n"
+  "  float x0=floor(fur_fragCoord.x-uLineWidth);\n"
+  "  for (int i=0; i<64; i++) {\n"
+  "    float x=x0+float(i);\n"
+  "    if (x>xMax) break;\n"
   "    float val=texture2D(oscVal,vec2(x*oneStep,1.0)).x;\n"
   "    if (val>valmax) valmax=val;\n"
   "    if (val<valmin) valmin=val;\n"
@@ -122,7 +132,10 @@ const char* sh_oscRender_srcF=
   "  float slopeMul=pow(2.0,ceil(log2(ceil(slope))));\n"
   "  float slopeDiv=min(1.0,1.0/slopeMul);\n"
   "  float xRight=ceil(fur_fragCoord.x+uLineWidth);\n"
-  "  for (float x=max(0.0,floor(fur_fragCoord.x-uLineWidth)); x<=xRight; x+=slopeDiv) {\n"
+  "  float xs=max(0.0,floor(fur_fragCoord.x-uLineWidth));\n"
+  "  for (int i=0; i<1024; i++) {\n"
+  "    float x=xs+float(i)*slopeDiv;\n"
+  "    if (x>xRight) break;\n"
   "    float val0=texture2D(oscVal,vec2(floor(x)*oneStep,1.0)).x;\n"
   "    float val1=texture2D(oscVal,vec2(floor(x+1.0)*oneStep,1.0)).x;\n"
   "    float val=mix(val0,val1,fract(x))*uResolution.y;\n"
@@ -199,7 +212,10 @@ const char* sh_oscRender_srcF=
   "  float slopeMul=pow(2.0,ceil(log2(ceil(slope))));\n"
   "  float slopeDiv=min(1.0,1.0/slopeMul);\n"
   "  float xRight=ceil(fur_fragCoord.x+uLineWidth);\n"
-  "  for (float x=max(0.0,floor(fur_fragCoord.x-uLineWidth)); x<=xRight; x+=slopeDiv) {\n"
+  "  float xs=max(0.0,floor(fur_fragCoord.x-uLineWidth));\n"
+  "  for (int i=0; i<1024; i++) {\n"
+  "    float x=xs+float(i)*slopeDiv;\n"
+  "    if (x>xRight) break;\n"
   "    float val0=texelFetch(oscVal,int(x),0).x;\n"
   "    float val1=texelFetch(oscVal,int(x)+1,0).x;\n"
   "    float val=mix(val0,val1,fract(x))*uResolution.y;\n"
@@ -458,7 +474,7 @@ void FurnaceGUIRenderGL::drawOsc(float* data, size_t len, ImVec2 pos0, ImVec2 po
 
 #ifdef USE_GLES
   C(glBindTexture(GL_TEXTURE_2D,oscDataTex));
-  C(glTexImage2D(GL_TEXTURE_2D,0,GL_RED_EXT,2048,1,0,GL_RED_EXT,GL_FLOAT,oscData));
+  C(glTexImage2D(GL_TEXTURE_2D,0,FUR_OSC_TEXFMT,2048,1,0,FUR_OSC_TEXFMT,GL_FLOAT,oscData));
 #else
   C(glBindTexture(GL_TEXTURE_1D,oscDataTex));
   C(glTexImage1D(GL_TEXTURE_1D,0,GL_R32F,2048,0,GL_RED,GL_FLOAT,oscData));
@@ -717,7 +733,7 @@ bool FurnaceGUIRenderGL::init(SDL_Window* win, int swapInterval) {
     C(glBindTexture(GL_TEXTURE_2D,oscDataTex));
     C(glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,GL_NEAREST));
     C(glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,GL_NEAREST));
-    C(glTexImage2D(GL_TEXTURE_2D,0,GL_RED_EXT,2048,1,0,GL_RED_EXT,GL_FLOAT,NULL));
+    C(glTexImage2D(GL_TEXTURE_2D,0,FUR_OSC_TEXFMT,2048,1,0,FUR_OSC_TEXFMT,GL_FLOAT,NULL));
 #else
     C(glBindTexture(GL_TEXTURE_1D,oscDataTex));
     C(glTexParameteri(GL_TEXTURE_1D,GL_TEXTURE_MIN_FILTER,GL_NEAREST));
