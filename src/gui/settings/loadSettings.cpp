@@ -357,7 +357,11 @@ void FurnaceGUI::readConfig(DivConfig& conf, FurnaceGUISettingGroups groups) {
   }
 
   if (groups&GUI_SETTINGS_FONT) {
+#ifdef __EMSCRIPTEN__
+    settings.mainFontSize=conf.getInt("mainFontSize",16); // Oxanium é mais larga: um pouco menor
+#else
     settings.mainFontSize=conf.getInt("mainFontSize",GUI_FONT_SIZE_DEFAULT);
+#endif
     settings.headFontSize=conf.getInt("headFontSize",27);
     settings.headFontSize2=conf.getInt("headFontSize2",20);
     settings.headFontSize3=conf.getInt("headFontSize3",16);
