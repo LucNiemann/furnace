@@ -4843,8 +4843,13 @@ bool FurnaceGUI::loop() {
         case SDL_DROPFILE:
           if (ev.drop.file!=NULL) {
             if (introPos<11.0) {
+#ifdef __EMSCRIPTEN__
+              // Web: arquivo vindo da página (Abrir do computador / Chiptune Studio) pula a abertura
+              introPos=12.0;
+#else
               SDL_free(ev.drop.file);
               break;
+#endif
             }
             int sampleCountBefore=e->song.sampleLen;
             std::vector<DivInstrument*> instruments=e->instrumentFromFile(ev.drop.file,true,settings.readInsNames);
