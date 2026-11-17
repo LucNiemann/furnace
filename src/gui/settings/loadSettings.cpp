@@ -20,6 +20,10 @@
 // loadSettings.cpp: the code which loads and stores settings from/to the config file.
 
 #include "../gui.h"
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+EM_JS(int, rgWebLangEN_set, (), { return (Module.rgLang === 'en') ? 1 : 0; });
+#endif
 #include "../guiConst.h"
 
 // yes, this array must live here.
@@ -245,7 +249,7 @@ void FurnaceGUI::readConfig(DivConfig& conf, FurnaceGUISettingGroups groups) {
     settings.autoFillSave=conf.getBool("autoFillSave",0);
 
 #ifdef __EMSCRIPTEN__
-    settings.locale=conf.getString("locale","pt_BR"); // Chiptune Studio: português por padrão
+    settings.locale=rgWebLangEN_set()?"en_US":"pt_BR"; // Chiptune Studio: idioma do blog (PT | EN)
 #else
     settings.locale=conf.getString("locale","");
 #endif

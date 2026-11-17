@@ -705,6 +705,8 @@ static void handleTermGUI(int) {
 
 #ifdef __EMSCRIPTEN__
 #include <emscripten.h>
+// Registro Gamer: idioma escolhido no blog (Module.rgLang = 'en' ou 'pt')
+EM_JS(int, rgWebLangEN, (), { return (Module.rgLang === 'en') ? 1 : 0; });
 // Registro Gamer: a pasta do usuário fica só na memória (como um programa: fechou sem salvar, perdeu).
 // Só as configurações do Furnace (~/.config) ficam guardadas no navegador.
 EM_ASYNC_JS(void, rgWebMountHome, (), {
@@ -802,7 +804,8 @@ int main(int argc, char** argv) {
 
 #ifdef HAVE_LOCALE
 #ifdef __EMSCRIPTEN__
-  String reqLocale=e.getConfString("locale","pt_BR"); // Chiptune Studio: português por padrão
+  // Chiptune Studio: o idioma vem da página (botão PT | EN do blog)
+  String reqLocale=rgWebLangEN()?"en_US":"pt_BR";
 #else
   String reqLocale=e.getConfString("locale","");
 #endif
