@@ -4120,6 +4120,9 @@ void FurnaceGUI::editOptions(bool topMenu) {
   }
 }
 
+#ifdef __EMSCRIPTEN__
+EM_JS(int, rgWebMobile, (), { return Module.rgMobile ? 1 : 0; });
+#endif
 void FurnaceGUI::toggleMobileUI(bool enable, bool force) {
   if (mobileUI!=enable || force) {
     // the only moment force is true is during GUI init.
@@ -4149,6 +4152,12 @@ void FurnaceGUI::toggleMobileUI(bool enable, bool force) {
       ImGui::GetIO().AlwaysScrollText=true;
       fileDialog->mobileUI=true;
       newFilePicker->setMobile(true);
+#ifdef __EMSCRIPTEN__
+      // Web: no celular estas janelas abriam soltas por cima dos padrões
+      effectListOpen=false;
+      oscOpen=false;
+      volMeterOpen=false;
+#endif
     } else {
       ImGui::GetIO().ConfigFlags&=~ImGuiConfigFlags_InertialScrollEnable;
       ImGui::GetIO().ConfigFlags&=~ImGuiConfigFlags_NoHoverColors;
@@ -4960,6 +4969,9 @@ bool FurnaceGUI::loop() {
       int prevScrW=scrW;
       int prevScrH=scrH;
       SDL_GetWindowSize(sdlWin,&scrW,&scrH);
+#ifdef __EMSCRIPTEN__
+      portrait=(scrW<scrH); // Web: celular em pé usa o layout vertical do modo celular
+#endif
       if (prevScrW!=scrW || prevScrH!=scrH) {
         logV("size change 2: %dx%d (from %dx%d)",scrW,scrH,prevScrW,prevScrH);
       }
@@ -5646,7 +5658,7 @@ bool FurnaceGUI::loop() {
         if (ImGui::MenuItem(_("reset layout"))) {
           showWarning(_("Are you sure you want to reset the workspace layout?"),GUI_WARN_RESET_LAYOUT);
         }
-#ifdef IS_MOBILE
+#if defined(IS_MOBILE) || defined(__EMSCRIPTEN__)
         if (ImGui::MenuItem(_("switch to mobile view"))) {
           toggleMobileUI(!mobileUI);
         }
@@ -9336,6 +9348,10 @@ void FurnaceGUI::syncState() {
   fullScreen=e->getConfBool("fullScreen",false);
 #endif
   mobileUI=e->getConfBool("mobileUI",MOBILE_UI_DEFAULT);
+#ifdef __EMSCRIPTEN__
+  // Web: o modo celular liga sozinho quando a página foi aberta num celular/tablet (a página avisa em Module.rgMobile)
+  mobileUI=rgWebMobile();
+#endif
   edit=e->getConfBool("edit",false);
   orderLock=e->getConfBool("orderLock",false);
   followOrders=e->getConfBool("followOrders",true);
