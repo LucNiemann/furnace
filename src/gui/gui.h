@@ -3533,6 +3533,8 @@ class FurnaceGUI {
   friend class SettingEntry;
 
   public:
+    // Registro Gamer (web): há alterações não salvas?
+    bool rgIsModified() { return modified; }
     void editStr(String* which);
     void showError(String what);
     void showWarning(String what, FurnaceGUIWarnings type);

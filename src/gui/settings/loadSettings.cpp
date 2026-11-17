@@ -233,7 +233,12 @@ void FurnaceGUI::readConfig(DivConfig& conf, FurnaceGUISettingGroups groups) {
     settings.s3mOPL3=conf.getBool("s3mOPL3",1);
     settings.sampleImportInstDetune=conf.getBool("sampleImportInstDetune",0);
 
+#ifdef __EMSCRIPTEN__
+    // Web: sem cópias de segurança guardadas no navegador (o projeto só existe enquanto a página está aberta)
+    settings.backupEnable=false;
+#else
     settings.backupEnable=conf.getBool("backupEnable",1);
+#endif
     settings.backupInterval=conf.getInt("backupInterval",30);
     settings.backupMaxCopies=conf.getInt("backupMaxCopies",5);
 

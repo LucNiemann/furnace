@@ -705,10 +705,14 @@ static void handleTermGUI(int) {
 
 #ifdef __EMSCRIPTEN__
 #include <emscripten.h>
-// Registro Gamer: pasta do usuário guardada no navegador (IndexedDB)
+// Registro Gamer: a pasta do usuário fica só na memória (como um programa: fechou sem salvar, perdeu).
+// Só as configurações do Furnace (~/.config) ficam guardadas no navegador.
 EM_ASYNC_JS(void, rgWebMountHome, (), {
   try { FS.mkdir('/home/web_user'); } catch (e) {}
-  FS.mount(IDBFS, {}, '/home/web_user');
+  try { FS.mkdir('/home/web_user/.config'); } catch (e) {}
+  // versões antigas guardavam a pasta inteira (projetos) no IndexedDB: apaga
+  try { indexedDB.deleteDatabase('/home/web_user'); } catch (e) {}
+  FS.mount(IDBFS, {}, '/home/web_user/.config');
   await new Promise(function (ok) { FS.syncfs(true, function () { ok(); }); });
   ['Projetos', 'Exportados', 'Instrumentos'].forEach(function (d) { try { FS.mkdir('/home/web_user/' + d); } catch (e) {} });
   if (!Module.rgSyncTimer) Module.rgSyncTimer = setInterval(function () { FS.syncfs(false, function () {}); }, 4000);
@@ -718,6 +722,10 @@ EM_ASYNC_JS(void, rgWebMountHome, (), {
 
 #ifdef __EMSCRIPTEN__
 #include <SDL.h>
+// Registro Gamer: a página pergunta se há alterações não salvas (para avisar ao fechar)
+extern "C" EMSCRIPTEN_KEEPALIVE int rg_web_modified() {
+  return g.rgIsModified()?1:0;
+}
 // Registro Gamer: a página manda um arquivo (vindo do computador) como se fosse "arrastar e soltar"
 extern "C" EMSCRIPTEN_KEEPALIVE void rg_web_drop(const char* path) {
   SDL_Event ev;
