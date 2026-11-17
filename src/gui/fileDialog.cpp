@@ -1,6 +1,20 @@
 #include "fileDialog.h"
 #include "util.h"
 #include "../ta-log.h"
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+// Web: a pasta inicial é a pasta do computador conectada (ou o acervo, para abrir), nunca a pasta interna do motor
+EM_JS(void, rgWebDefaultDir, (int save, char* buf, int len), { var s = Module.rgDefaultDir ? Module.rgDefaultDir(!!save) : ''; stringToUTF8(s || '', buf, len); });
+static String rgWebStartDir(const String& path, bool save) {
+  if (path.find("/Acervo")==0 || path.find("/Computador/")==0) {
+    if (!(save && path.find("/Acervo")==0)) return path;
+  }
+  char buf[2048];
+  buf[0]=0;
+  rgWebDefaultDir(save?1:0,buf,sizeof(buf));
+  return buf[0]?String(buf):path;
+}
+#endif
 
 #ifdef USE_NFD
 #include <nfd.h>
@@ -116,6 +130,9 @@ void FurnaceGUIFileDialog::convertFilterList(std::vector<String>& filter) {
 
 bool FurnaceGUIFileDialog::openLoad(String header, std::vector<String> filter, String path, double dpiScale, FileDialogSelectCallback clickCallback, bool allowMultiple, String hint) {
   if (opened) return false;
+#ifdef __EMSCRIPTEN__
+  path=rgWebStartDir(path,false);
+#endif
   dialogType=0;
   curPath=path;
 
@@ -200,6 +217,9 @@ bool FurnaceGUIFileDialog::openLoad(String header, std::vector<String> filter, S
 
 bool FurnaceGUIFileDialog::openSave(String header, std::vector<String> filter, String path, double dpiScale, String hint) {
   if (opened) return false;
+#ifdef __EMSCRIPTEN__
+  path=rgWebStartDir(path,true);
+#endif
 
 #ifdef ANDROID
     if (!SDL_AndroidRequestPermission("android.permission.WRITE_EXTERNAL_STORAGE")) {

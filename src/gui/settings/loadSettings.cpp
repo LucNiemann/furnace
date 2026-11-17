@@ -246,7 +246,11 @@ void FurnaceGUI::readConfig(DivConfig& conf, FurnaceGUISettingGroups groups) {
     settings.backupInterval=conf.getInt("backupInterval",30);
     settings.backupMaxCopies=conf.getInt("backupMaxCopies",5);
 
+#ifdef __EMSCRIPTEN__
+    settings.autoFillSave=true; // Web: o nome do instrumento/sample/música vira o nome sugerido do arquivo
+#else
     settings.autoFillSave=conf.getBool("autoFillSave",0);
+#endif
 
 #ifdef __EMSCRIPTEN__
     settings.locale=rgWebLangEN_set()?"en_US":"pt_BR"; // Chiptune Studio: idioma do blog (PT | EN)

@@ -24,6 +24,14 @@
 #include "IconsFontAwesome4.h"
 #include "misc/cpp/imgui_stdlib.h"
 #include "../ta-log.h"
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+// Web (Chiptune Studio): o seletor navega no acervo do blog (/Acervo) e nas pastas do computador que a pessoa
+// conectou (/Computador/...). A página (tracker.html) preenche essas pastas quando são abertas.
+EM_ASYNC_JS(void, rgWebPrepareDir, (const char* p), { if (Module.rgPrepareDir) { try { await Module.rgPrepareDir(UTF8ToString(p)); } catch (e) { console.warn(e); } } });
+EM_JS(void, rgWebPlaces, (char* buf, int len), { var s = Module.rgPlaces ? Module.rgPlaces() : ''; stringToUTF8(s, buf, len); });
+EM_ASYNC_JS(void, rgWebConnect, (char* buf, int len), { var s = ''; if (Module.rgConnect) { try { s = await Module.rgConnect(); } catch (e) { s = ''; } } stringToUTF8(s || '', buf, len); });
+#endif
 #include <algorithm>
 #include <chrono>
 #include <imgui.h>
@@ -333,6 +341,10 @@ void FurnaceFilePicker::readDirectorySub() {
     if (entry==NULL) break;
     if (strcmp(entry->d_name,".")==0) continue;
     if (strcmp(entry->d_name,"..")==0) continue;
+#ifdef __EMSCRIPTEN__
+    // na raiz só aparecem o acervo e as pastas do computador (o resto é coisa interna do motor)
+    if (path=="/" && strcmp(entry->d_name,"Acervo")!=0 && strcmp(entry->d_name,"Computador")!=0) continue;
+#endif
 
     FileEntry* newEntry=makeEntry(entry,NULL);
 
@@ -592,6 +604,7 @@ bool FurnaceFilePicker::readDirectory(String path) {
 #ifdef __EMSCRIPTEN__
   // navegador sem threads: lê a pasta (que fica na memória) na hora
   fileThread=NULL;
+  rgWebPrepareDir(this->path.c_str());
   if (isSearch) {
     _searchThread(this);
   } else {
@@ -1198,6 +1211,56 @@ void FurnaceFilePicker::drawFileList(ImVec2& tableSize, bool& acknowledged) {
   }
 }
 
+#ifdef __EMSCRIPTEN__
+// Web: no lugar dos favoritos, os "lugares": acervo do blog, pastas do computador conectadas e o botão de conectar
+void FurnaceFilePicker::drawBookmarks(ImVec2& tableSize, String& newDir) {
+  static char buf[8192];
+  rgWebPlaces(buf,sizeof(buf));
+  // formato: título\n e depois linhas "tipo\tnome\tcaminho" (tipo: a = acervo, c = computador, + = conectar)
+  String all=buf, title;
+  std::vector<String> lines;
+  size_t pos=0;
+  while (pos<=all.size()) {
+    size_t nl=all.find('\n',pos);
+    if (nl==String::npos) nl=all.size();
+    lines.push_back(all.substr(pos,nl-pos));
+    pos=nl+1;
+  }
+  if (!lines.empty()) { title=lines[0]; lines.erase(lines.begin()); }
+  if (ImGui::BeginTable("BookmarksList",1,ImGuiTableFlags_BordersOuter|ImGuiTableFlags_ScrollY,tableSize)) {
+    ImGui::TableSetupScrollFreeze(0,1);
+    ImGui::TableNextRow(ImGuiTableRowFlags_Headers);
+    ImGui::TableNextColumn();
+    ImGui::TextUnformatted(title.c_str());
+    int index=0;
+    for (String& l: lines) {
+      size_t t1=l.find('\t');
+      if (t1==String::npos) continue;
+      size_t t2=l.find('\t',t1+1);
+      if (t2==String::npos) continue;
+      String kind=l.substr(0,t1), name=l.substr(t1+1,t2-t1-1), where=l.substr(t2+1);
+      const char* icon=(kind=="a")?ICON_FA_MUSIC:((kind=="+")?ICON_FA_PLUS:ICON_FA_FOLDER);
+      String label=String(icon)+" "+name;
+      bool here=(!where.empty() && (path==where || path.find(where+"/")==0));
+      ImGui::TableNextRow();
+      ImGui::TableNextColumn();
+      ImGui::PushID(300000+(index++));
+      if (ImGui::Selectable(label.c_str(),here)) {
+        if (kind=="+") {
+          char got[2048];
+          got[0]=0;
+          rgWebConnect(got,sizeof(got));
+          if (got[0]) newDir=got;
+        } else {
+          newDir=where;
+        }
+      }
+      ImGui::PopID();
+    }
+    ImGui::EndTable();
+  }
+}
+#else
 void FurnaceFilePicker::drawBookmarks(ImVec2& tableSize, String& newDir) {
   if (ImGui::BeginTable("BookmarksList",1,ImGuiTableFlags_BordersOuter|ImGuiTableFlags_ScrollY,tableSize)) {
     ImGui::TableSetupScrollFreeze(0,1);
@@ -1299,6 +1362,7 @@ void FurnaceFilePicker::drawBookmarks(ImVec2& tableSize, String& newDir) {
     editingBookmark=-1;
   }
 }
+#endif
 
 bool FurnaceFilePicker::draw(ImGuiWindowFlags winFlags) {
   if (!isOpen) {
@@ -1642,8 +1706,14 @@ bool FurnaceFilePicker::draw(ImGuiWindowFlags winFlags) {
       ImVec2 oldCellPadding=ImGui::GetStyle().CellPadding;
       ImGui::PushStyleVar(ImGuiStyleVar_CellPadding,ImVec2(oldCellPadding.x,0));
       if (ImGui::BeginTable("BMPanel",2,ImGuiTableFlags_BordersInnerV|ImGuiTableFlags_Resizable)) {
+#ifdef __EMSCRIPTEN__
+        // Web: os "lugares" têm nomes compridos (Acervo Chiptunes, pastas do computador)
+        ImGui::TableSetupColumn("left",ImGuiTableColumnFlags_WidthStretch,0.3f);
+        ImGui::TableSetupColumn("right",ImGuiTableColumnFlags_WidthStretch,0.7f);
+#else
         ImGui::TableSetupColumn("left",ImGuiTableColumnFlags_WidthStretch,0.2f);
         ImGui::TableSetupColumn("right",ImGuiTableColumnFlags_WidthStretch,0.8f);
+#endif
 
         ImGui::TableNextRow();
         ImGui::TableNextColumn();

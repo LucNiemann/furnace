@@ -2190,6 +2190,9 @@ bool dirExists(String s) {
   return dirExists(s.c_str());
 }
 
+#ifdef __EMSCRIPTEN__
+EM_ASYNC_JS(int, rgWebEnsure, (const char* p, int open), { if (!Module.rgEnsure) return 0; try { return (await Module.rgEnsure(UTF8ToString(p), !!open)) ? 1 : 0; } catch (e) { console.warn(e); return 0; } });
+#endif
 void FurnaceGUI::openFileDialog(FurnaceGUIFileDialogs type) {
   bool hasOpened=false;
 
@@ -2209,7 +2212,12 @@ void FurnaceGUI::openFileDialog(FurnaceGUIFileDialogs type) {
       if (!dirExists(workingDirSong)) workingDirSong=getHomeDir();
       hasOpened=fileDialog->openLoad(
         _("Open File"),
+#ifdef __EMSCRIPTEN__
+        // Web: VGM do acervo/computador abre como projeto (convertido pela página, com os timbres do chip)
+        {_("compatible files"), "*.fur *.dmf *.mod *.s3m *.xm *.it *.fc13 *.fc14 *.smod *.fc *.ftm *.0cc *.dnm *.eft *.fub *.tfe *.mid *.midi *.kar *.smf *.vgm *.vgz",
+#else
         {_("compatible files"), "*.fur *.dmf *.mod *.s3m *.xm *.it *.fc13 *.fc14 *.smod *.fc *.ftm *.0cc *.dnm *.eft *.fub *.tfe *.mid *.midi *.kar *.smf",
+#endif
          _("all files"), "*"},
         workingDirSong,
         dpiScale
@@ -6056,7 +6064,12 @@ bool FurnaceGUI::loop() {
 #endif
 #endif
 
+#ifdef __EMSCRIPTEN__
+    // Web: janela de arquivos maior (navega no acervo e nas pastas do computador)
+    if (fileDialog->render(mobileUI?ImVec2(canvasW-(portrait?0:(60.0*dpiScale)),canvasH-60.0*dpiScale):ImVec2(MIN(canvasW-40.0f*dpiScale,1000.0f*dpiScale),MIN(canvasH-60.0f*dpiScale,640.0f*dpiScale)),ImVec2(canvasW-((mobileUI && !portrait)?(60.0*dpiScale):0),canvasH-(mobileUI?(60.0*dpiScale):0)))) {
+#else
     if (fileDialog->render(mobileUI?ImVec2(canvasW-(portrait?0:(60.0*dpiScale)),canvasH-60.0*dpiScale):ImVec2(600.0f*dpiScale,400.0f*dpiScale),ImVec2(canvasW-((mobileUI && !portrait)?(60.0*dpiScale):0),canvasH-(mobileUI?(60.0*dpiScale):0)))) {
+#endif
       bool openOpen=false;
       //ImGui::GetIO().ConfigFlags&=~ImGuiConfigFlags_NavEnableKeyboard;
       if ((curFileDialog==GUI_FILE_INS_OPEN || curFileDialog==GUI_FILE_INS_OPEN_REPLACE) && prevIns!=-3) {
@@ -6187,6 +6200,16 @@ bool FurnaceGUI::loop() {
         } else {
           fileName=fileDialog->getFileName()[0];
         }
+#ifdef __EMSCRIPTEN__
+        // Web: arquivo do acervo ou de uma pasta do computador só é lido agora; VGM vira projeto pela página
+        {
+          bool rgHandled=false;
+          for (String& rgF: fileDialog->getFileName()) {
+            if (rgWebEnsure(rgF.c_str(),curFileDialog==GUI_FILE_OPEN?1:0)) rgHandled=true;
+          }
+          if (rgHandled) fileName="";
+        }
+#endif
         if (fileName!="") {
           if (curFileDialog==GUI_FILE_SAVE) {
             checkExtension(".fur");
