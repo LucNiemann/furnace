@@ -843,6 +843,10 @@ bool FurnaceGUI::loadRandomDemoSong() {
 
 void FurnaceGUI::drawTutorial() {
   // welcome
+#ifdef __EMSCRIPTEN__
+  // Web (celular): o texto de boas-vindas não cabe na tela e esconde o botão OK
+  if (mobileUI) tutorial.protoWelcome=true;
+#endif
   if (!tutorial.protoWelcome) {
     ImGui::OpenPopup("Welcome");
   }

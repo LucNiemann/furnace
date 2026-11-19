@@ -8051,9 +8051,25 @@ static void SetWindowActiveForSkipRefresh(ImGuiWindow* window)
 //   You can use the "##" or "###" markers to use the same label with different id, or same id with different label. See documentation at the top of this file.
 // - Return false when window is collapsed, so you can early out in your code. You always need to call ImGui::End() even if false is returned.
 // - Passing 'bool* p_open' displays a Close button on the upper-right corner of the window, the pointed value will be set to false when the button is pressed.
+static bool RgForceOn=false;
+static ImVec2 RgForcePos, RgForceSize;
+void ImGui::RgForceNextWindow(const ImVec2& pos, const ImVec2& size) { RgForceOn=true; RgForcePos=pos; RgForceSize=size; }
+void ImGui::RgForceClear() { RgForceOn=false; }
+
 bool ImGui::Begin(const char* name, bool* p_open, ImGuiWindowFlags flags, const char* displayedName)
 {
     ImGuiContext& g = *GImGui;
+    if (RgForceOn && !(flags & (ImGuiWindowFlags_ChildWindow | ImGuiWindowFlags_Popup | ImGuiWindowFlags_Tooltip | ImGuiWindowFlags_Modal)))
+    {
+        RgForceOn = false;
+        g.NextWindowData.HasFlags &= ~(ImGuiNextWindowDataFlags_HasSizeConstraint | ImGuiNextWindowDataFlags_HasDock | ImGuiNextWindowDataFlags_HasCollapsed);
+        g.NextWindowData.HasFlags |= ImGuiNextWindowDataFlags_HasPos | ImGuiNextWindowDataFlags_HasSize;
+        g.NextWindowData.PosVal = RgForcePos; g.NextWindowData.PosPivotVal = ImVec2(0.0f, 0.0f); g.NextWindowData.PosCond = ImGuiCond_Always; g.NextWindowData.PosUndock = true;
+        g.NextWindowData.SizeVal = RgForceSize; g.NextWindowData.SizeCond = ImGuiCond_Always;
+        flags |= ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoDocking | ImGuiWindowFlags_NoSavedSettings;
+        flags &= ~ImGuiWindowFlags_AlwaysAutoResize;
+        if (ImGuiWindow* fw = FindWindowByName(name)) fw->Collapsed = false;
+    }
     const ImGuiStyle& style = g.Style;
     IM_ASSERT(name != NULL && name[0] != '\0');     // Window name required
     IM_ASSERT(g.WithinFrameScope);                  // Forgot to call ImGui::NewFrame()

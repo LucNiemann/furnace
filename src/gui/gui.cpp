@@ -4617,6 +4617,7 @@ bool FurnaceGUI::detectOutOfBoundsWindow(SDL_Rect& failing) {
 bool FurnaceGUI::loop() {
   DECLARE_METRIC(calcChanOsc)
   DECLARE_METRIC(mobileControls)
+  DECLARE_METRIC(rgPanels)
   DECLARE_METRIC(mobileOrderSel)
   DECLARE_METRIC(subSongs)
   DECLARE_METRIC(findReplace)
@@ -5868,6 +5869,26 @@ bool FurnaceGUI::loop() {
     MEASURE(calcChanOsc,calcChanOsc());
     updateKeyHitPre();
 
+#ifdef __EMSCRIPTEN__
+    if (!mobileUI) rgPanelsLeave();
+    if (mobileUI) {
+      // Web (celular): padrões no fundo e as outras janelas uma de cada vez (abre grande / diminui)
+      globalWinFlags=ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoMove|ImGuiWindowFlags_NoResize|ImGuiWindowFlags_NoBringToFrontOnFocus;
+      MEASURE(rgPanels,drawRgPanels());
+      globalWinFlags=0;
+      MEASURE(debug,drawDebug());
+      MEASURE(csPlayer,drawCSPlayer());
+      MEASURE(log,drawLog());
+      MEASURE(stats,drawStats());
+      MEASURE(readOsc,readOsc());
+      MEASURE(xyOsc,drawXYOsc());
+      MEASURE(memory,drawMemory());
+      MEASURE(userPresets,drawUserPresets());
+      MEASURE(refPlayer,drawRefPlayer());
+      MEASURE(multiInsSetup,drawMultiInsSetup());
+      MEASURE(backupsManager,drawBackupsManager());
+    } else
+#endif
     if (mobileUI) {
       globalWinFlags=ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoMove|ImGuiWindowFlags_NoResize|ImGuiWindowFlags_NoBringToFrontOnFocus;
       //globalWinFlags=ImGuiWindowFlags_NoTitleBar;
@@ -8253,7 +8274,7 @@ bool FurnaceGUI::loop() {
 #endif
 
 #ifdef DIV_UNSTABLE
-    {
+    if (!mobileUI) {
       ImDrawList* dl=ImGui::GetForegroundDrawList();
       ImVec2 markPos=ImVec2(canvasW-ImGui::CalcTextSize(DIV_VERSION).x-6.0*dpiScale,4.0*dpiScale);
       ImVec4 markColor=uiColors[GUI_COLOR_TEXT];

@@ -3316,6 +3316,11 @@ class FurnaceGUI {
 
   void drawMobileControls();
   void drawMobileOrderSel();
+  void drawRgPanels();
+  void rgPanelDraw(int i);
+  bool* rgPanelFlag(int i);
+  void rgPanelsLeave();
+  void rgPanelsSync();
   void drawEditControls();
   void drawSongInfo(bool asChild=false);
   void drawSpeed(bool asChild=false);
