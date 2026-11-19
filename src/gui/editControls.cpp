@@ -1496,6 +1496,29 @@ void FurnaceGUI::drawRgPanels() {
       y+=oh; h-=oh;
     }
     float ph=rgPianoOn?(portrait?0.42f*canvasW:0.30f*canvasH):0.0f;
+    // faixa que diz o que é a casa do cursor (no PC isso aparece na barra de menu; o toque não tem "passar o mouse")
+    float ih=ImGui::GetFrameHeight()*1.1f;
+    h-=ih;
+    ImGui::SetNextWindowPos(ImVec2(0.0f,y+h-ph));
+    ImGui::SetNextWindowSize(ImVec2(canvasW,ih));
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(ImGui::GetStyle().WindowPadding.x,(ih-ImGui::GetTextLineHeight())*0.5f));
+    if (ImGui::Begin("##rgInfo",NULL,fixed|ImGuiWindowFlags_NoScrollbar|ImGuiWindowFlags_NoScrollWithMouse|ImGuiWindowFlags_NoBringToFrontOnFocus|ImGuiWindowFlags_NoFocusOnAppearing|ImGuiWindowFlags_NoInputs)) {
+      const char* col=_("Note");
+      if (cursor.xFine==DIV_PAT_INS) col=_("Instrument");
+      else if (cursor.xFine==DIV_PAT_VOL) col=_("Volume");
+      else if (cursor.xFine>=DIV_PAT_FX(0)) col=((cursor.xFine-DIV_PAT_FX(0))&1)?_("Effect value"):_("Effect");
+      String info;
+      bool has=cursorInfo(info);
+      ImGui::PushStyleColor(ImGuiCol_Text,ImGui::GetStyle().Colors[ImGuiCol_TextDisabled]);
+      ImGui::TextUnformatted(col);
+      ImGui::PopStyleColor();
+      if (has) {
+        ImGui::SameLine();
+        ImGui::TextUnformatted(info.c_str());
+      }
+    }
+    ImGui::End();
+    ImGui::PopStyleVar();
     patWindowPos=ImVec2(0.0f,y);
     patWindowSize=ImVec2(canvasW,h-ph);
     patternOpen=true;
@@ -1505,6 +1528,7 @@ void FurnaceGUI::drawRgPanels() {
     ImGui::RgForceClear();
     patWindowPos=ImVec2(0.0f,y);
     patWindowSize=ImVec2(canvasW,h-ph);
+    h+=ih;
     if (rgPianoOn) {
       // na coluna de instrumento, volume ou efeito o piano vira teclado de números (0 a F)
       int padMode=pianoInputPadMode;

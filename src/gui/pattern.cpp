@@ -1446,11 +1446,24 @@ void FurnaceGUI::drawPattern() {
             }
           }
 
+          // casas vazias com um pouco da cor de cada coluna (instrumento, volume, efeito, valor):
+          // assim dá para ver onde começa e termina cada uma, mesmo só com pontinhos
+          ImVec4 inactiveV=ImGui::ColorConvertU32ToFloat4(inactiveColor);
+          auto emptyTint=[&](const ImVec4& c, float amt) {
+            ImVec4 r=ImLerp(inactiveV,c,amt);
+            r.w=inactiveV.w;
+            return ImGui::GetColorU32(r);
+          };
+          ImU32 emptyIns=emptyTint(uiColors[GUI_COLOR_PATTERN_INS],0.45f);
+          ImU32 emptyVol=emptyTint(uiColors[GUI_COLOR_PATTERN_VOLUME_MAX],0.45f);
+          ImU32 emptyFx=emptyTint(uiColors[GUI_COLOR_PATTERN_EFFECT_PITCH],0.45f);
+          ImU32 emptyFxVal=emptyTint(uiColors[GUI_COLOR_PATTERN_EFFECT_PANNING],0.30f);
+
           // instrument
           if (e->curSubSong->chanCollapse[i]<3) {
             pos.x+=noteCellSize.x;
             if (pat->newData[row][DIV_PAT_INS]==-1) {
-              dl->AddText(pos,inactiveColor,emptyLabel2,emptyLabel2+2);
+              dl->AddText(pos,emptyIns,emptyLabel2,emptyLabel2+2);
             } else {
               snprintf(id,63,"%.2X",pat->newData[row][DIV_PAT_INS]);
               if (pat->newData[row][DIV_PAT_INS]<0 || pat->newData[row][DIV_PAT_INS]>=e->song.insLen) {
@@ -1470,7 +1483,7 @@ void FurnaceGUI::drawPattern() {
           if (e->curSubSong->chanCollapse[i]<2 && hasVolumeColumn) {
             pos.x+=insCellSize.x;
             if (pat->newData[row][DIV_PAT_VOL]==-1) {
-              dl->AddText(pos,inactiveColor,emptyLabel2,emptyLabel2+2);
+              dl->AddText(pos,emptyVol,emptyLabel2,emptyLabel2+2);
             } else {
               int volColor=(pat->newData[row][DIV_PAT_VOL]*127)/chanVolMax;
               if (volColor>127) volColor=127;
@@ -1485,12 +1498,12 @@ void FurnaceGUI::drawPattern() {
             for (int k=0; k<e->curPat[i].effectCols; k++) {
               int index=DIV_PAT_FX(k);
               int indexVal=DIV_PAT_FXVAL(k);
-              ImU32 effectColor=inactiveColor;
+              ImU32 effectColor=emptyFxVal;
 
               // effect
               pos.x+=(k==0)?volCellSize.x:effectValCellSize.x;
               if (pat->newData[row][index]==-1) {
-                dl->AddText(pos,inactiveColor,emptyLabel2,emptyLabel2+2);
+                dl->AddText(pos,emptyFx,emptyLabel2,emptyLabel2+2);
               } else {
                 if (pat->newData[row][index]>0xff) {
                   snprintf(id,63,"??");

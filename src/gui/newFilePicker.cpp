@@ -29,6 +29,8 @@
 // Web (Chiptune Studio): o seletor navega no acervo do blog (/Acervo) e nas pastas do computador que a pessoa
 // conectou (/Computador/...). A página (tracker.html) preenche essas pastas quando são abertas.
 EM_ASYNC_JS(void, rgWebPrepareDir, (const char* p), { if (Module.rgPrepareDir) { try { await Module.rgPrepareDir(UTF8ToString(p)); } catch (e) { console.warn(e); } } });
+EM_JS(void, rgWebPickDevice, (), { if (Module.rgPickDevice) Module.rgPickDevice(); });
+EM_JS(void, rgWebDevicePending, (char* buf, int len), { var s = Module.rgDevicePending ? Module.rgDevicePending() : ''; stringToUTF8(s || '', buf, len); });
 EM_JS(void, rgWebPlaces, (char* buf, int len), { var s = Module.rgPlaces ? Module.rgPlaces() : ''; stringToUTF8(s, buf, len); });
 EM_ASYNC_JS(void, rgWebConnect, (char* buf, int len), { var s = ''; if (Module.rgConnect) { try { s = await Module.rgConnect(); } catch (e) { s = ''; } } stringToUTF8(s || '', buf, len); });
 #endif
@@ -925,6 +927,10 @@ void FurnaceFilePicker::drawFileList(ImVec2& tableSize, bool& acknowledged) {
     }
   } else {
     // this is the list view. I might add other view modes in the future...
+    // celular em pé: a tela é estreita, então só o nome (senão a coluna do nome some)
+    bool keepType=displayType, keepSize=displaySize, keepDate=displayDate;
+    if (isMobile && ImGui::GetIO().DisplaySize.y>ImGui::GetIO().DisplaySize.x) { displayType=false; displaySize=false; displayDate=false; }
+    else if (isMobile) { displayType=false; }
     int columns=1;
     if (displayType) columns++;
     if (displaySize) columns++;
@@ -1208,6 +1214,7 @@ void FurnaceFilePicker::drawFileList(ImVec2& tableSize, bool& acknowledged) {
       ImGui::EndTable();
       entryLock.unlock();
     }
+    displayType=keepType; displaySize=keepSize; displayDate=keepDate;
   }
 }
 
@@ -1239,14 +1246,18 @@ void FurnaceFilePicker::drawBookmarks(ImVec2& tableSize, String& newDir) {
       size_t t2=l.find('\t',t1+1);
       if (t2==String::npos) continue;
       String kind=l.substr(0,t1), name=l.substr(t1+1,t2-t1-1), where=l.substr(t2+1);
-      const char* icon=(kind=="a")?ICON_FA_MUSIC:((kind=="+")?ICON_FA_PLUS:ICON_FA_FOLDER);
+      const char* icon=(kind=="a")?ICON_FA_MUSIC:((kind=="+")?ICON_FA_PLUS:((kind=="u")?ICON_FA_MOBILE:ICON_FA_FOLDER));
       String label=String(icon)+" "+name;
       bool here=(!where.empty() && (path==where || path.find(where+"/")==0));
       ImGui::TableNextRow();
       ImGui::TableNextColumn();
       ImGui::PushID(300000+(index++));
       if (ImGui::Selectable(label.c_str(),here)) {
-        if (kind=="+") {
+        if (kind=="u") {
+          // abre o seletor do sistema; os arquivos escolhidos aparecem em /Aparelho
+          rgWebPickDevice();
+          newDir=where;
+        } else if (kind=="+") {
           char got[2048];
           got[0]=0;
           rgWebConnect(got,sizeof(got));
@@ -1701,6 +1712,15 @@ bool FurnaceFilePicker::draw(ImGuiWindowFlags winFlags) {
     ImVec2 tableSize=ImGui::GetContentRegionAvail();
     tableSize.y-=ImGui::GetFrameHeightWithSpacing()*2.0f;
 
+#ifdef __EMSCRIPTEN__
+    // chegaram arquivos do aparelho: vai para a pasta deles
+    {
+      char pend[2048];
+      pend[0]=0;
+      rgWebDevicePending(pend,sizeof(pend));
+      if (pend[0]) newDir="/Aparelho";
+    }
+#endif
     // bookmarks view, if open
     if (showBookmarks) {
       ImVec2 oldCellPadding=ImGui::GetStyle().CellPadding;
@@ -1708,8 +1728,10 @@ bool FurnaceFilePicker::draw(ImGuiWindowFlags winFlags) {
       if (ImGui::BeginTable("BMPanel",2,ImGuiTableFlags_BordersInnerV|ImGuiTableFlags_Resizable)) {
 #ifdef __EMSCRIPTEN__
         // Web: os "lugares" têm nomes compridos (Acervo Chiptunes, pastas do computador)
-        ImGui::TableSetupColumn("left",ImGuiTableColumnFlags_WidthStretch,0.3f);
-        ImGui::TableSetupColumn("right",ImGuiTableColumnFlags_WidthStretch,0.7f);
+        // celular em pé: os lugares precisam de mais espaço para o nome aparecer
+        float leftW=(isMobile && ImGui::GetIO().DisplaySize.y>ImGui::GetIO().DisplaySize.x)?0.45f:0.3f;
+        ImGui::TableSetupColumn("left",ImGuiTableColumnFlags_WidthStretch,leftW);
+        ImGui::TableSetupColumn("right",ImGuiTableColumnFlags_WidthStretch,1.0f-leftW);
 #else
         ImGui::TableSetupColumn("left",ImGuiTableColumnFlags_WidthStretch,0.2f);
         ImGui::TableSetupColumn("right",ImGuiTableColumnFlags_WidthStretch,0.8f);

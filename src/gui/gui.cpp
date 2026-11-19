@@ -4614,6 +4614,67 @@ bool FurnaceGUI::detectOutOfBoundsWindow(SDL_Rect& failing) {
   if (x) pendingLayoutImportReopen.push(&x); \
   x=false;
 
+// texto que descreve a casa onde está o cursor (nota, instrumento, volume ou efeito); usado na barra de status e no celular
+bool FurnaceGUI::cursorInfo(String& info) {
+  bool hasInfo=false;
+  if (cursor.xCoarse>=0 && cursor.xCoarse<e->getTotalChannelCount()) {
+    DivPattern* p=e->curPat[cursor.xCoarse].getPattern(e->curOrders->ord[cursor.xCoarse][curOrder],false);
+    if (cursor.xFine>=0) switch (cursor.xFine) {
+      case 0: // note
+        if (p->newData[cursor.y][DIV_PAT_NOTE]>=0) {
+          if (p->newData[cursor.y][DIV_PAT_NOTE]==DIV_NOTE_OFF) {
+            info=fmt::sprintf(_("Note off (cut)"));
+          } else if (p->newData[cursor.y][DIV_PAT_NOTE]==DIV_NOTE_REL) {
+            info=fmt::sprintf(_("Note off (release)"));
+          } else if (p->newData[cursor.y][DIV_PAT_NOTE]==DIV_MACRO_REL) {
+            info=fmt::sprintf(_("Macro release only"));
+          } else if (p->newData[cursor.y][DIV_PAT_NOTE]==DIV_NOTE_RAW) {
+            info=fmt::sprintf(_("Raw frequency/period"));
+          } else {
+            info=fmt::sprintf(_("Note on: %s"),noteName(p->newData[cursor.y][DIV_PAT_NOTE]));
+          }
+          hasInfo=true;
+        }
+        break;
+      case 1: // instrument
+        if (p->newData[cursor.y][DIV_PAT_INS]>-1) {
+          if (p->newData[cursor.y][DIV_PAT_INS]>=(int)e->song.ins.size()) {
+            info=fmt::sprintf(_("Ins %d: <invalid>"),p->newData[cursor.y][DIV_PAT_INS]);
+          } else {
+            DivInstrument* ins=e->getIns(p->newData[cursor.y][DIV_PAT_INS]);
+            info=fmt::sprintf(_("Ins %d: %s"),p->newData[cursor.y][DIV_PAT_INS],ins->name);
+          }
+          hasInfo=true;
+        }
+        break;
+      case 2: // volume
+        if (p->newData[cursor.y][DIV_PAT_VOL]>-1) {
+          int maxVol=e->getMaxVolumeChan(cursor.xCoarse);
+          if (maxVol<1 || p->newData[cursor.y][DIV_PAT_VOL]>maxVol) {
+            info=fmt::sprintf(_("Set volume: %d (%.2X, INVALID!)"),p->newData[cursor.y][DIV_PAT_VOL],p->newData[cursor.y][DIV_PAT_VOL]);
+          } else {
+            float realVol=e->getGain(cursor.xCoarse,p->newData[cursor.y][DIV_PAT_VOL]);
+            info=fmt::sprintf(_("Set volume: %d (%.2X, %d%%)"),p->newData[cursor.y][DIV_PAT_VOL],p->newData[cursor.y][DIV_PAT_VOL],(int)(realVol*100.0f));
+          }
+          hasInfo=true;
+        }
+        break;
+      default: // effect
+        if (cursor.xFine<DIV_MAX_COLS) {
+          if (p->newData[cursor.y][(cursor.xFine-1)|1]>-1) {
+            info=e->getEffectDesc(p->newData[cursor.y][(cursor.xFine-1)|1],cursor.xCoarse,true);
+            hasInfo=true;
+          }
+        } else {
+          info=_("Error!");
+          hasInfo=true;
+        }
+        break;
+    }
+  }
+  return hasInfo;
+}
+
 bool FurnaceGUI::loop() {
   DECLARE_METRIC(calcChanOsc)
   DECLARE_METRIC(mobileControls)
@@ -5796,63 +5857,8 @@ bool FurnaceGUI::loop() {
 
         ImGui::TextUnformatted(info.c_str());
       } else {
-        bool hasInfo=false;
         String info;
-        if (cursor.xCoarse>=0 && cursor.xCoarse<e->getTotalChannelCount()) {
-          DivPattern* p=e->curPat[cursor.xCoarse].getPattern(e->curOrders->ord[cursor.xCoarse][curOrder],false);
-          if (cursor.xFine>=0) switch (cursor.xFine) {
-            case 0: // note
-              if (p->newData[cursor.y][DIV_PAT_NOTE]>=0) {
-                if (p->newData[cursor.y][DIV_PAT_NOTE]==DIV_NOTE_OFF) {
-                  info=fmt::sprintf(_("Note off (cut)"));
-                } else if (p->newData[cursor.y][DIV_PAT_NOTE]==DIV_NOTE_REL) {
-                  info=fmt::sprintf(_("Note off (release)"));
-                } else if (p->newData[cursor.y][DIV_PAT_NOTE]==DIV_MACRO_REL) {
-                  info=fmt::sprintf(_("Macro release only"));
-                } else if (p->newData[cursor.y][DIV_PAT_NOTE]==DIV_NOTE_RAW) {
-                  info=fmt::sprintf(_("Raw frequency/period"));
-                } else {
-                  info=fmt::sprintf(_("Note on: %s"),noteName(p->newData[cursor.y][DIV_PAT_NOTE]));
-                }
-                hasInfo=true;
-              }
-              break;
-            case 1: // instrument
-              if (p->newData[cursor.y][DIV_PAT_INS]>-1) {
-                if (p->newData[cursor.y][DIV_PAT_INS]>=(int)e->song.ins.size()) {
-                  info=fmt::sprintf(_("Ins %d: <invalid>"),p->newData[cursor.y][DIV_PAT_INS]);
-                } else {
-                  DivInstrument* ins=e->getIns(p->newData[cursor.y][DIV_PAT_INS]);
-                  info=fmt::sprintf(_("Ins %d: %s"),p->newData[cursor.y][DIV_PAT_INS],ins->name);
-                }
-                hasInfo=true;
-              }
-              break;
-            case 2: // volume
-              if (p->newData[cursor.y][DIV_PAT_VOL]>-1) {
-                int maxVol=e->getMaxVolumeChan(cursor.xCoarse);
-                if (maxVol<1 || p->newData[cursor.y][DIV_PAT_VOL]>maxVol) {
-                  info=fmt::sprintf(_("Set volume: %d (%.2X, INVALID!)"),p->newData[cursor.y][DIV_PAT_VOL],p->newData[cursor.y][DIV_PAT_VOL]);
-                } else {
-                  float realVol=e->getGain(cursor.xCoarse,p->newData[cursor.y][DIV_PAT_VOL]);
-                  info=fmt::sprintf(_("Set volume: %d (%.2X, %d%%)"),p->newData[cursor.y][DIV_PAT_VOL],p->newData[cursor.y][DIV_PAT_VOL],(int)(realVol*100.0f));
-                }
-                hasInfo=true;
-              }
-              break;
-            default: // effect
-              if (cursor.xFine<DIV_MAX_COLS) {
-                if (p->newData[cursor.y][(cursor.xFine-1)|1]>-1) {
-                  info=e->getEffectDesc(p->newData[cursor.y][(cursor.xFine-1)|1],cursor.xCoarse,true);
-                  hasInfo=true;
-                }
-              } else {
-                info=_("Error!");
-                hasInfo=true;
-              }
-              break;
-          }
-        }
+        bool hasInfo=cursorInfo(info);
         if (hasInfo && (settings.statusDisplay==0 || settings.statusDisplay==2)) {
           ImGui::Text("| %s",info.c_str());
         } else if (settings.statusDisplay==1 || settings.statusDisplay==2) {
