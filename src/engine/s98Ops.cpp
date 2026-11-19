@@ -89,7 +89,7 @@ SafeWriter* DivEngine::saveS98(float tickRate, bool* sysToExport, bool loop, int
 
   if (toExport.empty()) {
     logE("No systems selected for S98");
-    lastError="No systems selected for S98";
+    lastError=_("No systems selected for S98");
     return NULL;
   }
 

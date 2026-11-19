@@ -24,7 +24,7 @@ bool DivEngine::load(unsigned char* f, size_t slen, const char* nameHint) {
   size_t len;
   if (slen<21) {
     logE("too small!");
-    lastError="file is too small";
+    lastError=_("file is too small");
     delete[] f;
     return false;
   }
@@ -67,7 +67,7 @@ bool DivEngine::load(unsigned char* f, size_t slen, const char* nameHint) {
         logD("zlib error: %s",zl.msg);
       }
       inflateEnd(&zl);
-      lastError="not a .dmf/.fur song";
+      lastError=_("not a .dmf/.fur song");
       throw NotZlibException(0);
     }
 
@@ -81,10 +81,10 @@ bool DivEngine::load(unsigned char* f, size_t slen, const char* nameHint) {
       if (nextErr!=Z_OK && nextErr!=Z_STREAM_END) {
         if (zl.msg==NULL) {
           logD("zlib error: unknown error! %d",nextErr);
-          lastError="unknown decompression error";
+          lastError=_("unknown decompression error");
         } else {
           logD("zlib inflate: %s",zl.msg);
-          lastError=fmt::sprintf("decompression error: %s",zl.msg);
+          lastError=fmt::sprintf(_("decompression error: %s"),zl.msg);
         }
         for (InflateBlock* i: blocks) delete i;
         blocks.clear();
@@ -102,10 +102,10 @@ bool DivEngine::load(unsigned char* f, size_t slen, const char* nameHint) {
     if (nextErr!=Z_OK) {
       if (zl.msg==NULL) {
         logD("zlib end error: unknown error! %d",nextErr);
-        lastError="unknown decompression finish error";
+        lastError=_("unknown decompression finish error");
       } else {
         logD("zlib end: %s",zl.msg);
-        lastError=fmt::sprintf("decompression finish error: %s",zl.msg);
+        lastError=fmt::sprintf(_("decompression finish error: %s"),zl.msg);
       }
       for (InflateBlock* i: blocks) delete i;
       blocks.clear();
@@ -119,7 +119,7 @@ bool DivEngine::load(unsigned char* f, size_t slen, const char* nameHint) {
     }
     if (finalSize<1) {
       logD("compressed too small!");
-      lastError="file too small";
+      lastError=_("file too small");
       for (InflateBlock* i: blocks) delete i;
       blocks.clear();
       throw NotZlibException(0);
@@ -176,7 +176,7 @@ bool DivEngine::load(unsigned char* f, size_t slen, const char* nameHint) {
   
   // step 4: not a valid file
   logE("not a valid module!");
-  lastError="not a compatible song";
+  lastError=_("not a compatible song");
   delete[] file;
   return false;
 }

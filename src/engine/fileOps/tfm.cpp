@@ -726,9 +726,9 @@ bool DivEngine::loadTFMv1(unsigned char* file, size_t len) {
     }
     success=true;
   } catch(TFMEndOfFileException& e) {
-    lastError="incomplete file!";
+    lastError=_("incomplete file!");
   } catch(InvalidHeaderException& e) {
-    lastError="invalid info header!";
+    lastError=_("invalid info header!");
   }
 
   delete[] file;
@@ -762,7 +762,7 @@ bool DivEngine::loadTFMv2(unsigned char* file, size_t len) {
     // TODO: due to limitations with the groove pattern, only interleave factors up to 8
     // are allowed in furnace
     if (interleaveFactor>8) {
-      addWarning("interleave factor is bigger than 8, speed information may be inaccurate");
+      addWarning(_("interleave factor is bigger than 8, speed information may be inaccurate"));
       interleaveFactor=8;
     }
 
@@ -929,9 +929,9 @@ bool DivEngine::loadTFMv2(unsigned char* file, size_t len) {
     }
     success=true;
   } catch(TFMEndOfFileException& e) {
-    lastError="incomplete file!";
+    lastError=_("incomplete file!");
   } catch(InvalidHeaderException& e) {
-    lastError="invalid info header!";
+    lastError=_("invalid info header!");
   }
 
   delete[] file;

@@ -646,7 +646,7 @@ bool DivEngine::loadFTM(unsigned char* file, size_t len, bool dnft, bool dnft_si
         logV("split point: %d", speedSplitPoint);
         logV("sweep reset: %d", sweepReset);
 
-        //addWarning("FamiTracker import is experimental.");
+        //addWarning(_("FamiTracker import is experimental."));
 
         // initialize channels
         int systemID = 0;
@@ -936,7 +936,7 @@ bool DivEngine::loadFTM(unsigned char* file, size_t len, bool dnft, bool dnft_si
           unsigned int insIndex = reader.readI();
           if (insIndex >= ds.ins.size()) {
             logE("instrument index %d is out of range!",insIndex);
-            lastError="instrument index out of range";
+            lastError=_("instrument index out of range");
             delete[] file;
             return false;
           }

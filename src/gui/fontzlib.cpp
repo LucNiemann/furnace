@@ -116,7 +116,7 @@ ImFont* FurnaceGUI::addFontZlib(const void* data, size_t len, float size_pixels,
   }
   if (finalSize<1) {
     logD("compressed too small!");
-    lastError="file too small";
+    lastError=_("file too small");
     for (InflateBlock* i: blocks) delete i;
     blocks.clear();
     return NULL;

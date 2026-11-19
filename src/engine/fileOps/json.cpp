@@ -213,7 +213,7 @@ SafeWriter* DivEngine::saveJSON(DivJSONExportOptions* options) {
     }
   }
   if (w->tell()==0) {
-    lastError="empty file";
+    lastError=_("empty file");
   }
   saveLock.unlock();
   return w;

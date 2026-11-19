@@ -873,7 +873,7 @@ bool DivEngine::playStream(unsigned char* f, size_t length) {
   cmdStreamInt=new DivCSPlayer(this,f,length);
   if (!cmdStreamInt->init()) {
     logE("not a command stream!");
-    lastError="not a command stream";
+    lastError=_("not a command stream");
     delete[] f;
     delete cmdStreamInt;
     cmdStreamInt=NULL;

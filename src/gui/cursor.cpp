@@ -517,7 +517,7 @@ void FurnaceGUI::editAdvance() {
   int hangPrevention=0;
   while (cursor.y>=e->curSubSong->patLen) {
     if (++hangPrevention>500) {
-      showError("BUG: about to hang when advancing cursor.\nplease report this issue immediately!");
+      showError(_("BUG: about to hang when advancing cursor.\nplease report this issue immediately!"));
       break;
     }
     switch (settings.wrapVertical) {

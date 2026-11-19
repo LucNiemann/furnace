@@ -100,14 +100,14 @@ void DivEngine::loadDMP(SafeReader& reader, std::vector<DivInstrument*>& ret, St
     version=reader.readC();
     logD(".dmp version %d",version);
   } catch (EndOfFileException& e) {
-    lastError="premature end of file";
+    lastError=_("premature end of file");
     logE("premature end of file");
     delete ins;
     return;
   }
 
   if (version>11) {
-    lastError="unknown instrument version!";
+    lastError=_("unknown instrument version!");
     delete ins;
     return;
   }
@@ -157,13 +157,13 @@ void DivEngine::loadDMP(SafeReader& reader, std::vector<DivInstrument*>& ret, St
           break;
         default:
           logD("instrument type is unknown");
-          lastError=fmt::sprintf("unknown instrument type %d!",sys);
+          lastError=fmt::sprintf(_("unknown instrument type %d!"),sys);
           delete ins;
           return;
           break;
       }
     } catch (EndOfFileException& e) {
-      lastError="premature end of file";
+      lastError=_("premature end of file");
       logE("premature end of file");
       delete ins;
       return;
@@ -409,7 +409,7 @@ void DivEngine::loadDMP(SafeReader& reader, std::vector<DivInstrument*>& ret, St
       }
     }
   } catch (EndOfFileException& e) {
-    lastError="premature end of file";
+    lastError=_("premature end of file");
     logE("premature end of file");
     delete ins;
     return;
@@ -444,7 +444,7 @@ void DivEngine::loadTFI(SafeReader& reader, std::vector<DivInstrument*>& ret, St
       op.ssgEnv=reader.readC();
     }
   } catch (EndOfFileException& e) {
-    lastError="premature end of file";
+    lastError=_("premature end of file");
     logE("premature end of file");
     delete ins;
     return;
@@ -486,7 +486,7 @@ void DivEngine::loadVGI(SafeReader& reader, std::vector<DivInstrument*>& ret, St
       op.ssgEnv=reader.readC();
     }
   } catch (EndOfFileException& e) {
-    lastError="premature end of file";
+    lastError=_("premature end of file");
     logE("premature end of file");
     delete ins;
     return;
@@ -528,7 +528,7 @@ void DivEngine::loadEIF(SafeReader& reader, std::vector<DivInstrument*>& ret, St
       op.ssgEnv=bytes[25+i]&0x0F;
     }
    } catch (EndOfFileException& e) {
-    lastError="premature end of file";
+    lastError=_("premature end of file");
     logE("premature end of file");
     delete ins;
     return;
@@ -594,7 +594,7 @@ void DivEngine::loadS3I(SafeReader& reader, std::vector<DivInstrument*>& ret, St
       // Skip more stuff we don't need
       reader.seek(21, SEEK_CUR);
     } else {
-      lastError="S3I PCM samples currently not supported.";
+      lastError=_("S3I PCM samples currently not supported.");
       logE("S3I PCM samples currently not supported.");
     }
     String insName = reader.readString(28);
@@ -603,11 +603,11 @@ void DivEngine::loadS3I(SafeReader& reader, std::vector<DivInstrument*>& ret, St
     int s3i_signature = reader.readI();
 
     if (s3i_signature != 0x49524353) {
-      addWarning("S3I signature invalid.");
+      addWarning(_("S3I signature invalid."));
       logW("S3I signature invalid.");
     };
   } catch (EndOfFileException& e) {
-    lastError="premature end of file";
+    lastError=_("premature end of file");
     logE("premature end of file");
     delete ins;
     return;
@@ -729,7 +729,7 @@ void DivEngine::loadSBI(SafeReader& reader, std::vector<DivInstrument*>& ret, St
     }
 
   } catch (EndOfFileException& e) {
-    lastError="premature end of file";
+    lastError=_("premature end of file");
     logE("premature end of file");
     if (ins != NULL) {
       delete ins;
@@ -833,7 +833,7 @@ void DivEngine::loadOPLI(SafeReader& reader, std::vector<DivInstrument*>& ret, S
       insList.push_back(ins);
     }
   } catch (EndOfFileException& e) {
-    lastError="premature end of file";
+    lastError=_("premature end of file");
     logE("premature end of file");
     if (ins != NULL) {
       delete ins;
@@ -908,7 +908,7 @@ void DivEngine::loadOPNI(SafeReader& reader, std::vector<DivInstrument*>& ret, S
       ret.push_back(ins);
     }
   } catch (EndOfFileException& e) {
-    lastError="premature end of file";
+    lastError=_("premature end of file");
     logE("premature end of file");
     if (ins != NULL) {
       delete ins;
@@ -954,7 +954,7 @@ void DivEngine::loadY12(SafeReader& reader, std::vector<DivInstrument*>& ret, St
     }
     ret.push_back(ins);
   } catch (EndOfFileException& e) {
-    lastError="premature end of file";
+    lastError=_("premature end of file");
     logE("premature end of file");
     if (ins != NULL) {
       delete ins;
@@ -1039,7 +1039,7 @@ void DivEngine::loadBNK(SafeReader& reader, std::vector<DivInstrument*>& ret, St
       reader.seek(0, SEEK_END);
 
     } catch (EndOfFileException& e) {
-      lastError="premature end of file";
+      lastError=_("premature end of file");
       logE("premature end of file");
       for (int i = 0; i < readCount; ++i) {
         delete insList[i];
@@ -1049,7 +1049,7 @@ void DivEngine::loadBNK(SafeReader& reader, std::vector<DivInstrument*>& ret, St
 
   } else {
     // assume GEMS BNK for now.
-    lastError="GEMS BNK currently not supported.";
+    lastError=_("GEMS BNK currently not supported.");
     logE("GEMS BNK currently not supported.");
   }
 
@@ -1122,7 +1122,7 @@ void DivEngine::loadFF(SafeReader& reader, std::vector<DivInstrument*>& ret, Str
       ++readCount;
     }
   } catch (EndOfFileException& e) {
-    lastError="premature end of file";
+    lastError=_("premature end of file");
     logE("premature end of file");
     // Include incomplete entry in deletion.
     for (int i = readCount; i >= 0; --i) {
@@ -1473,7 +1473,7 @@ void DivEngine::loadOPM(SafeReader& reader, std::vector<DivInstrument*>& ret, St
     }
 
     if (newPatch != NULL) {
-      addWarning("Last OPM patch read was incomplete and therefore not imported.");
+      addWarning(_("Last OPM patch read was incomplete and therefore not imported."));
       logW("Last OPM patch read was incomplete and therefore not imported.");
       delete newPatch;
       newPatch = NULL;
@@ -1483,11 +1483,11 @@ void DivEngine::loadOPM(SafeReader& reader, std::vector<DivInstrument*>& ret, St
       ret.push_back(insList[i]);
     }
   } catch (EndOfFileException& e) {
-    lastError="premature end of file";
+    lastError=_("premature end of file");
     logE("premature end of file");
     is_failed = true;
   } catch (std::invalid_argument& e) {
-    lastError=fmt::sprintf("Invalid value found in patch file. %s", e.what());
+    lastError=fmt::sprintf(_("Invalid value found in patch file. %s"), e.what());
     logE("Invalid value found in patch file.");
     logE(e.what());
     is_failed = true;
@@ -1927,7 +1927,7 @@ std::vector<DivInstrument*> DivEngine::instrumentFromFile(const char* path, bool
   buf=new unsigned char[len];
   if (fread(buf,1,len,f)!=(size_t)len) {
     logW("did not read entire instrument file buffer!");
-    lastError="did not read entire instrument file!";
+    lastError=_("did not read entire instrument file!");
     delete[] buf;
     return ret;
   }
@@ -1968,7 +1968,7 @@ std::vector<DivInstrument*> DivEngine::instrumentFromFile(const char* path, bool
       }
 
       if (version>DIV_ENGINE_VERSION) {
-        warnings="this instrument is made with a more recent version of Furnace!";
+        warnings=_("this instrument is made with a more recent version of Furnace!");
       }
 
       if (isOldFurnaceIns) {
@@ -1979,7 +1979,7 @@ std::vector<DivInstrument*> DivEngine::instrumentFromFile(const char* path, bool
       ins->name=stripPath;
 
       if (ins->readInsData(reader,version,loadAssets?(&song):NULL)!=DIV_DATA_SUCCESS) {
-        lastError="invalid instrument header/data!";
+        lastError=_("invalid instrument header/data!");
         delete ins;
         delete[] buf;
         return ret;
@@ -1990,7 +1990,7 @@ std::vector<DivInstrument*> DivEngine::instrumentFromFile(const char* path, bool
         ret.push_back(ins);
       }
     } catch (EndOfFileException& e) {
-      lastError="premature end of file";
+      lastError=_("premature end of file");
       logE("premature end of file");
       delete ins;
       delete[] buf;
@@ -2044,7 +2044,7 @@ std::vector<DivInstrument*> DivEngine::instrumentFromFile(const char* path, bool
         format=DIV_INSFORMAT_WOPN;
       } else {
         // unknown format
-        lastError="unknown instrument format";
+        lastError=_("unknown instrument format");
         delete[] buf;
         return ret;
       }
@@ -2104,7 +2104,7 @@ std::vector<DivInstrument*> DivEngine::instrumentFromFile(const char* path, bool
 
     if (reader.tell()<reader.size()) {
       addWarning("https://github.com/tildearrow/furnace/issues/84");
-      addWarning("there is more data at the end of the file! what happened here!");
+      addWarning(_("there is more data at the end of the file! what happened here!"));
       addWarning(fmt::sprintf("exactly %d bytes, if you are curious",reader.size()-reader.tell()));
     }
   }

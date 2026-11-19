@@ -614,7 +614,7 @@ void DivEngine::convertOldFlags(unsigned int oldFlags, DivConfig& newFlags, DivS
   unsigned int numElements=reader.readI(); \
   if (numElements!=1) { \
     logE("unique element is present more than once!"); \
-    lastError="unique element is present more than once!"; \
+    lastError=_("unique element is present more than once!"); \
     delete[] file; \
     return false; \
   } \
@@ -645,7 +645,7 @@ bool DivEngine::loadFur(unsigned char* file, size_t len, int variantID) {
     /// HEADER
     if (!reader.seek(16,SEEK_SET)) {
       logE("premature end of file!");
-      lastError="incomplete file";
+      lastError=_("incomplete file");
       delete[] file;
       return false;
     }
@@ -654,12 +654,12 @@ bool DivEngine::loadFur(unsigned char* file, size_t len, int variantID) {
 
     if (variantID!=DIV_FUR_VARIANT_VANILLA) {
       logW("Furnace variant detected: %d",variantID);
-      addWarning("this module was created with a downstream version of Furnace. certain features may not be compatible.");
+      addWarning(_("this module was created with a downstream version of Furnace. certain features may not be compatible."));
     }
 
     if (ds.version>DIV_ENGINE_VERSION) {
       logW("this module was created with a more recent version of Furnace!");
-      addWarning("this module was created with a more recent version of Furnace!");
+      addWarning(_("this module was created with a more recent version of Furnace!"));
     }
 
     // version-related compat flags
@@ -811,7 +811,7 @@ bool DivEngine::loadFur(unsigned char* file, size_t len, int variantID) {
     /// SONG INFO
     if (!reader.seek(infoSeek,SEEK_SET)) {
       logE("couldn't seek to info header at %d!",infoSeek);
-      lastError="couldn't seek to info header!";
+      lastError=_("couldn't seek to info header!");
       delete[] file;
       return false;
     }
@@ -821,7 +821,7 @@ bool DivEngine::loadFur(unsigned char* file, size_t len, int variantID) {
       reader.read(magic,4);
       if (strcmp(magic,"INF2")!=0) {
         logE("invalid info header! (new)");
-        lastError="invalid info header! (new)";
+        lastError=_("invalid info header! (new)");
         delete[] file;
         return false;
       }
@@ -855,7 +855,7 @@ bool DivEngine::loadFur(unsigned char* file, size_t len, int variantID) {
 
       if (ds.systemLen<1) {
         logE("zero chips!");
-        lastError="zero chips!";
+        lastError=_("zero chips!");
         delete[] file;
         return false;
       }
@@ -870,14 +870,14 @@ bool DivEngine::loadFur(unsigned char* file, size_t len, int variantID) {
         unsigned short sysID=reader.readS();
         if (sysID==0) {
           logE("unrecognized system ID %.4x",sysID);
-          lastError=fmt::sprintf("unrecognized system ID %.4x!",sysID);
+          lastError=fmt::sprintf(_("unrecognized system ID %.4x!"),sysID);
           delete[] file;
           return false;
         }
         ds.system[i]=systemFromFileFur(sysID);
         if (ds.system[i]==DIV_SYSTEM_NULL) {
           logE("unrecognized system ID %.4x",sysID);
-          lastError=fmt::sprintf("unrecognized system ID %.4x!",sysID);
+          lastError=fmt::sprintf(_("unrecognized system ID %.4x!"),sysID);
           delete[] file;
           return false;
         }
@@ -886,14 +886,14 @@ bool DivEngine::loadFur(unsigned char* file, size_t len, int variantID) {
         const DivSysDef* sysDef=getSystemDef(ds.system[i]);
         if (sysDef==NULL) {
           logE("no definition for system ID %.4x",sysID);
-          lastError=fmt::sprintf("no definition for system ID %.4x!",sysID);
+          lastError=fmt::sprintf(_("no definition for system ID %.4x!"),sysID);
           delete[] file;
           return false;
         }
 
         if (sysDef->isCompound) {
           logE("system ID %.4x is compound",sysID);
-          lastError=fmt::sprintf("system ID %.4x is compound!",sysID);
+          lastError=fmt::sprintf(_("system ID %.4x is compound!"),sysID);
           delete[] file;
           return false;
         }
@@ -905,7 +905,7 @@ bool DivEngine::loadFur(unsigned char* file, size_t len, int variantID) {
 
         if (ds.systemChans[i]<1) {
           logE("invalid channel count for chip");
-          lastError=fmt::sprintf("invalid channel count for chip!");
+          lastError=fmt::sprintf(_("invalid channel count for chip!"));
           delete[] file;
           return false;
         }
@@ -917,7 +917,7 @@ bool DivEngine::loadFur(unsigned char* file, size_t len, int variantID) {
 
       if (ds.chans!=tchans) {
         logE("chip channel counts and total channels do not match");
-        lastError=fmt::sprintf("chip channel counts and total channels do not match!");
+        lastError=fmt::sprintf(_("chip channel counts and total channels do not match!"));
         delete[] file;
         return false;
       }
@@ -940,7 +940,7 @@ bool DivEngine::loadFur(unsigned char* file, size_t len, int variantID) {
         if (elementType<DIV_ELEMENT_MAX) {
           if (seenElement[elementType]) {
             logE("duplicate element type!");
-            lastError="duplicate element type!";
+            lastError=_("duplicate element type!");
             delete[] file;
             return false;
           } else {
@@ -957,7 +957,7 @@ bool DivEngine::loadFur(unsigned char* file, size_t len, int variantID) {
             READ_ELEMENT_PTRS(sysFlagsPtr);
             if (sysFlagsPtr.size()!=ds.systemLen) {
               logE("more chip flag pointers than there should be");
-              lastError=fmt::sprintf("more chip flag pointers than there should be!");
+              lastError=fmt::sprintf(_("more chip flag pointers than there should be!"));
               delete[] file;
               return false;
             }
@@ -971,7 +971,7 @@ bool DivEngine::loadFur(unsigned char* file, size_t len, int variantID) {
             READ_ELEMENT_PTRS(insPtr);
             if (insPtr.size()>256) {
               logE("invalid instrument count!");
-              lastError="invalid instrument count!";
+              lastError=_("invalid instrument count!");
               delete[] file;
               return false;
             }
@@ -982,7 +982,7 @@ bool DivEngine::loadFur(unsigned char* file, size_t len, int variantID) {
             READ_ELEMENT_PTRS(wavePtr);
             if (wavePtr.size()>32768) {
               logE("invalid wavetable count!");
-              lastError="invalid wavetable count!";
+              lastError=_("invalid wavetable count!");
               delete[] file;
               return false;
             }
@@ -993,7 +993,7 @@ bool DivEngine::loadFur(unsigned char* file, size_t len, int variantID) {
             READ_ELEMENT_PTRS(samplePtr);
             if (samplePtr.size()>32768) {
               logE("invalid sample count!");
-              lastError="invalid sample count!";
+              lastError=_("invalid sample count!");
               delete[] file;
               return false;
             }
@@ -1032,7 +1032,7 @@ bool DivEngine::loadFur(unsigned char* file, size_t len, int variantID) {
 
       if (subSongPtr.empty()) {
         logE("song is empty!");
-        lastError="song is empty!";
+        lastError=_("song is empty!");
         delete[] file;
         return false;
       }
@@ -1041,7 +1041,7 @@ bool DivEngine::loadFur(unsigned char* file, size_t len, int variantID) {
       reader.read(magic,4);
       if (strcmp(magic,"INFO")!=0) {
         logE("invalid info header! (old)");
-        lastError="invalid info header! (old)";
+        lastError=_("invalid info header! (old)");
         delete[] file;
         return false;
       }
@@ -1068,49 +1068,49 @@ bool DivEngine::loadFur(unsigned char* file, size_t len, int variantID) {
 
       if (subSong->patLen<0) {
         logE("pattern length is negative!");
-        lastError="pattern length is negative!";
+        lastError=_("pattern length is negative!");
         delete[] file;
         return false;
       }
       if (subSong->patLen>DIV_MAX_ROWS) {
         logE("pattern length is too large!");
-        lastError="pattern length is too large!";
+        lastError=_("pattern length is too large!");
         delete[] file;
         return false;
       }
       if (subSong->ordersLen<0) {
         logE("song length is negative!");
-        lastError="song length is negative!";
+        lastError=_("song length is negative!");
         delete[] file;
         return false;
       }
       if (subSong->ordersLen>DIV_MAX_PATTERNS) {
         logE("song is too long!");
-        lastError="song is too long!";
+        lastError=_("song is too long!");
         delete[] file;
         return false;
       }
       if (ds.insLen<0 || ds.insLen>256) {
         logE("invalid instrument count!");
-        lastError="invalid instrument count!";
+        lastError=_("invalid instrument count!");
         delete[] file;
         return false;
       }
       if (ds.waveLen<0 || ds.waveLen>32768) {
         logE("invalid wavetable count!");
-        lastError="invalid wavetable count!";
+        lastError=_("invalid wavetable count!");
         delete[] file;
         return false;
       }
       if (ds.sampleLen<0 || ds.sampleLen>32768) {
         logE("invalid sample count!");
-        lastError="invalid sample count!";
+        lastError=_("invalid sample count!");
         delete[] file;
         return false;
       }
       if (numberOfPats<0) {
         logE("invalid pattern count!");
-        lastError="invalid pattern count!";
+        lastError=_("invalid pattern count!");
         delete[] file;
         return false;
       }
@@ -1124,7 +1124,7 @@ bool DivEngine::loadFur(unsigned char* file, size_t len, int variantID) {
         logD("- %d: %.2x (%s, %d channels)",i,sysID,getSystemName(ds.system[i]),ds.systemChans[i]);
         if (sysID!=0 && systemToFileFur(ds.system[i])==0) {
           logE("unrecognized system ID %.2x",sysID);
-          lastError=fmt::sprintf("unrecognized system ID %.2x!",sysID);
+          lastError=fmt::sprintf(_("unrecognized system ID %.2x!"),sysID);
           delete[] file;
           return false;
         }
@@ -1137,14 +1137,14 @@ bool DivEngine::loadFur(unsigned char* file, size_t len, int variantID) {
       if (tchans>DIV_MAX_CHANS) {
         tchans=DIV_MAX_CHANS;
         logE("too many channels!");
-        lastError="too many channels!";
+        lastError=_("too many channels!");
         delete[] file;
         return false;
       }
       logV("system len: %d",ds.systemLen);
       if (ds.systemLen<1) {
         logE("zero chips!");
-        lastError="zero chips!";
+        lastError=_("zero chips!");
         delete[] file;
         return false;
       }
@@ -1348,7 +1348,7 @@ bool DivEngine::loadFur(unsigned char* file, size_t len, int variantID) {
         subSong->pat[i].effectCols=reader.readC();
         if (subSong->pat[i].effectCols<1 || subSong->pat[i].effectCols>DIV_MAX_EFFECTS) {
           logE("channel %d has zero or too many effect columns! (%d)",i,subSong->pat[i].effectCols);
-          lastError=fmt::sprintf("channel %d has too many effect columns! (%d)",i,subSong->pat[i].effectCols);
+          lastError=fmt::sprintf(_("channel %d has too many effect columns! (%d)"),i,subSong->pat[i].effectCols);
           delete[] file;
           return false;
         }
@@ -1648,7 +1648,7 @@ bool DivEngine::loadFur(unsigned char* file, size_t len, int variantID) {
       logD("reading compatibility flags...");
       if (!reader.seek(compatFlagPtr,SEEK_SET)) {
         logE("couldn't seek to compat flags!");
-        lastError=fmt::sprintf("couldn't seek to compat flags!");
+        lastError=fmt::sprintf(_("couldn't seek to compat flags!"));
         ds.unload();
         delete[] file;
         return false;
@@ -1656,7 +1656,7 @@ bool DivEngine::loadFur(unsigned char* file, size_t len, int variantID) {
 
       if (!ds.compatFlags.readData(reader)) {
         logE("invalid compat flag header!");
-        lastError="invalid compat flag header!";
+        lastError=_("invalid compat flag header!");
         ds.unload();
         delete[] file;
         return false;
@@ -1668,7 +1668,7 @@ bool DivEngine::loadFur(unsigned char* file, size_t len, int variantID) {
       logD("reading song comments...");
       if (!reader.seek(commentPtr,SEEK_SET)) {
         logE("couldn't seek to song comments!");
-        lastError=fmt::sprintf("couldn't seek to song comments!");
+        lastError=fmt::sprintf(_("couldn't seek to song comments!"));
         ds.unload();
         delete[] file;
         return false;
@@ -1677,7 +1677,7 @@ bool DivEngine::loadFur(unsigned char* file, size_t len, int variantID) {
       reader.read(magic,4);
       if (strcmp(magic,"CMNT")!=0) {
         logE("invalid comment header!");
-        lastError="invalid comment header!";
+        lastError=_("invalid comment header!");
         ds.unload();
         delete[] file;
         return false;
@@ -1698,7 +1698,7 @@ bool DivEngine::loadFur(unsigned char* file, size_t len, int variantID) {
       }
       if (!reader.seek(groovePtr[i],SEEK_SET)) {
         logE("couldn't seek to groove %d!",i);
-        lastError=fmt::sprintf("couldn't seek to groove %d!",i);
+        lastError=fmt::sprintf(_("couldn't seek to groove %d!"),i);
         ds.unload();
         delete[] file;
         return false;
@@ -1706,7 +1706,7 @@ bool DivEngine::loadFur(unsigned char* file, size_t len, int variantID) {
 
       if (!groove.readData(reader)) {
         logE("%d: invalid groove data!",i);
-        lastError="invalid groove data!";
+        lastError=_("invalid groove data!");
         ds.unload();
         delete[] file;
         return false;
@@ -1723,7 +1723,7 @@ bool DivEngine::loadFur(unsigned char* file, size_t len, int variantID) {
 
         if (!reader.seek(sysFlagsPtr[i],SEEK_SET)) {
           logE("couldn't seek to chip %d flags!",i+1);
-          lastError=fmt::sprintf("couldn't seek to chip %d flags!",i+1);
+          lastError=fmt::sprintf(_("couldn't seek to chip %d flags!"),i+1);
           ds.unload();
           delete[] file;
           return false;
@@ -1732,7 +1732,7 @@ bool DivEngine::loadFur(unsigned char* file, size_t len, int variantID) {
         reader.read(magic,4);
         if (strcmp(magic,"FLAG")!=0) {
           logE("%d: invalid flag header!",i);
-          lastError="invalid flag header!";
+          lastError=_("invalid flag header!");
           ds.unload();
           delete[] file;
           return false;
@@ -1756,13 +1756,13 @@ bool DivEngine::loadFur(unsigned char* file, size_t len, int variantID) {
       if (assetDirPtr.size()>0) {
         if (!reader.seek(assetDirPtr[0],SEEK_SET)) {
           logE("couldn't seek to ins dir!");
-          lastError=fmt::sprintf("couldn't read instrument directory");
+          lastError=fmt::sprintf(_("couldn't read instrument directory"));
           ds.unload();
           delete[] file;
           return false;
         }
         if (readAssetDirData(reader,ds.insDir)!=DIV_DATA_SUCCESS) {
-          lastError="invalid instrument directory data!";
+          lastError=_("invalid instrument directory data!");
           ds.unload();
           delete[] file;
           return false;
@@ -1772,13 +1772,13 @@ bool DivEngine::loadFur(unsigned char* file, size_t len, int variantID) {
       if (assetDirPtr.size()>1) {
         if (!reader.seek(assetDirPtr[1],SEEK_SET)) {
           logE("couldn't seek to wave dir!");
-          lastError=fmt::sprintf("couldn't read wavetable directory");
+          lastError=fmt::sprintf(_("couldn't read wavetable directory"));
           ds.unload();
           delete[] file;
           return false;
         }
         if (readAssetDirData(reader,ds.waveDir)!=DIV_DATA_SUCCESS) {
-          lastError="invalid wavetable directory data!";
+          lastError=_("invalid wavetable directory data!");
           ds.unload();
           delete[] file;
           return false;
@@ -1788,13 +1788,13 @@ bool DivEngine::loadFur(unsigned char* file, size_t len, int variantID) {
       if (assetDirPtr.size()>2) {
         if (!reader.seek(assetDirPtr[2],SEEK_SET)) {
           logE("couldn't seek to sample dir!");
-          lastError=fmt::sprintf("couldn't read sample directory");
+          lastError=fmt::sprintf(_("couldn't read sample directory"));
           ds.unload();
           delete[] file;
           return false;
         }
         if (readAssetDirData(reader,ds.sampleDir)!=DIV_DATA_SUCCESS) {
-          lastError="invalid sample directory data!";
+          lastError=_("invalid sample directory data!");
           ds.unload();
           delete[] file;
           return false;
@@ -1810,7 +1810,7 @@ bool DivEngine::loadFur(unsigned char* file, size_t len, int variantID) {
         ds.subsong.push_back(subSong);
         if (!reader.seek(subSongPtr[i],SEEK_SET)) {
           logE("couldn't seek to subsong %d!",i+1);
-          lastError=fmt::sprintf("couldn't seek to subsong %d!",i+1);
+          lastError=fmt::sprintf(_("couldn't seek to subsong %d!"),i+1);
           ds.unload();
           delete[] file;
           return false;
@@ -1819,7 +1819,7 @@ bool DivEngine::loadFur(unsigned char* file, size_t len, int variantID) {
         logW("ds.chans: %d",ds.chans);
         if (!subSong->readData(reader,ds.version,ds.chans)) {
           logE("%d: invalid subsong data!",i);
-          lastError="invalid subsong data!";
+          lastError=_("invalid subsong data!");
           ds.unload();
           delete[] file;
           return false;
@@ -1834,7 +1834,7 @@ bool DivEngine::loadFur(unsigned char* file, size_t len, int variantID) {
       logD("reading instrument %d at %x...",i,insPtr[i]);
       if (!reader.seek(insPtr[i],SEEK_SET)) {
         logE("couldn't seek to instrument %d!",i);
-        lastError=fmt::sprintf("couldn't seek to instrument %d!",i);
+        lastError=fmt::sprintf(_("couldn't seek to instrument %d!"),i);
         ds.unload();
         delete ins;
         delete[] file;
@@ -1842,7 +1842,7 @@ bool DivEngine::loadFur(unsigned char* file, size_t len, int variantID) {
       }
       
       if (ins->readInsData(reader,ds.version)!=DIV_DATA_SUCCESS) {
-        lastError="invalid instrument header/data!";
+        lastError=_("invalid instrument header/data!");
         ds.unload();
         delete ins;
         delete[] file;
@@ -1859,7 +1859,7 @@ bool DivEngine::loadFur(unsigned char* file, size_t len, int variantID) {
       logD("reading wavetable %d at %x...",i,wavePtr[i]);
       if (!reader.seek(wavePtr[i],SEEK_SET)) {
         logE("couldn't seek to wavetable %d!",i);
-        lastError=fmt::sprintf("couldn't seek to wavetable %d!",i);
+        lastError=fmt::sprintf(_("couldn't seek to wavetable %d!"),i);
         ds.unload();
         delete wave;
         delete[] file;
@@ -1867,7 +1867,7 @@ bool DivEngine::loadFur(unsigned char* file, size_t len, int variantID) {
       }
 
       if (wave->readWaveData(reader,ds.version)!=DIV_DATA_SUCCESS) {
-        lastError="invalid wavetable header/data!";
+        lastError=_("invalid wavetable header/data!");
         ds.unload();
         delete wave;
         delete[] file;
@@ -1884,7 +1884,7 @@ bool DivEngine::loadFur(unsigned char* file, size_t len, int variantID) {
 
       if (!reader.seek(samplePtr[i],SEEK_SET)) {
         logE("couldn't seek to sample %d!",i);
-        lastError=fmt::sprintf("couldn't seek to sample %d!",i);
+        lastError=fmt::sprintf(_("couldn't seek to sample %d!"),i);
         ds.unload();
         delete sample;
         delete[] file;
@@ -1892,7 +1892,7 @@ bool DivEngine::loadFur(unsigned char* file, size_t len, int variantID) {
       }
 
       if (sample->readSampleData(reader,ds.version)!=DIV_DATA_SUCCESS) {
-        lastError="invalid sample header/data!";
+        lastError=_("invalid sample header/data!");
         ds.unload();
         delete sample;
         delete[] file;
@@ -1907,7 +1907,7 @@ bool DivEngine::loadFur(unsigned char* file, size_t len, int variantID) {
       bool isNewFormat=false;
       if (!reader.seek(i,SEEK_SET)) {
         logE("couldn't seek to pattern in %x!",i);
-        lastError=fmt::sprintf("couldn't seek to pattern in %x!",i);
+        lastError=fmt::sprintf(_("couldn't seek to pattern in %x!"),i);
         ds.unload();
         delete[] file;
         return false;
@@ -1917,7 +1917,7 @@ bool DivEngine::loadFur(unsigned char* file, size_t len, int variantID) {
       if (strcmp(magic,"PATR")!=0) {
         if (strcmp(magic,"PATN")!=0 || ds.version<157) {
           logE("%x: invalid pattern header!",i);
-          lastError="invalid pattern header!";
+          lastError=_("invalid pattern header!");
           ds.unload();
           delete[] file;
           return false;
@@ -1936,21 +1936,21 @@ bool DivEngine::loadFur(unsigned char* file, size_t len, int variantID) {
 
         if (chan<0 || chan>=tchans) {
           logE("pattern channel out of range!",i);
-          lastError="pattern channel out of range!";
+          lastError=_("pattern channel out of range!");
           ds.unload();
           delete[] file;
           return false;
         }
         if (index<0 || index>(DIV_MAX_PATTERNS-1)) {
           logE("pattern index out of range!",i);
-          lastError="pattern index out of range!";
+          lastError=_("pattern index out of range!");
           ds.unload();
           delete[] file;
           return false;
         }
         if (subs<0 || subs>=(int)ds.subsong.size()) {
           logE("pattern subsong out of range!",i);
-          lastError="pattern subsong out of range!";
+          lastError=_("pattern subsong out of range!");
           ds.unload();
           delete[] file;
           return false;
@@ -2028,21 +2028,21 @@ bool DivEngine::loadFur(unsigned char* file, size_t len, int variantID) {
 
         if (chan<0 || chan>=tchans) {
           logE("pattern channel out of range!",i);
-          lastError="pattern channel out of range!";
+          lastError=_("pattern channel out of range!");
           ds.unload();
           delete[] file;
           return false;
         }
         if (index<0 || index>(DIV_MAX_PATTERNS-1)) {
           logE("pattern index out of range!",i);
-          lastError="pattern index out of range!";
+          lastError=_("pattern index out of range!");
           ds.unload();
           delete[] file;
           return false;
         }
         if (subs<0 || subs>=(int)ds.subsong.size()) {
           logE("pattern subsong out of range!",i);
-          lastError="pattern subsong out of range!";
+          lastError=_("pattern subsong out of range!");
           ds.unload();
           delete[] file;
           return false;
@@ -2453,7 +2453,7 @@ bool DivEngine::loadFur(unsigned char* file, size_t len, int variantID) {
     if (ds.compatFlags.linearPitch>1) {
       ds.compatFlags.linearPitch=1;
     } else if (ds.version<237 && ds.compatFlags.linearPitch!=0) {
-      addWarning("this song used partial pitch linearity, which has been removed from Furnace. you may have to adjust your song.");
+      addWarning(_("this song used partial pitch linearity, which has been removed from Furnace. you may have to adjust your song."));
     }
     ds.recalcChans();
 
@@ -2467,7 +2467,7 @@ bool DivEngine::loadFur(unsigned char* file, size_t len, int variantID) {
     // removal of legacy sample mode
     if (song.version<239) {
       if (convertLegacySampleMode()) {
-        addWarning("Furnace no longer supports legacy sample mode. your song has been converted.");
+        addWarning(_("Furnace no longer supports legacy sample mode. your song has been converted."));
       }
     }
     saveLock.unlock();
@@ -2481,7 +2481,7 @@ bool DivEngine::loadFur(unsigned char* file, size_t len, int variantID) {
     }
   } catch (EndOfFileException& e) {
     logE("premature end of file!");
-    lastError="incomplete file";
+    lastError=_("incomplete file");
     delete[] file;
     return false;
   }
@@ -2511,30 +2511,30 @@ SafeWriter* DivEngine::saveFur(bool notPrimary) {
   /*
   if (subSong->ordersLen>DIV_MAX_PATTERNS) {
     logE("maximum song length is %d!",DIV_MAX_PATTERNS);
-    lastError=fmt::sprintf("maximum song length is %d",DIV_MAX_PATTERNS);
+    lastError=fmt::sprintf(_("maximum song length is %d"),DIV_MAX_PATTERNS);
     return NULL;
   }
   if (subSong->patLen>DIV_MAX_ROWS) {
     logE("maximum pattern length is %d!",DIV_MAX_ROWS);
-    lastError=fmt::sprintf("maximum pattern length is %d",DIV_MAX_ROWS);
+    lastError=fmt::sprintf(_("maximum pattern length is %d"),DIV_MAX_ROWS);
     return NULL;
   }
   */
   if (song.ins.size()>256) {
     logE("maximum number of instruments is 256!");
-    lastError="maximum number of instruments is 256";
+    lastError=_("maximum number of instruments is 256");
     saveLock.unlock();
     return NULL;
   }
   if (song.wave.size()>32768) {
     logE("maximum number of wavetables is 32768!");
-    lastError="maximum number of wavetables is 32768";
+    lastError=_("maximum number of wavetables is 32768");
     saveLock.unlock();
     return NULL;
   }
   if (song.sample.size()>32768) {
     logE("maximum number of samples is 32768!");
-    lastError="maximum number of samples is 32768";
+    lastError=_("maximum number of samples is 32768");
     saveLock.unlock();
     return NULL;
   }

@@ -455,10 +455,10 @@ bool DivEngine::loadMod(unsigned char* file, size_t len) {
     success=true;
   } catch (EndOfFileException& e) {
     //logE("premature end of file!");
-    lastError="incomplete file";
+    lastError=_("incomplete file");
   } catch (InvalidHeaderException& e) {
     //logE("invalid info header!");
-    lastError="invalid info header!";
+    lastError=_("invalid info header!");
   }
   return success;
 }

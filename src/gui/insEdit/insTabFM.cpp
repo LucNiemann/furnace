@@ -1513,7 +1513,7 @@ void FurnaceGUI::insTabFM(DivInstrument* ins) {
           /* 
           ImGui::SameLine();
           if (ImGui::Button("Send to TX81Z")) {
-            showError("Coming soon!");
+            showError(_("Coming soon!"));
           }
           */
           break;

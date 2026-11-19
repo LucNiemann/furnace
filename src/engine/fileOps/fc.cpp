@@ -157,7 +157,7 @@ bool DivEngine::loadFC(unsigned char* file, size_t len) {
     // load here
     if (!reader.seek(0,SEEK_SET)) {
       logE("premature end of file!");
-      lastError="incomplete file";
+      lastError=_("incomplete file");
       delete[] file;
       return false;
     }
@@ -272,7 +272,7 @@ bool DivEngine::loadFC(unsigned char* file, size_t len) {
     // patterns
     if (!reader.seek(patPtr,SEEK_SET)) {
       logE("premature end of file!");
-      lastError="incomplete file";
+      lastError=_("incomplete file");
       delete[] file;
       return false;
     }
@@ -293,7 +293,7 @@ bool DivEngine::loadFC(unsigned char* file, size_t len) {
     // freq sequences
     if (!reader.seek(freqMacroPtr,SEEK_SET)) {
       logE("premature end of file!");
-      lastError="incomplete file";
+      lastError=_("incomplete file");
       delete[] file;
       return false;
     }
@@ -309,7 +309,7 @@ bool DivEngine::loadFC(unsigned char* file, size_t len) {
     // vol sequences
     if (!reader.seek(volMacroPtr,SEEK_SET)) {
       logE("premature end of file!");
-      lastError="incomplete file";
+      lastError=_("incomplete file");
       delete[] file;
       return false;
     }
@@ -325,7 +325,7 @@ bool DivEngine::loadFC(unsigned char* file, size_t len) {
     // samples
     if (!reader.seek(samplePtr,SEEK_SET)) {
       logE("premature end of file!");
-      lastError="incomplete file";
+      lastError=_("incomplete file");
       delete[] file;
       return false;
     }
@@ -352,7 +352,7 @@ bool DivEngine::loadFC(unsigned char* file, size_t len) {
     if (isFC14) {
       if (!reader.seek(wavePtr,SEEK_SET)) {
         logE("premature end of file!");
-        lastError="incomplete file";
+        lastError=_("incomplete file");
         delete[] file;
         return false;
       }
@@ -686,10 +686,10 @@ bool DivEngine::loadFC(unsigned char* file, size_t len) {
     success=true;
   } catch (EndOfFileException& e) {
     //logE("premature end of file!");
-    lastError="incomplete file";
+    lastError=_("incomplete file");
   } catch (InvalidHeaderException& e) {
     //logE("invalid header!");
-    lastError="invalid header!";
+    lastError=_("invalid header!");
   }
   return success;
 }

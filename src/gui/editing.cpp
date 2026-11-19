@@ -311,7 +311,7 @@ void FurnaceGUI::doSelectAll() {
       i.xFine++;
       if (i.xCoarse>=chanCount) {
         logE("xCoarse of selStart iterator went too far!");
-        showError("you have found a bug. please report it now.");
+        showError(_("you have found a bug. please report it now."));
         i.xCoarse=chanCount-1;
         break;
       }
@@ -324,7 +324,7 @@ void FurnaceGUI::doSelectAll() {
       i.xFine++;
       if (i.xCoarse>=chanCount) {
         logE("xCoarse of selEnd iterator went too far!");
-        showError("you have found a bug. please report it now.");
+        showError(_("you have found a bug. please report it now."));
         i.xCoarse=chanCount-1;
         break;
       }

@@ -220,7 +220,7 @@ bool DivEngine::loadXM(unsigned char* file, size_t len) {
     // load here
     if (!reader.seek(0,SEEK_SET)) {
       logE("premature end of file!");
-      lastError="incomplete file";
+      lastError=_("incomplete file");
       delete[] file;
       XM_FINISH;
       return false;
@@ -260,7 +260,7 @@ bool DivEngine::loadXM(unsigned char* file, size_t len) {
 
     if (ds.subsong[0]->ordersLen>256) {
       logE("invalid order count!");
-      lastError="invalid order count";
+      lastError=_("invalid order count");
       delete[] file;
       XM_FINISH;
       return false;
@@ -268,7 +268,7 @@ bool DivEngine::loadXM(unsigned char* file, size_t len) {
 
     if (patCount>256) {
       logE("too many patterns!");
-      lastError="too many patterns";
+      lastError=_("too many patterns");
       delete[] file;
       XM_FINISH;
       return false;
@@ -276,7 +276,7 @@ bool DivEngine::loadXM(unsigned char* file, size_t len) {
 
     if (ds.insLen<0 || ds.insLen>256) {
       logE("invalid instrument count!");
-      lastError="invalid instrument count";
+      lastError=_("invalid instrument count");
       delete[] file;
       XM_FINISH;
       return false;
@@ -286,7 +286,7 @@ bool DivEngine::loadXM(unsigned char* file, size_t len) {
 
     if (totalChans>127) {
       logE("invalid channel count!");
-      lastError="invalid channel count";
+      lastError=_("invalid channel count");
       delete[] file;
       XM_FINISH;
       return false;
@@ -318,7 +318,7 @@ bool DivEngine::loadXM(unsigned char* file, size_t len) {
 
     if (!reader.seek(patBegin,SEEK_SET)) {
       logE("premature end of file!");
-      lastError="incomplete file";
+      lastError=_("incomplete file");
       delete[] file;
       XM_FINISH;
       return false;
@@ -336,7 +336,7 @@ bool DivEngine::loadXM(unsigned char* file, size_t len) {
       unsigned char packType=reader.readC();
       if (packType!=0) {
         logE("unknown packing type %d!",packType);
-        lastError="unknown packing type";
+        lastError=_("unknown packing type");
         ds.unload();
         delete[] file;
         XM_FINISH;
@@ -350,7 +350,7 @@ bool DivEngine::loadXM(unsigned char* file, size_t len) {
 
       if (totalRows>256) {
         logE("too many rows! %d",totalRows);
-        lastError="too many rows";
+        lastError=_("too many rows");
         delete[] file;
         XM_FINISH;
         return false;
@@ -364,7 +364,7 @@ bool DivEngine::loadXM(unsigned char* file, size_t len) {
       logV("seeking to %x...",headerSeek);
       if (!reader.seek(headerSeek,SEEK_SET)) {
         logE("premature end of file!");
-        lastError="incomplete file";
+        lastError=_("incomplete file");
         delete[] file;
         XM_FINISH;
         return false;
@@ -516,7 +516,7 @@ bool DivEngine::loadXM(unsigned char* file, size_t len) {
       logV("seeking to %x...",packedSeek);
       if (!reader.seek(packedSeek,SEEK_SET)) {
         logE("premature end of file!");
-        lastError="incomplete file";
+        lastError=_("incomplete file");
         delete[] file;
         XM_FINISH;
         return false;
@@ -542,7 +542,7 @@ bool DivEngine::loadXM(unsigned char* file, size_t len) {
       /*
       if (insType!=0) {
         logE("unknown instrument type!");
-        lastError="unknown instrument type";
+        lastError=_("unknown instrument type");
         delete ins;
         song.unload();
         delete[] file;
@@ -638,7 +638,7 @@ bool DivEngine::loadXM(unsigned char* file, size_t len) {
 
         if (!reader.seek(headerSeek,SEEK_SET)) {
           logE("premature end of file!");
-          lastError="incomplete file";
+          lastError=_("incomplete file");
           delete[] file;
           XM_FINISH;
           return false;
@@ -652,7 +652,7 @@ bool DivEngine::loadXM(unsigned char* file, size_t len) {
           unsigned int numSamples=reader.readI();
           if (numSamples>16777216) {
             logE("abnormal sample size! %x",reader.tell());
-            lastError="bad sample size";
+            lastError=_("bad sample size");
             delete s;
             delete[] file;
             XM_FINISH;
@@ -735,7 +735,7 @@ bool DivEngine::loadXM(unsigned char* file, size_t len) {
       } else {
         if (!reader.seek(headerSeek,SEEK_SET)) {
           logE("premature end of file!");
-          lastError="incomplete file";
+          lastError=_("incomplete file");
           delete[] file;
           XM_FINISH;
           return false;
@@ -747,7 +747,7 @@ bool DivEngine::loadXM(unsigned char* file, size_t len) {
 
     if (!reader.seek(patBegin,SEEK_SET)) {
       logE("premature end of file!");
-      lastError="incomplete file";
+      lastError=_("incomplete file");
       delete[] file;
       XM_FINISH;
       return false;
@@ -829,7 +829,7 @@ bool DivEngine::loadXM(unsigned char* file, size_t len) {
       unsigned char packType=reader.readC();
       if (packType!=0) {
         logE("unknown packing type %d!",packType);
-        lastError="unknown packing type";
+        lastError=_("unknown packing type");
         ds.unload();
         delete[] file;
         XM_FINISH;
@@ -843,7 +843,7 @@ bool DivEngine::loadXM(unsigned char* file, size_t len) {
 
       if (totalRows>256) {
         logE("too many rows! %d",totalRows);
-        lastError="too many rows";
+        lastError=_("too many rows");
         delete[] file;
         XM_FINISH;
         return false;
@@ -857,7 +857,7 @@ bool DivEngine::loadXM(unsigned char* file, size_t len) {
       logV("seeking to %x...",headerSeek);
       if (!reader.seek(headerSeek,SEEK_SET)) {
         logE("premature end of file!");
-        lastError="incomplete file";
+        lastError=_("incomplete file");
         delete[] file;
         XM_FINISH;
         return false;
@@ -1357,7 +1357,7 @@ bool DivEngine::loadXM(unsigned char* file, size_t len) {
       logV("seeking to %x...",packedSeek);
       if (!reader.seek(packedSeek,SEEK_SET)) {
         logE("premature end of file!");
-        lastError="incomplete file";
+        lastError=_("incomplete file");
         delete[] file;
         XM_FINISH;
         return false;
@@ -1367,7 +1367,7 @@ bool DivEngine::loadXM(unsigned char* file, size_t len) {
     ds.sampleLen=ds.sample.size();
     if (ds.sampleLen>32768) {
       logE("too many samples!");
-      lastError="too many samples";
+      lastError=_("too many samples");
       ds.unload();
       delete[] file;
       XM_FINISH;
@@ -1397,10 +1397,10 @@ bool DivEngine::loadXM(unsigned char* file, size_t len) {
     success=true;
   } catch (EndOfFileException& e) {
     //logE("premature end of file!");
-    lastError="incomplete file";
+    lastError=_("incomplete file");
   } catch (InvalidHeaderException& e) {
     //logE("invalid header!");
-    lastError="invalid header!";
+    lastError=_("invalid header!");
   }
   XM_FINISH;
   return success;

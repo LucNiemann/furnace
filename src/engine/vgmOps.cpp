@@ -565,7 +565,7 @@ void DivEngine::performVGMWrite(SafeWriter* w, DivSystem sys, DivRegWrite& write
 
 SafeWriter* DivEngine::saveVGM(bool* sysToExport, bool loop, int version, bool patternHints, bool directStream, int trailingTicks, bool dpcm07, int correctedRate) {
   if (version<0x150) {
-    lastError="VGM version is too low";
+    lastError=_("VGM version is too low");
     return NULL;
   }
   stop();
@@ -1068,7 +1068,7 @@ SafeWriter* DivEngine::saveVGM(bool* sysToExport, bool loop, int version, bool p
           CHIP_VOL_SECOND(31,1.0);
           willExport[i]=false;
           writeQSound[1]=disCont[i].dispatch;
-          addWarning("dual QSound is not supported by the VGM format");
+          addWarning(_("dual QSound is not supported by the VGM format"));
         }
         break;
       case DIV_SYSTEM_SWAN:

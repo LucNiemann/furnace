@@ -254,6 +254,40 @@ void FurnaceGUI::drawOrders() {
     //ImGui::SetNextWindowSizeConstraints(ImVec2(440.0f*dpiScale,400.0f*dpiScale),ImVec2(canvasW,canvasH));
   }
   if (ImGui::Begin("Orders",&ordersOpen,globalWinFlags|ImGuiWindowFlags_NoScrollbar|ImGuiWindowFlags_NoScrollWithMouse,_("Orders"))) {
+    // Web (celular): não tem clique direito; a casa tocada fica marcada e aqui em cima tem − e + para trocar o padrão dela
+    if (rgPanelsOn()) {
+      if (orderCursor<0 || orderCursor>=e->getTotalChannelCount()) orderCursor=cursor.xCoarse;
+      int oj=orderCursor, oi=curOrder;
+      if (oj>=0 && oj<e->getTotalChannelCount() && oi>=0 && oi<e->curSubSong->ordersLen) {
+        ImVec2 obs=ImVec2(ImGui::GetFrameHeight()*2.4f,ImGui::GetFrameHeight()*1.5f);
+        auto mudaPadrao=[this,oi,oj](int d) {
+          prepareUndo(GUI_UNDO_CHANGE_ORDER);
+          e->lockSave([this,oi,oj,d]() {
+            for (int k=0; k<e->getTotalChannelCount(); k++) {
+              if (!changeAllOrders && k!=oj) continue;
+              int v=(int)e->curOrders->ord[k][oi]+d;
+              if (v<0) v=0;
+              if (v>DIV_MAX_PATTERNS-1) v=DIV_MAX_PATTERNS-1;
+              e->curOrders->ord[k][oi]=v;
+            }
+          });
+          makeUndo(GUI_UNDO_CHANGE_ORDER);
+          curNibble=0;
+        };
+        ImGui::AlignTextToFramePadding();
+        ImGui::Text("%s  %.2X:",e->getChannelShortName(oj),oi);
+        ImGui::SameLine();
+        if (ImGui::Button(ICON_FA_MINUS "##rgOrdM",obs)) mudaPadrao(-1);
+        ImGui::SameLine();
+        ImGui::PushFont(patFont);
+        ImGui::AlignTextToFramePadding();
+        ImGui::Text(" %.2X ",e->curOrders->ord[oj][oi]);
+        ImGui::PopFont();
+        ImGui::SameLine();
+        if (ImGui::Button(ICON_FA_PLUS "##rgOrdP",obs)) mudaPadrao(1);
+        ImGui::Separator();
+      }
+    }
     if (ImGui::BeginTable("OrdColumn",(settings.orderButtonPos==0)?1:2,ImGuiTableFlags_BordersInnerV)) {
       if (settings.orderButtonPos==2) {
         ImGui::TableSetupColumn("c0",ImGuiTableColumnFlags_WidthStretch);

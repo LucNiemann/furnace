@@ -1325,6 +1325,26 @@ void FurnaceGUI::rgPanelDraw(int i) {
   }
 }
 
+bool FurnaceGUI::rgPanelsOn() {
+  return rgInited && mobileUI;
+}
+
+// efeito escolhido na Lista de Efeitos: escreve na coluna de efeito do cursor e volta para a sequência
+void FurnaceGUI::rgPickEffect(int fx) {
+  if (cursor.xFine<DIV_PAT_FX(0)) {
+    showError(_("Tap an effect column in the pattern, then tap an effect here to write it."));
+    return;
+  }
+  int n=(cursor.xFine-DIV_PAT_FX(0))>>1;
+  valueInput(fx,true,DIV_PAT_FX(n));
+  cursor.xFine=DIV_PAT_FXVAL(n);
+  selStart=cursor; selEnd=cursor;
+  curNibble=0;
+  rgActive=-1;
+  rgPianoOn=true;
+  rgPanelsSync();
+}
+
 // sai do modo de janelas (modo computador): as janelas voltam a ficar como estavam
 void FurnaceGUI::rgPanelsLeave() {
   if (!rgInited) return;
@@ -1343,10 +1363,20 @@ void FurnaceGUI::rgPanelsSync() {
 
 void FurnaceGUI::drawRgPanels() {
   if (!rgInited) {
+    // passo começa em 0: a nota fica onde foi escrita até você mover o cursor (só na primeira vez; depois vale o que você escolher)
+    if (!e->getConfBool("rgPassoZero",false)) { editStep=0; e->setConf("rgPassoZero",true); }
     // guarda quais janelas estavam abertas (no modo computador) e fecha todas: aqui só uma abre por vez
     for (int i=0; i<rgPanelCount; i++) { bool* f=rgPanelFlag(i); rgSavedOpen[i]=f?*f:false; if (f) *f=false; }
     rgInited=true;
     rgActive=-1;
+  }
+  // tocou numa casa da sequência com o modo de edição ligado: mostra o piano / teclado de números
+  {
+    static int lastX=-1, lastF=-1, lastY=-1;
+    if (cursor.xCoarse!=lastX || cursor.xFine!=lastF || cursor.y!=lastY) {
+      if (lastX>=0 && edit && rgActive<0) rgPianoOn=true;
+      lastX=cursor.xCoarse; lastF=cursor.xFine; lastY=cursor.y;
+    }
   }
   // alguma parte do Furnace pediu uma janela (ex.: tocar duas vezes num instrumento abre o editor)
   if (nextWindow==GUI_WINDOW_PATTERN) rgActive=-1;
@@ -1381,6 +1411,23 @@ void FurnaceGUI::drawRgPanels() {
     pushToggleColors(edit);
     if (ImGui::Button(ICON_FA_CIRCLE "##rgEdit",bs)) edit=!edit;
     popToggleColors();
+    ImGui::SameLine();
+    // apagar a casa do cursor (o piano deitado não tem esse botão)
+    if (ImGui::Button(ICON_FA_TIMES "##rgDel",bs)) doDelete();
+    ImGui::SameLine();
+    // passo: quantas linhas o cursor anda depois de escrever (0 = fica no lugar)
+    if (ImGui::Button(fmt::sprintf(ICON_FA_LEVEL_DOWN " %d##rgStep",editStep).c_str(),ImVec2(0.0f,btnS))) ImGui::OpenPopup("rgStepPop");
+    if (ImGui::BeginPopup("rgStepPop")) {
+      ImVec2 sb=ImVec2(btnS*1.3f,btnS);
+      ImGui::AlignTextToFramePadding();
+      ImGui::Text("%s: %d",_("Step"),editStep);
+      if (ImGui::Button(ICON_FA_MINUS "##rgStepM",sb)) { if (editStep>0) editStep--; }
+      ImGui::SameLine();
+      if (ImGui::Button("0##rgStep0",sb)) editStep=0;
+      ImGui::SameLine();
+      if (ImGui::Button(ICON_FA_PLUS "##rgStepP",sb)) { if (editStep<64) editStep++; }
+      ImGui::EndPopup();
+    }
     ImGui::SameLine();
     ImGui::PushStyleVar(ImGuiStyleVar_ScrollbarSize,3.0f*dpiScale);
     if (ImGui::BeginChild("##rgChips",ImVec2(0.0f,btnS+3.0f*dpiScale),false,ImGuiWindowFlags_HorizontalScrollbar)) {
@@ -1448,7 +1495,7 @@ void FurnaceGUI::drawRgPanels() {
       ImGui::RgForceClear();
       y+=oh; h-=oh;
     }
-    float ph=rgPianoOn?(portrait?0.42f*canvasW:0.36f*canvasH):0.0f;
+    float ph=rgPianoOn?(portrait?0.42f*canvasW:0.30f*canvasH):0.0f;
     patWindowPos=ImVec2(0.0f,y);
     patWindowSize=ImVec2(canvasW,h-ph);
     patternOpen=true;
@@ -1459,9 +1506,13 @@ void FurnaceGUI::drawRgPanels() {
     patWindowPos=ImVec2(0.0f,y);
     patWindowSize=ImVec2(canvasW,h-ph);
     if (rgPianoOn) {
+      // na coluna de instrumento, volume ou efeito o piano vira teclado de números (0 a F)
+      int padMode=pianoInputPadMode;
+      pianoInputPadMode=PIANO_INPUT_PAD_REPLACE;
       ImGui::RgForceNextWindow(ImVec2(0.0f,y+h-ph),ImVec2(canvasW,ph));
       drawPiano();
       ImGui::RgForceClear();
+      pianoInputPadMode=padMode;
     }
   }
 }

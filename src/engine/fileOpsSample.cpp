@@ -28,7 +28,7 @@ std::vector<DivSample*> DivEngine::sampleFromFile(const char* path) {
   std::vector<DivSample*> ret;
 
   if (song.sample.size()>=32768) {
-    lastError="too many samples!";
+    lastError=_("too many samples!");
     return ret;
   }
   BUSY_BEGIN;
@@ -173,7 +173,7 @@ std::vector<DivSample*> DivEngine::sampleFromFile(const char* path) {
       FILE* f=ps_fopen(path,"rb");
       if (f==NULL) {
         BUSY_END;
-        lastError=fmt::sprintf("could not open file! (%s)",strerror(errno));
+        lastError=fmt::sprintf(_("could not open file! (%s)"),strerror(errno));
         delete sample;
         return ret;
       }
@@ -181,7 +181,7 @@ std::vector<DivSample*> DivEngine::sampleFromFile(const char* path) {
       if (fseek(f,0,SEEK_END)<0) {
         fclose(f);
         BUSY_END;
-        lastError=fmt::sprintf("could not get file length! (%s)",strerror(errno));
+        lastError=fmt::sprintf(_("could not get file length! (%s)"),strerror(errno));
         delete sample;
         return ret;
       }
@@ -191,7 +191,7 @@ std::vector<DivSample*> DivEngine::sampleFromFile(const char* path) {
       if (len==0) {
         fclose(f);
         BUSY_END;
-        lastError="file is empty!";
+        lastError=_("file is empty!");
         delete sample;
         return ret;
       }
@@ -199,7 +199,7 @@ std::vector<DivSample*> DivEngine::sampleFromFile(const char* path) {
       if (len==(SIZE_MAX>>1)) {
         fclose(f);
         BUSY_END;
-        lastError="file is invalid!";
+        lastError=_("file is invalid!");
         delete sample;
         return ret;
       }
@@ -207,7 +207,7 @@ std::vector<DivSample*> DivEngine::sampleFromFile(const char* path) {
       if (fseek(f,0,SEEK_SET)<0) {
         fclose(f);
         BUSY_END;
-        lastError=fmt::sprintf("could not seek to beginning of file! (%s)",strerror(errno));
+        lastError=fmt::sprintf(_("could not seek to beginning of file! (%s)"),strerror(errno));
         delete sample;
         return ret;
       }
@@ -250,14 +250,14 @@ std::vector<DivSample*> DivEngine::sampleFromFile(const char* path) {
           if (len==0) {
             fclose(f);
             BUSY_END;
-            lastError="BRR sample is empty!";
+            lastError=_("BRR sample is empty!");
             delete sample;
             return ret;
           }
         } else if ((len%9)!=0) {
           fclose(f);
           BUSY_END;
-          lastError="possibly corrupt BRR sample!";
+          lastError=_("possibly corrupt BRR sample!");
           delete sample;
           return ret;
         }
@@ -266,7 +266,7 @@ std::vector<DivSample*> DivEngine::sampleFromFile(const char* path) {
       if (fread(dataBuf,1,len,f)==0) {
         fclose(f);
         BUSY_END;
-        lastError=fmt::sprintf("could not read file! (%s)",strerror(errno));
+        lastError=fmt::sprintf(_("could not read file! (%s)"),strerror(errno));
         delete sample;
         return ret;
       }
@@ -278,7 +278,7 @@ std::vector<DivSample*> DivEngine::sampleFromFile(const char* path) {
   }
 
 #ifndef HAVE_SNDFILE
-  lastError="Furnace was not compiled with libsndfile!";
+  lastError=_("Furnace was not compiled with libsndfile!");
   return ret;
 #else
   SF_INFO si;
@@ -289,14 +289,14 @@ std::vector<DivSample*> DivEngine::sampleFromFile(const char* path) {
     BUSY_END;
     int err=sf_error(NULL);
     if (err==SF_ERR_SYSTEM) {
-      lastError=fmt::sprintf("could not open file! (%s %s)",sf_error_number(err),strerror(errno));
+      lastError=fmt::sprintf(_("could not open file! (%s %s)"),sf_error_number(err),strerror(errno));
     } else {
-      lastError=fmt::sprintf("could not open file! (%s)\nif this is raw sample data, you may import it by right-clicking the Load Sample icon and selecting \"import raw\".",sf_error_number(err));
+      lastError=fmt::sprintf(_("could not open file! (%s)\nif this is raw sample data, you may import it by right-clicking the Load Sample icon and selecting \"import raw\"."),sf_error_number(err));
     }
     return ret;
   }
   if (si.frames>16777215) {
-    lastError="this sample is too big! max sample size is 16777215.";
+    lastError=_("this sample is too big! max sample size is 16777215.");
     sfWrap.doClose();
     BUSY_END;
     return ret;
@@ -434,7 +434,7 @@ std::vector<DivSample*> DivEngine::sampleFromFile(const char* path) {
 
 DivSample* DivEngine::sampleFromFileRaw(const char* path, DivSampleDepth depth, int channels, bool bigEndian, bool unsign, bool swapNibbles, int rate) {
   if (song.sample.size()>=32768) {
-    lastError="too many samples!";
+    lastError=_("too many samples!");
     return NULL;
   }
   if (channels<1) {
@@ -472,7 +472,7 @@ DivSample* DivEngine::sampleFromFileRaw(const char* path, DivSampleDepth depth, 
   FILE* f=ps_fopen(path,"rb");
   if (f==NULL) {
     BUSY_END;
-    lastError=fmt::sprintf("could not open file! (%s)",strerror(errno));
+    lastError=fmt::sprintf(_("could not open file! (%s)"),strerror(errno));
     delete sample;
     return NULL;
   }
@@ -480,7 +480,7 @@ DivSample* DivEngine::sampleFromFileRaw(const char* path, DivSampleDepth depth, 
   if (fseek(f,0,SEEK_END)<0) {
     fclose(f);
     BUSY_END;
-    lastError=fmt::sprintf("could not get file length! (%s)",strerror(errno));
+    lastError=fmt::sprintf(_("could not get file length! (%s)"),strerror(errno));
     delete sample;
     return NULL;
   }
@@ -490,7 +490,7 @@ DivSample* DivEngine::sampleFromFileRaw(const char* path, DivSampleDepth depth, 
   if (len==0) {
     fclose(f);
     BUSY_END;
-    lastError="file is empty!";
+    lastError=_("file is empty!");
     delete sample;
     return NULL;
   }
@@ -498,7 +498,7 @@ DivSample* DivEngine::sampleFromFileRaw(const char* path, DivSampleDepth depth, 
   if (len==(SIZE_MAX>>1)) {
     fclose(f);
     BUSY_END;
-    lastError="file is invalid!";
+    lastError=_("file is invalid!");
     delete sample;
     return NULL;
   }
@@ -506,7 +506,7 @@ DivSample* DivEngine::sampleFromFileRaw(const char* path, DivSampleDepth depth, 
   if (fseek(f,0,SEEK_SET)<0) {
     fclose(f);
     BUSY_END;
-    lastError=fmt::sprintf("could not seek to beginning of file! (%s)",strerror(errno));
+    lastError=fmt::sprintf(_("could not seek to beginning of file! (%s)"),strerror(errno));
     delete sample;
     return NULL;
   }
@@ -552,7 +552,7 @@ DivSample* DivEngine::sampleFromFileRaw(const char* path, DivSampleDepth depth, 
   if (samples>16777215) {
     fclose(f);
     BUSY_END;
-    lastError="this sample is too big! max sample size is 16777215.";
+    lastError=_("this sample is too big! max sample size is 16777215.");
     delete sample;
     return NULL;
   }
@@ -565,7 +565,7 @@ DivSample* DivEngine::sampleFromFileRaw(const char* path, DivSampleDepth depth, 
   if (fread(buf,1,len,f)==0) {
     fclose(f);
     BUSY_END;
-    lastError=fmt::sprintf("could not read file! (%s)",strerror(errno));
+    lastError=fmt::sprintf(_("could not read file! (%s)"),strerror(errno));
     delete[] buf;
     delete sample;
     return NULL;

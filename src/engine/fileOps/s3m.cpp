@@ -92,7 +92,7 @@ bool DivEngine::loadS3M(unsigned char* file, size_t len) {
     // load here
     if (!reader.seek(0x2c,SEEK_SET)) {
       logE("premature end of file!");
-      lastError="incomplete file";
+      lastError=_("incomplete file");
       delete[] file;
       return false;
     }
@@ -105,7 +105,7 @@ bool DivEngine::loadS3M(unsigned char* file, size_t len) {
 
     if (!reader.seek(0,SEEK_SET)) {
       logE("premature end of file!");
-      lastError="incomplete file";
+      lastError=_("incomplete file");
       delete[] file;
       return false;
     }
@@ -123,7 +123,7 @@ bool DivEngine::loadS3M(unsigned char* file, size_t len) {
 
     if (ordersLen>256) {
       logE("invalid order count!");
-      lastError="invalid order count!";
+      lastError=_("invalid order count!");
       delete[] file;
       return false;
     }
@@ -133,7 +133,7 @@ bool DivEngine::loadS3M(unsigned char* file, size_t len) {
 
     if (ds.insLen<0 || ds.insLen>256) {
       logE("invalid instrument count!");
-      lastError="invalid instrument count!";
+      lastError=_("invalid instrument count!");
       delete[] file;
       return false;
     }
@@ -144,7 +144,7 @@ bool DivEngine::loadS3M(unsigned char* file, size_t len) {
 
     if (patCount>256) {
       logE("invalid pattern count!");
-      lastError="invalid pattern count!";
+      lastError=_("invalid pattern count!");
       delete[] file;
       return false;
     }
@@ -377,7 +377,7 @@ bool DivEngine::loadS3M(unsigned char* file, size_t len) {
 
       if (!reader.seek(insPtr[i]+0x4c,SEEK_SET)) {
         logE("premature end of file!");
-        lastError="incomplete file";
+        lastError=_("incomplete file");
         delete ins;
         delete[] file;
         return false;
@@ -396,7 +396,7 @@ bool DivEngine::loadS3M(unsigned char* file, size_t len) {
         // read the instrument name anyway
         if (!reader.seek(insPtr[i]+48,SEEK_SET)) {
           logE("premature end of file!");
-          lastError="incomplete file";
+          lastError=_("incomplete file");
           delete ins;
           delete[] file;
           return false;
@@ -411,7 +411,7 @@ bool DivEngine::loadS3M(unsigned char* file, size_t len) {
 
       if (!reader.seek(insPtr[i],SEEK_SET)) {
         logE("premature end of file!");
-        lastError="incomplete file";
+        lastError=_("incomplete file");
         delete ins;
         delete[] file;
         return false;
@@ -422,7 +422,7 @@ bool DivEngine::loadS3M(unsigned char* file, size_t len) {
       if (ins->type==DIV_INS_ES5506) {
         if (type>1) {
           logE("invalid instrument type! %d",type);
-          lastError="invalid instrument!";
+          lastError=_("invalid instrument!");
           delete ins;
           delete[] file;
           return false;
@@ -430,7 +430,7 @@ bool DivEngine::loadS3M(unsigned char* file, size_t len) {
       } else {
         if (type<2) {
           logE("invalid instrument type! %d",type);
-          lastError="invalid instrument!";
+          lastError=_("invalid instrument!");
           delete ins;
           delete[] file;
           return false;
@@ -452,7 +452,7 @@ bool DivEngine::loadS3M(unsigned char* file, size_t len) {
 
         if (length>16777216) {
           logE("abnormal sample size! %x",reader.tell());
-          lastError="bad sample size";
+          lastError=_("bad sample size");
           delete[] file;
           return false;
         }
@@ -485,7 +485,7 @@ bool DivEngine::loadS3M(unsigned char* file, size_t len) {
         // read sample data
         if (!reader.seek(memSeg,SEEK_SET)) {
           logE("premature end of file!");
-          lastError="incomplete file";
+          lastError=_("incomplete file");
           delete ins;
           delete s;
           delete[] file;
@@ -500,7 +500,7 @@ bool DivEngine::loadS3M(unsigned char* file, size_t len) {
 
         if (isPacked) {
           logE("ADPCM not supported!");
-          lastError="ADPCM sample";
+          lastError=_("ADPCM sample");
           delete ins;
           delete s;
           delete[] file;
@@ -645,7 +645,7 @@ bool DivEngine::loadS3M(unsigned char* file, size_t len) {
       logV("scanning pattern %d...",i);
       if (!reader.seek(patPtr[i],SEEK_SET)) {
         logE("premature end of file!");
-        lastError="incomplete file";
+        lastError=_("incomplete file");
         ds.unload();
         delete[] file;
         return false;
@@ -760,7 +760,7 @@ bool DivEngine::loadS3M(unsigned char* file, size_t len) {
       logV("reading pattern %d...",i);
       if (!reader.seek(patPtr[i],SEEK_SET)) {
         logE("premature end of file!");
-        lastError="incomplete file";
+        lastError=_("incomplete file");
         ds.unload();
         delete[] file;
         return false;
@@ -1232,10 +1232,10 @@ bool DivEngine::loadS3M(unsigned char* file, size_t len) {
     success=true;
   } catch (EndOfFileException& e) {
     //logE("premature end of file!");
-    lastError="incomplete file";
+    lastError=_("incomplete file");
   } catch (InvalidHeaderException& e) {
     //logE("invalid header!");
-    lastError="invalid header!";
+    lastError=_("invalid header!");
   }
   return success;
 }

@@ -230,7 +230,7 @@ bool DivEngine::loadIT(unsigned char* file, size_t len) {
     // load here
     if (!reader.seek(0,SEEK_SET)) {
       logE("premature end of file!");
-      lastError="incomplete file";
+      lastError=_("incomplete file");
       delete[] file;
       return false;
     }
@@ -258,21 +258,21 @@ bool DivEngine::loadIT(unsigned char* file, size_t len) {
 
     if (ds.insLen<0 || ds.insLen>256) {
       logE("too many instruments!");
-      lastError="too many instruments";
+      lastError=_("too many instruments");
       delete[] file;
       return false;
     }
 
     if (ds.sampleLen<0 || ds.sampleLen>256) {
       logE("too many samples!");
-      lastError="too many samples";
+      lastError=_("too many samples");
       delete[] file;
       return false;
     }
 
     if (patCount>256) {
       logE("too many patterns!");
-      lastError="too many patterns";
+      lastError=_("too many patterns");
       delete[] file;
       return false;
     }
@@ -474,7 +474,7 @@ bool DivEngine::loadIT(unsigned char* file, size_t len) {
       logV("reading instrument %d...",i);
       if (!reader.seek(insPtr[i],SEEK_SET)) {
         logE("premature end of file!");
-        lastError="incomplete file";
+        lastError=_("incomplete file");
         delete ins;
         delete[] file;
         return false;
@@ -484,7 +484,7 @@ bool DivEngine::loadIT(unsigned char* file, size_t len) {
 
       if (memcmp(magic,"IMPI",4)!=0) {
         logE("invalid instrument header!");
-        lastError="invalid instrument header";
+        lastError=_("invalid instrument header");
         delete ins;
         delete[] file;
         return false;
@@ -645,7 +645,7 @@ bool DivEngine::loadIT(unsigned char* file, size_t len) {
       logV("reading sample %d...",i);
       if (!reader.seek(samplePtr[i],SEEK_SET)) {
         logE("premature end of file!");
-        lastError="incomplete file";
+        lastError=_("incomplete file");
         delete s;
         delete[] file;
         return false;
@@ -655,7 +655,7 @@ bool DivEngine::loadIT(unsigned char* file, size_t len) {
 
       if (memcmp(magic,"IMPS",4)!=0) {
         logW("invalid sample header!");
-        lastError="invalid sample header";
+        lastError=_("invalid sample header");
         delete s;
         delete[] file;
         return false;
@@ -684,7 +684,7 @@ bool DivEngine::loadIT(unsigned char* file, size_t len) {
 
       if (sampleLen>16777216) {
         logE("abnormal sample size! %x",reader.tell());
-        lastError="bad sample size";
+        lastError=_("bad sample size");
         delete[] file;
         return false;
       }
@@ -728,7 +728,7 @@ bool DivEngine::loadIT(unsigned char* file, size_t len) {
         logD("seek to %x...",dataPtr);
         if (!reader.seek(dataPtr,SEEK_SET)) {
           logE("premature end of file!");
-          lastError="incomplete file";
+          lastError=_("incomplete file");
           delete s;
           delete[] file;
           return false;
@@ -887,7 +887,7 @@ bool DivEngine::loadIT(unsigned char* file, size_t len) {
       logV("scanning pattern %d...",i);
       if (!reader.seek(patPtr[i],SEEK_SET)) {
         logE("premature end of file!");
-        lastError="incomplete file";
+        lastError=_("incomplete file");
         delete[] file;
         return false;
       }
@@ -899,7 +899,7 @@ bool DivEngine::loadIT(unsigned char* file, size_t len) {
 
       if (patRows>DIV_MAX_ROWS) {
         logE("too many rows! %d",patRows);
-        lastError="too many rows";
+        lastError=_("too many rows");
         delete[] file;
         return false;
       }
@@ -1106,7 +1106,7 @@ bool DivEngine::loadIT(unsigned char* file, size_t len) {
       logV("reading pattern %d...",i);
       if (!reader.seek(patPtr[i],SEEK_SET)) {
         logE("premature end of file!");
-        lastError="incomplete file";
+        lastError=_("incomplete file");
         delete[] file;
         return false;
       }
@@ -1118,7 +1118,7 @@ bool DivEngine::loadIT(unsigned char* file, size_t len) {
 
       if (patRows>DIV_MAX_ROWS) {
         logE("too many rows! %d",patRows);
-        lastError="too many rows";
+        lastError=_("too many rows");
         delete[] file;
         return false;
       }
@@ -1720,10 +1720,10 @@ bool DivEngine::loadIT(unsigned char* file, size_t len) {
     success=true;
   } catch (EndOfFileException& e) {
     //logE("premature end of file!");
-    lastError="incomplete file";
+    lastError=_("incomplete file");
   } catch (InvalidHeaderException& e) {
     //logE("invalid header!");
-    lastError="invalid header!";
+    lastError=_("invalid header!");
   }
   return success;
 }

@@ -6812,14 +6812,14 @@ bool FurnaceGUI::loop() {
               romExportPath=copyOfName;
               pendingExport=e->buildROM(romTarget);
               if (pendingExport==NULL) {
-                showError("could not create exporter! you may want to report this issue...");
+                showError(_("could not create exporter! you may want to report this issue..."));
               } else {
                 pendingExport->setConf(romConfig);
                 if (pendingExport->go(e)) {
                   displayExportingROM=true;
                   romExportSave=true;
                 } else {
-                  showError("could not begin exporting process! TODO: elaborate");
+                  showError(_("could not begin exporting process! TODO: elaborate"));
                 }
               }
               break;

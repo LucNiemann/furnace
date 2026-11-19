@@ -1214,7 +1214,7 @@ void FurnaceGUI::drawDebug() {
         for (int i=0; i<128; i++) {
           FurnaceGUITexture* t=rend->createTexture(false,2048,2048,true,bestTexFormat);
           if (t==NULL) {
-            showError(fmt::sprintf("Failure! %d",i));
+            showError(fmt::sprintf(_("Failure! %d"),i));
             break;
           }
           rend->destroyTexture(t);
@@ -1228,7 +1228,7 @@ void FurnaceGUI::drawDebug() {
         for (int i=0; i<128; i++) {
           FurnaceGUITexture* t=rend->createTexture(false,2048,2048,true,bestTexFormat);
           if (t==NULL) {
-            showError(fmt::sprintf("Failure! %d",i));
+            showError(fmt::sprintf(_("Failure! %d"),i));
             break;
           }
           rend->updateTexture(t,data,2048*4);
@@ -1242,7 +1242,7 @@ void FurnaceGUI::drawDebug() {
         for (int i=0; i<128; i++) {
           FurnaceGUITexture* t=rend->createTexture(false,2048,2048,true,bestTexFormat);
           if (t==NULL) {
-            showError(fmt::sprintf("Failure! %d",i));
+            showError(fmt::sprintf(_("Failure! %d"),i));
             break;
           }
           if (rend->lockTexture(t,(void**)&data,&pitch)) {

@@ -3321,6 +3321,8 @@ class FurnaceGUI {
   bool* rgPanelFlag(int i);
   void rgPanelsLeave();
   void rgPanelsSync();
+  bool rgPanelsOn();
+  void rgPickEffect(int fx);
   void drawEditControls();
   void drawSongInfo(bool asChild=false);
   void drawSpeed(bool asChild=false);

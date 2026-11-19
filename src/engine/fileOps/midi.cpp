@@ -452,11 +452,11 @@ bool DivEngine::loadMIDI(unsigned char* file, size_t len) {
 
     // safety checks
     if (numTracks<1) {
-      lastError="MIDI file has no tracks";
+      lastError=_("MIDI file has no tracks");
       throw MIDIInvalidException();
     }
     if (format>1) {
-      lastError="only MIDI 0 and 1 are supported";
+      lastError=_("only MIDI 0 and 1 are supported");
       throw MIDIInvalidException();
     }
 
@@ -501,7 +501,7 @@ bool DivEngine::loadMIDI(unsigned char* file, size_t len) {
     }
     numTracks=(int)tracks.size();
     if (numTracks<1) {
-      lastError="MIDI file has no tracks";
+      lastError=_("MIDI file has no tracks");
       throw MIDIInvalidException();
     }
 
@@ -1028,7 +1028,7 @@ bool DivEngine::loadMIDI(unsigned char* file, size_t len) {
     }
 
     if (ds.ins.empty()) {
-      lastError="no notes found in MIDI file";
+      lastError=_("no notes found in MIDI file");
       throw MIDIInvalidException();
     }
 
@@ -1204,7 +1204,7 @@ bool DivEngine::loadMIDI(unsigned char* file, size_t len) {
       addWarning(fmt::sprintf("%d Notes were shorter than one tracker tick; raise Ticks/Row for finer timing",zeroLenNotes));
     }
     if (timeSigChanges) {
-      addWarning("Time signature changes are not supported; bars will drift after the first change");
+      addWarning(_("Time signature changes are not supported; bars will drift after the first change"));
     }
     if (truncated) {
       addWarning(fmt::sprintf("Song truncated to %d patterns; raise Pattern Length or lower Quantize",DIV_MAX_PATTERNS));
@@ -1220,10 +1220,10 @@ bool DivEngine::loadMIDI(unsigned char* file, size_t len) {
       addWarning(fmt::sprintf("%d Pitch bends could not land on their target row (the row was already taken, or the note range ran out) and were spread over the rows after them",bendClamped));
     }
     if (pitchBendSeen && !midiImportOptions.importPitchBend) {
-      addWarning("This file has pitch bend, but importing it is turned off");
+      addWarning(_("This file has pitch bend, but importing it is turned off"));
     }
     if (pitchBendSeen && midiImportOptions.importPitchBend && !rpnSeen && midiImportOptions.bendRange==0) {
-      addWarning("This file bends without saying how far, so the General MIDI default of 2 semitones was used. if the bends sound too shallow, set Bend Range in the import options to whatever made the file");
+      addWarning(_("This file bends without saying how far, so the General MIDI default of 2 semitones was used. if the bends sound too shallow, set Bend Range in the import options to whatever made the file"));
     }
 
     if (active) quitDispatch();
@@ -1244,7 +1244,7 @@ bool DivEngine::loadMIDI(unsigned char* file, size_t len) {
     }
     success=true;
   } catch (EndOfFileException& e) {
-    lastError="premature end of file";
+    lastError=_("premature end of file");
   } catch (MIDIInvalidException& e) {
   }
 

@@ -1,4 +1,3 @@
-#
 # Kagamiin~ Saphri <kagamiin@riseup.net>, 2025.
 #
 msgid ""
@@ -181,18 +180,20 @@ msgstr ""
 #: src/engine/sysDef.cpp:490 src/engine/sysDef.cpp:594
 #: src/engine/sysDef.cpp:687
 msgid ""
-"51xy: Set sustain level (x: operator from 1 to 4 (0 for all ops); y: sustain)"
+"51xy: Set sustain level (x: operator from 1 to 4 (0 for all ops); y: "
+"sustain)"
 msgstr ""
 
 #: src/engine/sysDef.cpp:491 src/engine/sysDef.cpp:595
 #: src/engine/sysDef.cpp:688
-msgid "52xy: Set release (x: operator from 1 to 4 (0 for all ops); y: release)"
+msgid ""
+"52xy: Set release (x: operator from 1 to 4 (0 for all ops); y: release)"
 msgstr ""
 
 #: src/engine/sysDef.cpp:492
 msgid ""
-"53xy: Set detune (x: operator from 1 to 4 (0 for all ops); y: detune where 3 "
-"is center)"
+"53xy: Set detune (x: operator from 1 to 4 (0 for all ops); y: detune where 3"
+" is center)"
 msgstr ""
 
 #: src/engine/sysDef.cpp:493 src/engine/sysDef.cpp:597
@@ -314,8 +315,8 @@ msgstr ""
 
 #: src/engine/sysDef.cpp:529
 msgid ""
-"2Bxy: Set envelope generator shift (x: operator from 1 to 4 (0 for all ops); "
-"y: shift from 0 to 3)"
+"2Bxy: Set envelope generator shift (x: operator from 1 to 4 (0 for all ops);"
+" y: shift from 0 to 3)"
 msgstr ""
 
 #: src/engine/sysDef.cpp:530
@@ -333,28 +334,32 @@ msgstr ""
 
 #: src/engine/sysDef.cpp:535
 msgid ""
-"3xyy: Set fixed frequency of operator 1 (x: octave from 0 to 7; y: frequency)"
+"3xyy: Set fixed frequency of operator 1 (x: octave from 0 to 7; y: "
+"frequency)"
 msgstr ""
 "3xyy: Definir frequência fixa do operador 1 (x: oitava de 0 a 7; y: "
 "frequência)"
 
 #: src/engine/sysDef.cpp:536
 msgid ""
-"3xyy: Set fixed frequency of operator 2 (x: octave from 8 to F; y: frequency)"
+"3xyy: Set fixed frequency of operator 2 (x: octave from 8 to F; y: "
+"frequency)"
 msgstr ""
 "3xyy: Definir frequência fixa do operador 2 (x: oitava de 8 a F; y: "
 "frequência)"
 
 #: src/engine/sysDef.cpp:537
 msgid ""
-"4xyy: Set fixed frequency of operator 3 (x: octave from 0 to 7; y: frequency)"
+"4xyy: Set fixed frequency of operator 3 (x: octave from 0 to 7; y: "
+"frequency)"
 msgstr ""
 "4xyy: Definir frequência fixa do operador 3 (x: oitava de 0 a 7; y: "
 "frequência)"
 
 #: src/engine/sysDef.cpp:538
 msgid ""
-"4xyy: Set fixed frequency of operator 4 (x: octave from 8 to F; y: frequency)"
+"4xyy: Set fixed frequency of operator 4 (x: octave from 8 to F; y: "
+"frequency)"
 msgstr ""
 "4xyy: Definir frequência fixa do operador 4 (x: oitava de 8 a F; y: "
 "frequência)"
@@ -411,15 +416,18 @@ msgstr ""
 
 #: src/engine/sysDef.cpp:567
 msgid ""
-"51xy: Set sustain level (x: operator from 1 to 2 (0 for all ops); y: sustain)"
+"51xy: Set sustain level (x: operator from 1 to 2 (0 for all ops); y: "
+"sustain)"
 msgstr ""
 
 #: src/engine/sysDef.cpp:568
-msgid "52xy: Set release (x: operator from 1 to 2 (0 for all ops); y: release)"
+msgid ""
+"52xy: Set release (x: operator from 1 to 2 (0 for all ops); y: release)"
 msgstr ""
 
 #: src/engine/sysDef.cpp:569
-msgid "53xy: Set vibrato (x: operator from 1 to 2 (0 for all ops); y: enabled)"
+msgid ""
+"53xy: Set vibrato (x: operator from 1 to 2 (0 for all ops); y: enabled)"
 msgstr ""
 
 #: src/engine/sysDef.cpp:570
@@ -490,7 +498,8 @@ msgid ""
 msgstr ""
 
 #: src/engine/sysDef.cpp:596 src/engine/sysDef.cpp:689
-msgid "53xy: Set vibrato (x: operator from 1 to 4 (0 for all ops); y: enabled)"
+msgid ""
+"53xy: Set vibrato (x: operator from 1 to 4 (0 for all ops); y: enabled)"
 msgstr ""
 
 #: src/engine/sysDef.cpp:598 src/engine/sysDef.cpp:691
@@ -691,8 +700,8 @@ msgstr ""
 
 #: src/engine/sysDef.cpp:676
 msgid ""
-"24xy: Set output level register (x: operator from 1 to 4 (0 for all ops); y: "
-"level from 0 to 7)"
+"24xy: Set output level register (x: operator from 1 to 4 (0 for all ops); y:"
+" level from 0 to 7)"
 msgstr ""
 
 #: src/engine/sysDef.cpp:677
@@ -812,8 +821,8 @@ msgstr "4xxx: Definir ponto de corte (0 a FFF)"
 
 #: src/engine/sysDef.cpp:730
 msgid ""
-"60xx: Set waveform (bit 0: triangle; bit 1: saw; bit 2: pulse; bit 3: noise; "
-"bit 4: special wave)"
+"60xx: Set waveform (bit 0: triangle; bit 1: saw; bit 2: pulse; bit 3: noise;"
+" bit 4: special wave)"
 msgstr ""
 
 #: src/engine/sysDef.cpp:731
@@ -960,8 +969,8 @@ msgstr ""
 
 #: src/engine/sysDef.cpp:774
 msgid ""
-"A2xy: Set filter connection matrix (x: filter (0-3); y: bits 0-3: add filter "
-"1-4 output to filter's input)"
+"A2xy: Set filter connection matrix (x: filter (0-3); y: bits 0-3: add filter"
+" 1-4 output to filter's input)"
 msgstr ""
 
 #: src/engine/sysDef.cpp:775
@@ -1022,8 +1031,8 @@ msgstr ""
 
 #: src/engine/sysDef.cpp:793
 msgid ""
-"B1xy: Cutoff scaling control (x: filter (0-3); y: bit 0: enable scaling; bit "
-"1: invert scaling)"
+"B1xy: Cutoff scaling control (x: filter (0-3); y: bit 0: enable scaling; bit"
+" 1: invert scaling)"
 msgstr ""
 
 #: src/engine/sysDef.cpp:794
@@ -1059,12 +1068,10 @@ msgstr "Yamaha YMU759 (MA-2)"
 #: src/engine/sysDef.cpp:813
 msgid ""
 "a chip which found its way inside mobile phones in the 2000's.\n"
-"as proprietary as it is, it passed away after losing to MP3 in the mobile "
-"hardware battle."
+"as proprietary as it is, it passed away after losing to MP3 in the mobile hardware battle."
 msgstr ""
 "um chip que encontrou seu lugar dentro de celulares nos anos 2000.\n"
-"proprietário como era, ele faleceu após perder para o MP3 na batalha de "
-"hardware móvel."
+"proprietário como era, ele faleceu após perder para o MP3 na batalha de hardware móvel."
 
 #: src/engine/sysDef.cpp:814 src/engine/sysDef.cpp:871
 #: src/engine/sysDef.cpp:922 src/engine/sysDef.cpp:934
@@ -1332,9 +1339,10 @@ msgstr "Quadrado 3"
 #: src/engine/sysDef.cpp:1441 src/engine/sysDef.cpp:2012
 #: src/engine/sysDef.cpp:2058 src/engine/sysDef.cpp:2085
 #: src/engine/sysDef.cpp:2202 src/engine/sysDef.cpp:2265
-#: src/gui/settings.cpp:4121 src/gui/settings.cpp:4204 src/gui/guiConst.cpp:244
-#: src/gui/insEdit.cpp:802 src/gui/insEdit.cpp:825 src/gui/insEdit.cpp:8131
-#: src/gui/insEdit.cpp:8298 src/gui/insEdit.cpp:8407 src/gui/insEdit.cpp:8499
+#: src/gui/settings.cpp:4121 src/gui/settings.cpp:4204
+#: src/gui/guiConst.cpp:244 src/gui/insEdit.cpp:802 src/gui/insEdit.cpp:825
+#: src/gui/insEdit.cpp:8131 src/gui/insEdit.cpp:8298 src/gui/insEdit.cpp:8407
+#: src/gui/insEdit.cpp:8499
 msgid "Noise"
 msgstr "Ruído"
 
@@ -1367,8 +1375,9 @@ msgstr "Pulso 1"
 msgid "Pulse 2"
 msgstr "Pulso 2"
 
-#: src/engine/sysDef.cpp:854 src/gui/presets.cpp:3662 src/gui/settings.cpp:4033
-#: src/gui/guiConst.cpp:245 src/gui/guiConst.cpp:1481 src/gui/insEdit.cpp:3166
+#: src/engine/sysDef.cpp:854 src/gui/presets.cpp:3662
+#: src/gui/settings.cpp:4033 src/gui/guiConst.cpp:245
+#: src/gui/guiConst.cpp:1481 src/gui/insEdit.cpp:3166
 msgid "Wavetable"
 msgstr "Wavetable"
 
@@ -1404,7 +1413,8 @@ msgid "11xx: Toggle noise mode"
 msgstr ""
 
 #: src/engine/sysDef.cpp:879
-msgid "12xx: Setup LFO (0: disabled; 1: 1x depth; 2: 16x depth; 3: 256x depth)"
+msgid ""
+"12xx: Setup LFO (0: disabled; 1: 1x depth; 2: 16x depth; 3: 256x depth)"
 msgstr ""
 
 #: src/engine/sysDef.cpp:880
@@ -1417,8 +1427,8 @@ msgstr "NES (Ricoh 2A03)"
 
 #: src/engine/sysDef.cpp:887
 msgid ""
-"also known as Famicom in Japan, it's the most well-known game console of the "
-"'80s."
+"also known as Famicom in Japan, it's the most well-known game console of the"
+" '80s."
 msgstr ""
 "também conhecido como Famicom no Japão, e também conhecido como Phantom "
 "System, Top Game, Turbo Game, Dynavision, Bit System e Polystation no "
@@ -1503,12 +1513,10 @@ msgstr "Commodore 64 (SID 8580)"
 
 #: src/engine/sysDef.cpp:933
 msgid ""
-"this computer is powered by the SID chip, which had synthesizer features "
-"like a filter and ADSR.\n"
+"this computer is powered by the SID chip, which had synthesizer features like a filter and ADSR.\n"
 "this is the newer revision of the chip."
 msgstr ""
-"este computador possui o chip de som SID, que possui recursos de "
-"sintetizador como um filtro e ADSR.\n"
+"este computador possui o chip de som SID, que possui recursos de sintetizador como um filtro e ADSR.\n"
 "essa é uma revisão mais nova do chip."
 
 #: src/engine/sysDef.cpp:944
@@ -1676,15 +1684,11 @@ msgstr "Neo Geo CD com Canal 2 estendido"
 
 #: src/engine/sysDef.cpp:963
 msgid ""
-"like Neo Geo, but lacking the ADPCM-B channel since they couldn't connect "
-"the pins.\n"
-"this one is in Extended Channel mode, which turns the second FM channel into "
-"four operators with independent notes/frequencies."
+"like Neo Geo, but lacking the ADPCM-B channel since they couldn't connect the pins.\n"
+"this one is in Extended Channel mode, which turns the second FM channel into four operators with independent notes/frequencies."
 msgstr ""
-"como o Neo Geo, mas faltando o canal ADPCM-B já que eles não puderam "
-"conectar os pinos.\n"
-"esse está no modo de Canal Estendido, que transforma o segundo canal FM em "
-"quatro operadores com notas/frequências independentes."
+"como o Neo Geo, mas faltando o canal ADPCM-B já que eles não puderam conectar os pinos.\n"
+"esse está no modo de Canal Estendido, que transforma o segundo canal FM em quatro operadores com notas/frequências independentes."
 
 #: src/engine/sysDef.cpp:964 src/engine/sysDef.cpp:1582
 #: src/engine/sysDef.cpp:1595
@@ -1716,14 +1720,11 @@ msgstr "AY-3-8910"
 
 #: src/engine/sysDef.cpp:982
 msgid ""
-"this chip is everywhere! ZX Spectrum, MSX, Amstrad CPC, Intellivision, "
-"Vectrex...\n"
+"this chip is everywhere! ZX Spectrum, MSX, Amstrad CPC, Intellivision, Vectrex...\n"
 "the discovery of envelope bass helped it beat the SN76489 with ease."
 msgstr ""
-"esse chip está em todo lugar! ZX Spectrum, MSX, Amstrad CPC, Intellivision, "
-"Vectrex...\n"
-"a descoberta do baixo com o envelope ajudou ele a ganhar do SN76489 "
-"facilmente."
+"esse chip está em todo lugar! ZX Spectrum, MSX, Amstrad CPC, Intellivision, Vectrex...\n"
+"a descoberta do baixo com o envelope ajudou ele a ganhar do SN76489 facilmente."
 
 #: src/engine/sysDef.cpp:993 src/gui/presets.cpp:431 src/gui/presets.cpp:3565
 msgid "Amiga"
@@ -1880,8 +1881,8 @@ msgid ""
 "an improved version of the AY-3-8910 with a bigger frequency range, duty "
 "cycles, configurable noise and per-channel envelopes!"
 msgstr ""
-"uma versão melhorada do AY-3-8910 com uma faixa de frequências maior, ciclos "
-"de trabalho, ruído configurável e envelopes por canal!"
+"uma versão melhorada do AY-3-8910 com uma faixa de frequências maior, ciclos"
+" de trabalho, ruído configurável e envelopes por canal!"
 
 #: src/engine/sysDef.cpp:1074 src/gui/presets.cpp:343
 msgid "Commodore VIC-20"
@@ -1895,8 +1896,8 @@ msgstr ""
 "o sucessor da Commodore para o PET.\n"
 "seus canais de onda quadrada são mais do que apenas ondas quadradas..."
 
-#: src/engine/sysDef.cpp:1076 src/gui/settings.cpp:139 src/gui/settings.cpp:219
-#: src/gui/settings.cpp:4073
+#: src/engine/sysDef.cpp:1076 src/gui/settings.cpp:139
+#: src/gui/settings.cpp:219 src/gui/settings.cpp:4073
 msgid "Low"
 msgstr "Baixa"
 
@@ -1904,8 +1905,8 @@ msgstr "Baixa"
 msgid "Mid"
 msgstr "Média"
 
-#: src/engine/sysDef.cpp:1076 src/gui/settings.cpp:138 src/gui/settings.cpp:221
-#: src/gui/settings.cpp:4074
+#: src/engine/sysDef.cpp:1076 src/gui/settings.cpp:138
+#: src/gui/settings.cpp:221 src/gui/settings.cpp:4074
 msgid "High"
 msgstr "Alta"
 
@@ -2009,8 +2010,8 @@ msgstr ""
 
 #: src/engine/sysDef.cpp:1126
 msgid ""
-"15xx: Set envelope mode (0: ADSR, 1: gain/direct, 2: dec, 3: exp, 4: inc, 5: "
-"bent)"
+"15xx: Set envelope mode (0: ADSR, 1: gain/direct, 2: dec, 3: exp, 4: inc, 5:"
+" bent)"
 msgstr ""
 
 #: src/engine/sysDef.cpp:1127
@@ -2042,7 +2043,8 @@ msgid "Konami VRC6"
 msgstr "Konami VRC6"
 
 #: src/engine/sysDef.cpp:1138
-msgid "an expansion chip for the Famicom, featuring a quirky sawtooth channel."
+msgid ""
+"an expansion chip for the Famicom, featuring a quirky sawtooth channel."
 msgstr ""
 "um chip de expansão para o Famicom, contendo um canal dente-de-serra "
 "peculiar."
@@ -2069,8 +2071,8 @@ msgstr "Yamaha YM2413 (OPLL)"
 
 #: src/engine/sysDef.cpp:1152
 msgid ""
-"cost-reduced version of the OPL with 16 patches and only one of them is user-"
-"configurable."
+"cost-reduced version of the OPL with 16 patches and only one of them is "
+"user-configurable."
 msgstr ""
 "versão de custo reduzido do chip OPL com 16 timbres selecionáveis, e apenas "
 "um deles é configurável pelo usuário."
@@ -2086,7 +2088,8 @@ msgid "Famicom Disk System (chip)"
 msgstr "Famicom Disk System (chip)"
 
 #: src/engine/sysDef.cpp:1164
-msgid "a disk drive for the Famicom which also contains one wavetable channel."
+msgid ""
+"a disk drive for the Famicom which also contains one wavetable channel."
 msgstr ""
 "um drive de disquete para o Famicom que também contém um canal de wavetable."
 
@@ -2175,12 +2178,10 @@ msgstr "Yamaha YM2203 (OPN)"
 
 #: src/engine/sysDef.cpp:1218
 msgid ""
-"cost-reduced version of the OPM with a different register layout and no "
-"stereo...\n"
+"cost-reduced version of the OPM with a different register layout and no stereo...\n"
 "...but it has a built-in AY-3-8910! (actually an YM2149)"
 msgstr ""
-"versão de custo reduzido do OPM com um leiaute de registradores diferentes e "
-"sem estéreo...\n"
+"versão de custo reduzido do OPM com um leiaute de registradores diferentes e sem estéreo...\n"
 "...mas ele tem um AY-3-8910 embutido! (na verdade é um YM2149)"
 
 #: src/engine/sysDef.cpp:1229
@@ -2189,17 +2190,13 @@ msgstr "Yamaha YM2203 (OPN) com Canal 3 Estendido"
 
 #: src/engine/sysDef.cpp:1230
 msgid ""
-"cost-reduced version of the OPM with a different register layout and no "
-"stereo...\n"
+"cost-reduced version of the OPM with a different register layout and no stereo...\n"
 "...but it has a built-in AY-3-8910! (actually an YM2149)\n"
-"this one is in Extended Channel mode, which turns the third FM channel into "
-"four operators with independent notes/frequencies."
+"this one is in Extended Channel mode, which turns the third FM channel into four operators with independent notes/frequencies."
 msgstr ""
-"versão de custo reduzido do OPM com um leiaute de registradores diferentes e "
-"sem estéreo...\n"
+"versão de custo reduzido do OPM com um leiaute de registradores diferentes e sem estéreo...\n"
 "...mas ele tem um AY-3-8910 embutido! (na verdade é um YM2149)\n"
-"Esse está no modo de Canal Estendido, que transforma o terceiro canal FM em "
-"quatro operadores com notas/frequências independentes."
+"Esse está no modo de Canal Estendido, que transforma o terceiro canal FM em quatro operadores com notas/frequências independentes."
 
 #: src/engine/sysDef.cpp:1231 src/engine/sysDef.cpp:1245
 #: src/engine/sysDef.cpp:1270 src/engine/sysDef.cpp:1284
@@ -2239,18 +2236,14 @@ msgstr "Yamaha YM2203 (OPN) CSM"
 
 #: src/engine/sysDef.cpp:1243
 msgid ""
-"cost-reduced version of the OPM with a different register layout and no "
-"stereo...\n"
+"cost-reduced version of the OPM with a different register layout and no stereo...\n"
 "...but it has a built-in AY-3-8910! (actually an YM2149)\n"
-"this one is in Extended Channel mode, which turns the third FM channel into "
-"four operators with independent notes/frequencies.\n"
+"this one is in Extended Channel mode, which turns the third FM channel into four operators with independent notes/frequencies.\n"
 "this one includes CSM mode control for special effects on Channel 3."
 msgstr ""
-"versão de custo reduzido do OPM com um leiaute de registradores diferentes e "
-"sem estéreo...\n"
+"versão de custo reduzido do OPM com um leiaute de registradores diferentes e sem estéreo...\n"
 "...mas ele tem um AY-3-8910 embutido! (na verdade é um YM2149)\n"
-"esse está em modo de Canal Estendido, que transforma o terceiro canal FM em "
-"quatro operadores com notas/frequências independentes.\n"
+"esse está em modo de Canal Estendido, que transforma o terceiro canal FM em quatro operadores com notas/frequências independentes.\n"
 "esse inclui controle do modo CSM para efeitos especiais no Canal 3."
 
 #: src/engine/sysDef.cpp:1245 src/engine/sysDef.cpp:1284
@@ -2327,15 +2320,11 @@ msgstr "Yamaha YM2608 (OPNA) com Canal 3 Estendido"
 
 #: src/engine/sysDef.cpp:1269
 msgid ""
-"OPN but twice the FM channels, stereo makes a come-back and has rhythm and "
-"ADPCM channels.\n"
-"this one is in Extended Channel mode, which turns the third FM channel into "
-"four operators with independent notes/frequencies."
+"OPN but twice the FM channels, stereo makes a come-back and has rhythm and ADPCM channels.\n"
+"this one is in Extended Channel mode, which turns the third FM channel into four operators with independent notes/frequencies."
 msgstr ""
-"OPN mas com o dobro dos canais FM, o estéreo está de volta e possui canais "
-"de bateria e um canal ADPCM.\n"
-"esse está em modo de Canal Estendido, que transforma o terceiro canal FM em "
-"quatro operadores com notas/frequências independentes."
+"OPN mas com o dobro dos canais FM, o estéreo está de volta e possui canais de bateria e um canal ADPCM.\n"
+"esse está em modo de Canal Estendido, que transforma o terceiro canal FM em quatro operadores com notas/frequências independentes."
 
 #: src/engine/sysDef.cpp:1281
 msgid "Yamaha YM2608 (OPNA) CSM"
@@ -2343,16 +2332,12 @@ msgstr "Yamaha YM2608 (OPNA) CSM"
 
 #: src/engine/sysDef.cpp:1282
 msgid ""
-"OPN but twice the FM channels, stereo makes a come-back and has rhythm and "
-"ADPCM channels.\n"
-"this one is in Extended Channel mode, which turns the third FM channel into "
-"four operators with independent notes/frequencies.\n"
+"OPN but twice the FM channels, stereo makes a come-back and has rhythm and ADPCM channels.\n"
+"this one is in Extended Channel mode, which turns the third FM channel into four operators with independent notes/frequencies.\n"
 "this one includes CSM mode control for special effects on Channel 3."
 msgstr ""
-"OPN mas com o dobro dos canais FM, o estéreo está de volta e possui canais "
-"de bateria e um canal ADPCM.\n"
-"esse está em modo de Canal Estendido, que transforma o terceiro canal FM em "
-"quatro operadores com notas/frequências independentes.\n"
+"OPN mas com o dobro dos canais FM, o estéreo está de volta e possui canais de bateria e um canal ADPCM.\n"
+"esse está em modo de Canal Estendido, que transforma o terceiro canal FM em quatro operadores com notas/frequências independentes.\n"
 "esse inclui controle do modo CSM para efeitos especiais no Canal 3."
 
 #: src/engine/sysDef.cpp:1295 src/gui/presets.cpp:3381
@@ -2372,7 +2357,8 @@ msgid "Yamaha YM3812 (OPL2)"
 msgstr "Yamaha YM3812 (OPL2)"
 
 #: src/engine/sysDef.cpp:1308
-msgid "OPL, but what if you had more waveforms to choose than the normal sine?"
+msgid ""
+"OPL, but what if you had more waveforms to choose than the normal sine?"
 msgstr ""
 "OPL, mas e se você tivesse mais formas de onda pra escolher do que apenas o "
 "seno normal?"
@@ -2386,8 +2372,8 @@ msgid ""
 "OPL2, but what if you had twice the channels, 4-op mode, stereo and even "
 "more waveforms?"
 msgstr ""
-"OPL2, mas e se você tivesse o dobro de canais, modo de 4 operadores, estéreo "
-"e ainda mais formas de onda?"
+"OPL2, mas e se você tivesse o dobro de canais, modo de 4 operadores, estéreo"
+" e ainda mais formas de onda?"
 
 #: src/engine/sysDef.cpp:1321 src/engine/sysDef.cpp:1558
 #: src/engine/sysDef.cpp:1748 src/engine/sysDef.cpp:1760
@@ -2554,7 +2540,8 @@ msgstr "Pong"
 #: src/engine/sysDef.cpp:1351
 msgid "please don't use this chip. it was added as a joke."
 msgstr ""
-"por favor não use esse chip. ele foi adicionado por causa de uma brincadeira."
+"por favor não use esse chip. ele foi adicionado por causa de uma "
+"brincadeira."
 
 #: src/engine/sysDef.cpp:1359 src/gui/presets.cpp:3772
 #: src/gui/settings.cpp:4152
@@ -2587,8 +2574,8 @@ msgstr "Ricoh RF5C68"
 
 #: src/engine/sysDef.cpp:1375
 msgid ""
-"this is like SNES' sound chip but without interpolation and the rest of nice "
-"bits."
+"this is like SNES' sound chip but without interpolation and the rest of nice"
+" bits."
 msgstr ""
 "esse é como o chip de som do SNES só que sem interpolação e o resto das "
 "coisas legais."
@@ -2638,12 +2625,10 @@ msgstr "Yamaha YM2414 (OPZ)"
 
 #: src/engine/sysDef.cpp:1405
 msgid ""
-"like OPM, but with more waveforms, fixed frequency mode and totally... "
-"undocumented.\n"
+"like OPM, but with more waveforms, fixed frequency mode and totally... undocumented.\n"
 "used in the Yamaha TX81Z and some other synthesizers."
 msgstr ""
-"como o OPM, mas com mais formas de onda, modo de frequência fixa e "
-"completamente... não documentado.\n"
+"como o OPM, mas com mais formas de onda, modo de frequência fixa e completamente... não documentado.\n"
 "utilizado no Yamaha TX81Z e alguns outros sintetizadores."
 
 #: src/engine/sysDef.cpp:1412
@@ -2673,8 +2658,8 @@ msgid ""
 "used in some Sega arcade boards (like OutRun), and usually paired with a "
 "YM2151."
 msgstr ""
-"utilizado em algumas placas de fliperama da Sega (como OutRun), e geralmente "
-"pareado com um YM2151 (OPM)."
+"utilizado em algumas placas de fliperama da Sega (como OutRun), e geralmente"
+" pareado com um YM2151 (OPM)."
 
 #: src/engine/sysDef.cpp:1439 src/gui/presets.cpp:294 src/gui/presets.cpp:3715
 #: src/gui/settings.cpp:4148
@@ -2694,8 +2679,8 @@ msgstr ""
 
 #: src/engine/sysDef.cpp:1449
 msgid ""
-"12xy: Setup envelope (x: enabled/loop (1: enable, 3: enable+loop); y: speed/"
-"direction (0-7: down, 8-F: up))"
+"12xy: Setup envelope (x: enabled/loop (1: enable, 3: enable+loop); y: "
+"speed/direction (0-7: down, 8-F: up))"
 msgstr ""
 
 #: src/engine/sysDef.cpp:1450
@@ -2771,15 +2756,11 @@ msgstr "Yamaha YM2612 (OPN2) com Canal 3 Estendido"
 
 #: src/engine/sysDef.cpp:1496
 msgid ""
-"this chip is mostly known for being in the Sega Genesis (but it also was on "
-"the FM Towns computer).\n"
-"this one is in Extended Channel mode, which turns the third FM channel into "
-"four operators with independent notes/frequencies."
+"this chip is mostly known for being in the Sega Genesis (but it also was on the FM Towns computer).\n"
+"this one is in Extended Channel mode, which turns the third FM channel into four operators with independent notes/frequencies."
 msgstr ""
-"esse chip é mais conhecido por ter sido utilizado no Sega Mega Drive (mas "
-"ele também foi usado no computador FM Towns).\n"
-"esse está em modo de Canal Estendido, que transforma o terceiro canal FM em "
-"quatro operadores com notas/frequências independentes."
+"esse chip é mais conhecido por ter sido utilizado no Sega Mega Drive (mas ele também foi usado no computador FM Towns).\n"
+"esse está em modo de Canal Estendido, que transforma o terceiro canal FM em quatro operadores com notas/frequências independentes."
 
 #: src/engine/sysDef.cpp:1508 src/gui/presets.cpp:3301
 msgid "Yamaha YM2612 (OPN2) CSM"
@@ -2787,12 +2768,10 @@ msgstr "Yamaha YM2612 (OPN2) CSM"
 
 #: src/engine/sysDef.cpp:1509
 msgid ""
-"this chip is mostly known for being in the Sega Genesis (but it also was on "
-"the FM Towns computer).\n"
+"this chip is mostly known for being in the Sega Genesis (but it also was on the FM Towns computer).\n"
 "this one includes CSM mode control for special effects on Channel 3."
 msgstr ""
-"esse chip é mais conhecido por ter sido utilizado no Sega Mega Drive (mas "
-"ele também foi usado no computador FM Towns).\n"
+"esse chip é mais conhecido por ter sido utilizado no Sega Mega Drive (mas ele também foi usado no computador FM Towns).\n"
 "esse inclui controle do modo CSM para efeitos especiais no Canal 3."
 
 #: src/engine/sysDef.cpp:1521 src/gui/presets.cpp:3674
@@ -2848,13 +2827,10 @@ msgstr "Yamaha YM2610 (OPNB)"
 #: src/engine/sysDef.cpp:1569
 msgid ""
 "this chip was used in SNK's Neo Geo arcade board and video game console.\n"
-"it's like OPNA but the rhythm channels are ADPCM channels and two FM "
-"channels went missing."
+"it's like OPNA but the rhythm channels are ADPCM channels and two FM channels went missing."
 msgstr ""
-"esse chip foi usado no Neo Geo, placa de fliperama e console de videogame da "
-"SNK.\n"
-"é como o OPNA mas os canais de bateria são canais de ADPCM e dois canais de "
-"FM foram removidos."
+"esse chip foi usado no Neo Geo, placa de fliperama e console de videogame da SNK.\n"
+"é como o OPNA mas os canais de bateria são canais de ADPCM e dois canais de FM foram removidos."
 
 #: src/engine/sysDef.cpp:1580
 msgid "Yamaha YM2610 (OPNB) Extended Channel 2"
@@ -2863,17 +2839,12 @@ msgstr "Yamaha YM2610 (OPNB) com Canal 2 Estendido"
 #: src/engine/sysDef.cpp:1581
 msgid ""
 "this chip was used in SNK's Neo Geo arcade board and video game console.\n"
-"it's like OPNA but the rhythm channels are ADPCM channels and two FM "
-"channels went missing.\n"
-"this one is in Extended Channel mode, which turns the second FM channel into "
-"four operators with independent notes/frequencies."
+"it's like OPNA but the rhythm channels are ADPCM channels and two FM channels went missing.\n"
+"this one is in Extended Channel mode, which turns the second FM channel into four operators with independent notes/frequencies."
 msgstr ""
-"esse chip foi usado no Neo Geo, placa de fliperama e console de videogame da "
-"SNK.\n"
-"é como o OPNA mas os canais de bateria são canais de ADPCM e dois canais de "
-"FM foram removidos.\n"
-"esse está em modo de Canal Estendido, que transforma o segundo canal FM em "
-"quatro operadores com notas/frequências independentes."
+"esse chip foi usado no Neo Geo, placa de fliperama e console de videogame da SNK.\n"
+"é como o OPNA mas os canais de bateria são canais de ADPCM e dois canais de FM foram removidos.\n"
+"esse está em modo de Canal Estendido, que transforma o segundo canal FM em quatro operadores com notas/frequências independentes."
 
 #: src/engine/sysDef.cpp:1593
 msgid "Yamaha YM2610 (OPNB) CSM"
@@ -2882,14 +2853,11 @@ msgstr "Yamaha YM2610 (OPNB) CSM"
 #: src/engine/sysDef.cpp:1594
 msgid ""
 "this chip was used in SNK's Neo Geo arcade board and video game console.\n"
-"it's like OPNA but the rhythm channels are ADPCM channels and two FM "
-"channels went missing.\n"
+"it's like OPNA but the rhythm channels are ADPCM channels and two FM channels went missing.\n"
 "this one includes CSM mode control for special effects on Channel 2."
 msgstr ""
-"esse chip foi usado no Neo Geo, placa de fliperama e console de videogame da "
-"SNK.\n"
-"é como o OPNA mas os canais de bateria são canais de ADPCM e dois canais de "
-"FM foram removidos.\n"
+"esse chip foi usado no Neo Geo, placa de fliperama e console de videogame da SNK.\n"
+"é como o OPNA mas os canais de bateria são canais de ADPCM e dois canais de FM foram removidos.\n"
 "esse inclui controle do modo CSM para efeitos especiais no Canal 3."
 
 #: src/engine/sysDef.cpp:1606
@@ -2940,8 +2908,8 @@ msgid ""
 "used in some of Capcom's arcade boards. surround-like sampled sound with "
 "echo."
 msgstr ""
-"utilizado em algumas das placas de fliperama da Capcom. som amostrado estilo "
-"surround com eco."
+"utilizado em algumas das placas de fliperama da Capcom. som amostrado estilo"
+" surround com eco."
 
 #: src/engine/sysDef.cpp:1648 src/engine/sysDef.cpp:1748
 #: src/engine/sysDef.cpp:1760 src/engine/sysDef.cpp:1918
@@ -3060,15 +3028,11 @@ msgstr "Yamaha YM2610B (OPNB2) com Canal 3 Estendido"
 
 #: src/engine/sysDef.cpp:1672
 msgid ""
-"so Taito asked Yamaha if they could get the two missing FM channels back, "
-"and Yamaha gladly provided them with this chip.\n"
-"this one is in Extended Channel mode, which turns the third FM channel into "
-"four operators with independent notes/frequencies."
+"so Taito asked Yamaha if they could get the two missing FM channels back, and Yamaha gladly provided them with this chip.\n"
+"this one is in Extended Channel mode, which turns the third FM channel into four operators with independent notes/frequencies."
 msgstr ""
-"então a Taito pediu à Yamaha se eles poderiam ter os 2 canais FM faltantes "
-"de volta, e a Yamaha lhes providenciou de bom grado com este chip.\n"
-"esse está em modo de Canal Estendido, que transforma o terceiro canal FM em "
-"quatro operadores com notas/frequências independentes."
+"então a Taito pediu à Yamaha se eles poderiam ter os 2 canais FM faltantes de volta, e a Yamaha lhes providenciou de bom grado com este chip.\n"
+"esse está em modo de Canal Estendido, que transforma o terceiro canal FM em quatro operadores com notas/frequências independentes."
 
 #: src/engine/sysDef.cpp:1684
 msgid "Yamaha YM2610B (OPNB2) CSM"
@@ -3076,16 +3040,12 @@ msgstr "Yamaha YM2610B (OPNB2) CSM"
 
 #: src/engine/sysDef.cpp:1685
 msgid ""
-"so Taito asked Yamaha if they could get the two missing FM channels back, "
-"and Yamaha gladly provided them with this chip.\n"
-"this one is in Extended Channel mode, which turns the third FM channel into "
-"four operators with independent notes/frequencies.\n"
+"so Taito asked Yamaha if they could get the two missing FM channels back, and Yamaha gladly provided them with this chip.\n"
+"this one is in Extended Channel mode, which turns the third FM channel into four operators with independent notes/frequencies.\n"
 "this one includes CSM mode control for special effects on Channel 3."
 msgstr ""
-"então a Taito pediu à Yamaha se eles poderiam ter os 2 canais FM faltantes "
-"de volta, e a Yamaha lhes providenciou de bom grado com este chip.\n"
-"esse está em modo de Canal Estendido, que transforma o terceiro canal FM em "
-"quatro operadores com notas/frequências independentes.\n"
+"então a Taito pediu à Yamaha se eles poderiam ter os 2 canais FM faltantes de volta, e a Yamaha lhes providenciou de bom grado com este chip.\n"
+"esse está em modo de Canal Estendido, que transforma o terceiro canal FM em quatro operadores com notas/frequências independentes.\n"
 "esse inclui controle do modo CSM para efeitos especiais no Canal 3."
 
 #: src/engine/sysDef.cpp:1698
@@ -3100,7 +3060,8 @@ msgstr ""
 "esse é a mesma coisa que o SegaPCM, mas só expões 5 dos canais para "
 "compatibilidade com o DefleMask."
 
-#: src/engine/sysDef.cpp:1710 src/gui/presets.cpp:3581 src/gui/presets.cpp:3721
+#: src/engine/sysDef.cpp:1710 src/gui/presets.cpp:3581
+#: src/gui/presets.cpp:3721
 msgid "Seta/Allumer X1-010"
 msgstr "Seta/Allumer X1-010"
 
@@ -3110,9 +3071,9 @@ msgid ""
 "too many channels of wavetable sound, which also are capable of sampled "
 "sound."
 msgstr ""
-"um chip de som utilizado em várias placa de fliperama fabricadas pela Seta/"
-"Allumer, com muitos canais de wavetable que também são capazes de tocar "
-"samples."
+"um chip de som utilizado em várias placa de fliperama fabricadas pela "
+"Seta/Allumer, com muitos canais de wavetable que também são capazes de tocar"
+" samples."
 
 #: src/engine/sysDef.cpp:1719
 msgid "11xx: Set envelope shape"
@@ -3145,7 +3106,8 @@ msgid ""
 "this is the wavetable part of the Bubble System, which also had two "
 "AY-3-8910s."
 msgstr ""
-"essa é a parte wavetable do Bubble System, que também possuía dois AY-3-8910."
+"essa é a parte wavetable do Bubble System, que também possuía dois "
+"AY-3-8910."
 
 #: src/engine/sysDef.cpp:1746
 msgid "Yamaha YMF278B (OPL4)"
@@ -3328,8 +3290,8 @@ msgid ""
 "this is a variant of Konami's SCC chip with the last channel's wavetable "
 "being independent."
 msgstr ""
-"essa é uma variante do chip Konami SCC com a wavetable do último canal sendo "
-"independente."
+"essa é uma variante do chip Konami SCC com a wavetable do último canal sendo"
+" independente."
 
 #: src/engine/sysDef.cpp:1847
 msgid "12xx: Set pulse width (0 to 7F)"
@@ -3436,7 +3398,8 @@ msgid "OKI MSM6295"
 msgstr "OKI MSM6295"
 
 #: src/engine/sysDef.cpp:1890
-msgid "an ADPCM sound chip manufactured by OKI and used in many arcade boards."
+msgid ""
+"an ADPCM sound chip manufactured by OKI and used in many arcade boards."
 msgstr ""
 "um chip de som ADPCM fabricado pela OKI e utilizado em muitas placas de "
 "fliperama."
@@ -3455,8 +3418,8 @@ msgstr "um chip de som ADPCM fabricado pela OKI e utilizado no Sharp X68000."
 
 #: src/engine/sysDef.cpp:1904 src/engine/sysDef.cpp:2025
 #: src/gui/presets.cpp:3563 src/gui/editControls.cpp:438
-#: src/gui/settings.cpp:4336 src/gui/guiConst.cpp:246 src/gui/guiConst.cpp:1483
-#: src/gui/insEdit.cpp:3432 src/gui/insEdit.cpp:3472
+#: src/gui/settings.cpp:4336 src/gui/guiConst.cpp:246
+#: src/gui/guiConst.cpp:1483 src/gui/insEdit.cpp:3432 src/gui/insEdit.cpp:3472
 msgid "Sample"
 msgstr "Sample"
 
@@ -3487,7 +3450,8 @@ msgstr "Namco WSG"
 
 #: src/engine/sysDef.cpp:1936
 msgid ""
-"a wavetable sound chip used in Pac-Man, among other early Namco arcade games."
+"a wavetable sound chip used in Pac-Man, among other early Namco arcade "
+"games."
 msgstr ""
 "um chip de som wavetable utilizado no fliperama Pac-Man, juntamente com "
 "outros dos primeiros fliperamas da Namco."
@@ -3545,14 +3509,11 @@ msgstr "Yamaha YM2612 (OPN2) com DualPCM"
 
 #: src/engine/sysDef.cpp:1986
 msgid ""
-"this chip is mostly known for being in the Sega Genesis (but it also was on "
-"the FM Towns computer).\n"
+"this chip is mostly known for being in the Sega Genesis (but it also was on the FM Towns computer).\n"
 "this system uses software mixing to provide two sample channels."
 msgstr ""
-"esse chip é mais conhecido por ter sido utilizado no Sega Mega Drive (mas "
-"ele também foi usado no computador FM Towns).\n"
-"esse sistema utiliza mistura de samples em software para prover dois canais "
-"de sample."
+"esse chip é mais conhecido por ter sido utilizado no Sega Mega Drive (mas ele também foi usado no computador FM Towns).\n"
+"esse sistema utiliza mistura de samples em software para prover dois canais de sample."
 
 #: src/engine/sysDef.cpp:1987 src/engine/sysDef.cpp:1999
 msgid "FM 6/PCM 1"
@@ -3564,19 +3525,14 @@ msgstr "Yamaha YM2612 (OPN2) Extended Channel 3 com DualPCM e CSM"
 
 #: src/engine/sysDef.cpp:1998
 msgid ""
-"this chip is mostly known for being in the Sega Genesis (but it also was on "
-"the FM Towns computer).\n"
+"this chip is mostly known for being in the Sega Genesis (but it also was on the FM Towns computer).\n"
 "this system uses software mixing to provide two sample channels.\n"
-"this one is in Extended Channel mode, which turns the third FM channel into "
-"four operators with independent notes/frequencies.\n"
+"this one is in Extended Channel mode, which turns the third FM channel into four operators with independent notes/frequencies.\n"
 "this one includes CSM mode control for special effects on Channel 3."
 msgstr ""
-"esse chip é mais conhecido por ter sido utilizado no Sega Mega Drive (mas "
-"ele também foi usado no computador FM Towns).\n"
-"esse sistema utiliza mistura de samples em software para prover dois canais "
-"de sample.\n"
-"esse está em modo de Canal Estendido, que transforma o terceiro canal FM em "
-"quatro operadores com notas/frequências independentes.\n"
+"esse chip é mais conhecido por ter sido utilizado no Sega Mega Drive (mas ele também foi usado no computador FM Towns).\n"
+"esse sistema utiliza mistura de samples em software para prover dois canais de sample.\n"
+"esse está em modo de Canal Estendido, que transforma o terceiro canal FM em quatro operadores com notas/frequências independentes.\n"
 "esse inclui controle do modo CSM para efeitos especiais no Canal 3."
 
 #: src/engine/sysDef.cpp:2010 src/gui/settings.cpp:4132
@@ -3619,11 +3575,11 @@ msgstr "Irem GA20"
 
 #: src/engine/sysDef.cpp:2047
 msgid ""
-"yet another PCM chip from Irem. like Amiga, but less pitch resolution and no "
-"sample loop."
+"yet another PCM chip from Irem. like Amiga, but less pitch resolution and no"
+" sample loop."
 msgstr ""
-"mais um chip PCM da Irem. similar ao Amiga, mas com menos resolução de tom e "
-"sem repetição de samples."
+"mais um chip PCM da Irem. similar ao Amiga, mas com menos resolução de tom e"
+" sem repetição de samples."
 
 #: src/engine/sysDef.cpp:2056 src/gui/presets.cpp:3856
 msgid "Watara Supervision"
@@ -3674,8 +3630,8 @@ msgid ""
 "a game console with 3 channels of square wave. it's what happens after "
 "fusing TIA and VIC together."
 msgstr ""
-"um console de jogo com 3 canais de onda quadrada. é o que acontece quando se "
-"funde a TIA e o VIC juntos."
+"um console de jogo com 3 canais de onda quadrada. é o que acontece quando se"
+" funde a TIA e o VIC juntos."
 
 #: src/engine/sysDef.cpp:2102
 msgid "10xx: Set ring modulation (0: disable, 1: enable)"
@@ -3690,9 +3646,9 @@ msgid ""
 "another ZX Spectrum beeper system with full PWM pulses and 3-level volume "
 "per channel. it also has a pitchable overlay sample channel."
 msgstr ""
-"outro sistema de beeper do ZX Spectrum, dessa vez com pulsos PWM completos e "
-"volume de 3 níveis por canal. ele também possui um canal de sobreposição de "
-"sample com tom controlável."
+"outro sistema de beeper do ZX Spectrum, dessa vez com pulsos PWM completos e"
+" volume de 3 níveis por canal. ele também possui um canal de sobreposição de"
+" sample com tom controlável."
 
 #: src/engine/sysDef.cpp:2120 src/gui/presets.cpp:3631
 msgid "Konami K053260"
@@ -3928,8 +3884,8 @@ msgstr "Bifurcator"
 #: src/engine/sysDef.cpp:2286
 msgid "a fantasy sound chip using logistic map iterations to generate sound."
 msgstr ""
-"um chip de som fantasia que utiliza iterações de mapas logísticos para gerar "
-"som."
+"um chip de som fantasia que utiliza iterações de mapas logísticos para gerar"
+" som."
 
 #: src/engine/sysDef.cpp:2293
 msgid "10xx: Load low byte of channel sample state"
@@ -3982,8 +3938,8 @@ msgid ""
 "the 6581 had a quirk which allowed playback of 4-bit samples by writing PCM "
 "data to the volume register."
 msgstr ""
-"o chip 6581 tinha uma peculiaridade que permitia a reprodução de samples 4-"
-"bit ao escrever dados PCM no registrador de volume."
+"o chip 6581 tinha uma peculiaridade que permitia a reprodução de samples "
+"4-bit ao escrever dados PCM no registrador de volume."
 
 #: src/engine/sysDef.cpp:2337 src/gui/presets.cpp:3814
 msgid "Dummy System"
@@ -4431,7 +4387,8 @@ msgstr "não foi possível abrir o arquivo! (não deu para obter o tamanho: %s)"
 #: src/main.cpp:819
 #, c-format
 msgid "couldn't open file! (couldn't get file length: %s)"
-msgstr "não foi possível abrir o arquivo! (não deu para obter o comprimento: %s)"
+msgstr ""
+"não foi possível abrir o arquivo! (não deu para obter o comprimento: %s)"
 
 #: src/main.cpp:827
 msgid "that file is empty!"
@@ -4472,7 +4429,8 @@ msgstr "não foi possível gravar o VGM!"
 
 #: src/main.cpp:957
 msgid "could not create exporter! you may want to report this issue..."
-msgstr "não foi possível criar o exportador! talvez valha reportar esse problema..."
+msgstr ""
+"não foi possível criar o exportador! talvez valha reportar esse problema..."
 
 #: src/main.cpp:978
 #, c-format
@@ -4541,33 +4499,34 @@ msgid "Invert"
 msgstr "Inverter"
 
 #: src/gui/mixer.cpp:268 src/gui/chanOsc.cpp:37 src/gui/userPresets.cpp:461
-#: src/gui/settings.cpp:276 src/gui/settings.cpp:1086 src/gui/settings.cpp:1483
-#: src/gui/settings.cpp:1495 src/gui/settings.cpp:3379
-#: src/gui/settings.cpp:4118 src/gui/findReplace.cpp:728
-#: src/gui/findReplace.cpp:1003 src/gui/guiConst.cpp:231
-#: src/gui/sampleEdit.cpp:1063 src/gui/insEdit.cpp:6962
-#: src/gui/insEdit.cpp:7047 src/gui/insEdit.cpp:8072 src/gui/insEdit.cpp:8080
-#: src/gui/insEdit.cpp:8088 src/gui/insEdit.cpp:8098 src/gui/insEdit.cpp:8114
-#: src/gui/insEdit.cpp:8128 src/gui/insEdit.cpp:8140 src/gui/insEdit.cpp:8155
-#: src/gui/insEdit.cpp:8173 src/gui/insEdit.cpp:8179 src/gui/insEdit.cpp:8189
-#: src/gui/insEdit.cpp:8196 src/gui/insEdit.cpp:8202 src/gui/insEdit.cpp:8215
-#: src/gui/insEdit.cpp:8222 src/gui/insEdit.cpp:8229 src/gui/insEdit.cpp:8238
-#: src/gui/insEdit.cpp:8248 src/gui/insEdit.cpp:8256 src/gui/insEdit.cpp:8262
-#: src/gui/insEdit.cpp:8270 src/gui/insEdit.cpp:8286 src/gui/insEdit.cpp:8295
-#: src/gui/insEdit.cpp:8307 src/gui/insEdit.cpp:8319 src/gui/insEdit.cpp:8327
-#: src/gui/insEdit.cpp:8343 src/gui/insEdit.cpp:8357 src/gui/insEdit.cpp:8371
-#: src/gui/insEdit.cpp:8381 src/gui/insEdit.cpp:8392 src/gui/insEdit.cpp:8405
-#: src/gui/insEdit.cpp:8414 src/gui/insEdit.cpp:8421 src/gui/insEdit.cpp:8429
-#: src/gui/insEdit.cpp:8442 src/gui/insEdit.cpp:8447 src/gui/insEdit.cpp:8453
-#: src/gui/insEdit.cpp:8460 src/gui/insEdit.cpp:8468 src/gui/insEdit.cpp:8479
-#: src/gui/insEdit.cpp:8486 src/gui/insEdit.cpp:8494 src/gui/insEdit.cpp:8502
-#: src/gui/insEdit.cpp:8511 src/gui/insEdit.cpp:8519 src/gui/insEdit.cpp:8525
-#: src/gui/insEdit.cpp:8531 src/gui/insEdit.cpp:8538 src/gui/insEdit.cpp:8544
-#: src/gui/insEdit.cpp:8549 src/gui/insEdit.cpp:8556 src/gui/insEdit.cpp:8563
-#: src/gui/insEdit.cpp:8571 src/gui/insEdit.cpp:8580 src/gui/insEdit.cpp:8588
-#: src/gui/insEdit.cpp:8600 src/gui/insEdit.cpp:8613 src/gui/insEdit.cpp:8624
-#: src/gui/insEdit.cpp:8634 src/gui/insEdit.cpp:8642 src/gui/insEdit.cpp:8652
-#: src/gui/insEdit.cpp:8661 src/gui/insEdit.cpp:8680 src/gui/insEdit.cpp:8688
+#: src/gui/settings.cpp:276 src/gui/settings.cpp:1086
+#: src/gui/settings.cpp:1483 src/gui/settings.cpp:1495
+#: src/gui/settings.cpp:3379 src/gui/settings.cpp:4118
+#: src/gui/findReplace.cpp:728 src/gui/findReplace.cpp:1003
+#: src/gui/guiConst.cpp:231 src/gui/sampleEdit.cpp:1063
+#: src/gui/insEdit.cpp:6962 src/gui/insEdit.cpp:7047 src/gui/insEdit.cpp:8072
+#: src/gui/insEdit.cpp:8080 src/gui/insEdit.cpp:8088 src/gui/insEdit.cpp:8098
+#: src/gui/insEdit.cpp:8114 src/gui/insEdit.cpp:8128 src/gui/insEdit.cpp:8140
+#: src/gui/insEdit.cpp:8155 src/gui/insEdit.cpp:8173 src/gui/insEdit.cpp:8179
+#: src/gui/insEdit.cpp:8189 src/gui/insEdit.cpp:8196 src/gui/insEdit.cpp:8202
+#: src/gui/insEdit.cpp:8215 src/gui/insEdit.cpp:8222 src/gui/insEdit.cpp:8229
+#: src/gui/insEdit.cpp:8238 src/gui/insEdit.cpp:8248 src/gui/insEdit.cpp:8256
+#: src/gui/insEdit.cpp:8262 src/gui/insEdit.cpp:8270 src/gui/insEdit.cpp:8286
+#: src/gui/insEdit.cpp:8295 src/gui/insEdit.cpp:8307 src/gui/insEdit.cpp:8319
+#: src/gui/insEdit.cpp:8327 src/gui/insEdit.cpp:8343 src/gui/insEdit.cpp:8357
+#: src/gui/insEdit.cpp:8371 src/gui/insEdit.cpp:8381 src/gui/insEdit.cpp:8392
+#: src/gui/insEdit.cpp:8405 src/gui/insEdit.cpp:8414 src/gui/insEdit.cpp:8421
+#: src/gui/insEdit.cpp:8429 src/gui/insEdit.cpp:8442 src/gui/insEdit.cpp:8447
+#: src/gui/insEdit.cpp:8453 src/gui/insEdit.cpp:8460 src/gui/insEdit.cpp:8468
+#: src/gui/insEdit.cpp:8479 src/gui/insEdit.cpp:8486 src/gui/insEdit.cpp:8494
+#: src/gui/insEdit.cpp:8502 src/gui/insEdit.cpp:8511 src/gui/insEdit.cpp:8519
+#: src/gui/insEdit.cpp:8525 src/gui/insEdit.cpp:8531 src/gui/insEdit.cpp:8538
+#: src/gui/insEdit.cpp:8544 src/gui/insEdit.cpp:8549 src/gui/insEdit.cpp:8556
+#: src/gui/insEdit.cpp:8563 src/gui/insEdit.cpp:8571 src/gui/insEdit.cpp:8580
+#: src/gui/insEdit.cpp:8588 src/gui/insEdit.cpp:8600 src/gui/insEdit.cpp:8613
+#: src/gui/insEdit.cpp:8624 src/gui/insEdit.cpp:8634 src/gui/insEdit.cpp:8642
+#: src/gui/insEdit.cpp:8652 src/gui/insEdit.cpp:8661 src/gui/insEdit.cpp:8680
+#: src/gui/insEdit.cpp:8688
 msgid "Volume"
 msgstr "Volume"
 
@@ -4638,7 +4597,8 @@ msgstr "só dá para inserir/empurrar dentro da mesma ordem."
 #: src/gui/editing.cpp:751 src/gui/editing.cpp:1225
 #, c-format
 msgid "invalid clipboard data! failed at line %d char %d"
-msgstr "dados da área de transferência inválidos! falhou na linha %d, caractere %d"
+msgstr ""
+"dados da área de transferência inválidos! falhou na linha %d, caractere %d"
 
 #: src/gui/editing.cpp:1694 src/gui/editing.cpp:1806
 msgid "can't collapse any further!"
@@ -4817,7 +4777,8 @@ msgstr ""
 
 #: src/gui/presets.cpp:277
 msgid "Atari 7800 (with software pitch driver) + Ballblazer/Commando"
-msgstr "Atari 7800 (com driver de afinação por software) + Ballblazer/Commando"
+msgstr ""
+"Atari 7800 (com driver de afinação por software) + Ballblazer/Commando"
 
 #: src/gui/presets.cpp:300
 msgid "Gamate"
@@ -5240,7 +5201,8 @@ msgid "NEC PC-98 (with PC-9801-73; CSM)"
 msgstr "NEC PC-98 (com PC-9801-73; CSM)"
 
 #: src/gui/presets.cpp:1166
-msgid "NEC PC-98 (with Sound Blaster 16 for PC-9800 w/PC-9801-26/K compatible)"
+msgid ""
+"NEC PC-98 (with Sound Blaster 16 for PC-9800 w/PC-9801-26/K compatible)"
 msgstr ""
 "NEC PC-98 (com Sound Blaster 16 para PC-9800 com PC-9801-26/K compatível)"
 
@@ -5255,7 +5217,8 @@ msgstr ""
 #: src/gui/presets.cpp:1190
 msgid ""
 "NEC PC-98 (with Sound Blaster 16 for PC-9800 w/PC-9801-26/K compatible; CSM)"
-msgstr "NEC PC-98 (com Sound Blaster 16 for PC-9800 c/PC-9801-26/K compatível; CSM)"
+msgstr ""
+"NEC PC-98 (com Sound Blaster 16 for PC-9800 c/PC-9801-26/K compatível; CSM)"
 
 #: src/gui/presets.cpp:1202
 msgid ""
@@ -5277,7 +5240,9 @@ msgstr ""
 msgid ""
 "NEC PC-98 (with Sound Blaster 16 for PC-9800 w/PC-9801-26/K compatible in "
 "drums mode; CSM)"
-msgstr "NEC PC-98 (com Sound Blaster 16 for PC-9800 c/PC-9801-26/K compatível em modo bateria; CSM)"
+msgstr ""
+"NEC PC-98 (com Sound Blaster 16 for PC-9800 c/PC-9801-26/K compatível em "
+"modo bateria; CSM)"
 
 #: src/gui/presets.cpp:1238
 msgid "ZX Spectrum (48K) beeper"
@@ -5300,7 +5265,8 @@ msgid "ZX Spectrum (128K) with TurboSound FM"
 msgstr "ZX Spectrum (128K) com TurboSound FM"
 
 #: src/gui/presets.cpp:1262
-msgid "ZX Spectrum (128K) with TurboSound FM (extended channel 3 on first OPN)"
+msgid ""
+"ZX Spectrum (128K) with TurboSound FM (extended channel 3 on first OPN)"
 msgstr ""
 "ZX Spectrum (128K) com TurboSound FM (canal 3 estendido no primeiro OPN)"
 
@@ -5311,7 +5277,8 @@ msgstr ""
 "ZX Spectrum (128K) com TurboSound FM (canal 3 estendido no segundo OPN)"
 
 #: src/gui/presets.cpp:1274
-msgid "ZX Spectrum (128K) with TurboSound FM (extended channel 3 on both OPNs)"
+msgid ""
+"ZX Spectrum (128K) with TurboSound FM (extended channel 3 on both OPNs)"
 msgstr ""
 "ZX Spectrum (128K) com TurboSound FM (canal 3 estendido em ambos os OPNs)"
 
@@ -6341,7 +6308,9 @@ msgstr ""
 msgid ""
 "chips which use frequency modulation (FM) to generate sound.\n"
 "some of these also pack more (like square and sample channels)."
-msgstr "chips que usam modulação de frequência (FM) para gerar som.\nalguns também trazem mais (como canais de onda quadrada e de sample)."
+msgstr ""
+"chips que usam modulação de frequência (FM) para gerar som.\n"
+"alguns também trazem mais (como canais de onda quadrada e de sample)."
 
 #: src/gui/presets.cpp:3236
 msgid "Yamaha YM2203 (extended channel 3)"
@@ -6576,8 +6545,7 @@ msgid ""
 "select this if you need to save as .dmf or work with that program."
 msgstr ""
 "essas configurações são compatíveis com o DefleMask.\n"
-"selecione uma delas se você precisar salvar no formato .dmf ou trabalhar com "
-"este programa."
+"selecione uma delas se você precisar salvar no formato .dmf ou trabalhar com este programa."
 
 #: src/gui/presets.cpp:3926
 msgid "Arcade (YM2151 and SegaPCM)"
@@ -6679,7 +6647,8 @@ msgstr "Duplicar"
 #: src/gui/dataList.cpp:422 src/gui/dataList.cpp:831 src/gui/dataList.cpp:1073
 #: src/gui/editControls.cpp:498 src/gui/waveEdit.cpp:331
 #: src/gui/waveEdit.cpp:363 src/gui/sampleEdit.cpp:122
-#: src/gui/sampleEdit.cpp:171 src/gui/insEdit.cpp:6641 src/gui/insEdit.cpp:6706
+#: src/gui/sampleEdit.cpp:171 src/gui/insEdit.cpp:6641
+#: src/gui/insEdit.cpp:6706
 msgid "Open"
 msgstr "Abrir"
 
@@ -6789,11 +6758,13 @@ msgstr "Pré-visualização (clique com o botão direito para parar)"
 msgid "Delete"
 msgstr "Excluir"
 
-#: src/gui/dataList.cpp:687 src/gui/dataList.cpp:1327 src/gui/dataList.cpp:1389
+#: src/gui/dataList.cpp:687 src/gui/dataList.cpp:1327
+#: src/gui/dataList.cpp:1389
 msgid "<uncategorized>"
 msgstr "<não-categorizado>"
 
-#: src/gui/dataList.cpp:693 src/gui/dataList.cpp:1333 src/gui/dataList.cpp:1395
+#: src/gui/dataList.cpp:693 src/gui/dataList.cpp:1333
+#: src/gui/dataList.cpp:1395
 msgid "rename..."
 msgstr "renomear..."
 
@@ -6907,8 +6878,8 @@ msgstr "Cancelar"
 #: src/gui/exportOptions.cpp:449 src/gui/exportOptions.cpp:472
 #: src/gui/editControls.cpp:513 src/gui/userPresets.cpp:568
 #: src/gui/settings.cpp:1217 src/gui/settings.cpp:2171
-#: src/gui/settings.cpp:2571 src/gui/settings.cpp:3898 src/gui/guiConst.cpp:577
-#: src/gui/gui.cpp:5882 src/gui/gui.cpp:6144
+#: src/gui/settings.cpp:2571 src/gui/settings.cpp:3898
+#: src/gui/guiConst.cpp:577 src/gui/gui.cpp:5882 src/gui/gui.cpp:6144
 msgid "Export"
 msgstr "Exportar"
 
@@ -6970,8 +6941,7 @@ msgstr ""
 "67 66 FE ll ll ll ll 01 oo rr pp pp pp ...\n"
 "- ll: comprimento, um número 32-bit little-endian\n"
 "- oo: ordem\n"
-"- rr: linha inicial (um efeito 0Dxx é capaz de selecionar uma linha "
-"diferente de zero)\n"
+"- rr: linha inicial (um efeito 0Dxx é capaz de selecionar uma linha diferente de zero)\n"
 "- pp: índice da sequência (uma por canal)\n"
 "\n"
 "os índices da sequência são ordenados conforme elas aparecem na música."
@@ -7023,7 +6993,9 @@ msgstr "blocos de dados"
 msgid ""
 "67 66 C2 - writes a new data block on each bank switch.\n"
 "may result in bigger files but is compatible with all players."
-msgstr "67 66 C2 - grava um novo bloco de dados a cada troca de banco.\npode gerar arquivos maiores, mas funciona em todos os players."
+msgstr ""
+"67 66 C2 - grava um novo bloco de dados a cada troca de banco.\n"
+"pode gerar arquivos maiores, mas funciona em todos os players."
 
 #: src/gui/exportOptions.cpp:234
 msgid "RAM write commands"
@@ -7033,7 +7005,9 @@ msgstr "comandos de escrita na RAM"
 msgid ""
 "67 66 07 - uses RAM write commands (68) to switch banks.\n"
 "not all VGM players support this!"
-msgstr "67 66 07 - usa comandos de escrita na RAM (68) para trocar de banco.\nnem todos os players de VGM suportam isso!"
+msgstr ""
+"67 66 07 - usa comandos de escrita na RAM (68) para trocar de banco.\n"
+"nem todos os players de VGM suportam isso!"
 
 #: src/gui/exportOptions.cpp:242
 msgid "speed drift compensation:"
@@ -7129,9 +7103,10 @@ msgstr ""
 #: src/gui/exportOptions.cpp:459
 msgid ""
 "export in DefleMask module format.\n"
-"only do it if you really, really need to, or are downgrading an existing ."
-"dmf."
-msgstr "exportar no formato de módulo do DefleMask.\nsó faça isso se realmente precisar, ou para rebaixar um .dmf existente."
+"only do it if you really, really need to, or are downgrading an existing .dmf."
+msgstr ""
+"exportar no formato de módulo do DefleMask.\n"
+"só faça isso se realmente precisar, ou para rebaixar um .dmf existente."
 
 #: src/gui/exportOptions.cpp:463
 msgid "format version:"
@@ -7295,8 +7270,9 @@ msgid "Swap"
 msgstr "Trocar"
 
 #: src/gui/channels.cpp:55 src/gui/userPresets.cpp:412
-#: src/gui/effectList.cpp:46 src/gui/subSongs.cpp:131 src/gui/settings.cpp:1033
-#: src/gui/settings.cpp:4496 src/gui/sampleEdit.cpp:195 src/gui/songInfo.cpp:40
+#: src/gui/effectList.cpp:46 src/gui/subSongs.cpp:131
+#: src/gui/settings.cpp:1033 src/gui/settings.cpp:4496
+#: src/gui/sampleEdit.cpp:195 src/gui/songInfo.cpp:40
 #: src/gui/sysManager.cpp:54 src/gui/insEdit.cpp:6690
 msgid "Name"
 msgstr "Nome"
@@ -7384,8 +7360,8 @@ msgstr ""
 msgid "Log Viewer"
 msgstr "Visualizador de Logs"
 
-#: src/gui/log.cpp:48 src/gui/editControls.cpp:737 src/gui/editControls.cpp:880
-#: src/gui/editControls.cpp:1006
+#: src/gui/log.cpp:48 src/gui/editControls.cpp:737
+#: src/gui/editControls.cpp:880 src/gui/editControls.cpp:1006
 msgid "Follow"
 msgstr "Seguir"
 
@@ -7420,8 +7396,8 @@ msgstr "não há nenhum canal a ser exibido."
 #: src/gui/pattern.cpp:588
 msgid "click for pattern options (effect columns/pattern names/visualizer)"
 msgstr ""
-"clique para opções de sequência (colunas de efeito/nomes das faixas/"
-"visualizador)"
+"clique para opções de sequência (colunas de efeito/nomes das "
+"faixas/visualizador)"
 
 #: src/gui/pattern.cpp:600
 msgid "Options:"
@@ -7609,8 +7585,9 @@ msgstr "Distância"
 msgid "Spread"
 msgstr "Espalhamento"
 
-#: src/gui/chanOsc.cpp:329 src/gui/userPresets.cpp:414 src/gui/subSongs.cpp:127
-#: src/gui/settings.cpp:2278 src/gui/sysManager.cpp:150
+#: src/gui/chanOsc.cpp:329 src/gui/userPresets.cpp:414
+#: src/gui/subSongs.cpp:127 src/gui/settings.cpp:2278
+#: src/gui/sysManager.cpp:150
 msgid "Remove"
 msgstr "Remover"
 
@@ -7705,18 +7682,18 @@ msgstr "falha ao criar os buffers da FFT"
 msgid "Error!"
 msgstr "Erro!"
 
-#: src/gui/editControls.cpp:48 src/gui/sampleEdit.cpp:1837 src/gui/gui.cpp:2917
-#: src/gui/insEdit.cpp:477
+#: src/gui/editControls.cpp:48 src/gui/sampleEdit.cpp:1837
+#: src/gui/gui.cpp:2917 src/gui/insEdit.cpp:477
 msgid "cut"
 msgstr "recortar"
 
-#: src/gui/editControls.cpp:49 src/gui/sampleEdit.cpp:1841 src/gui/gui.cpp:2918
-#: src/gui/insEdit.cpp:8814
+#: src/gui/editControls.cpp:49 src/gui/sampleEdit.cpp:1841
+#: src/gui/gui.cpp:2918 src/gui/insEdit.cpp:8814
 msgid "copy"
 msgstr "copiar"
 
-#: src/gui/editControls.cpp:50 src/gui/sampleEdit.cpp:1845 src/gui/gui.cpp:2919
-#: src/gui/gui.cpp:2972 src/gui/insEdit.cpp:8819
+#: src/gui/editControls.cpp:50 src/gui/sampleEdit.cpp:1845
+#: src/gui/gui.cpp:2919 src/gui/gui.cpp:2972 src/gui/insEdit.cpp:8819
 msgid "paste"
 msgstr "colar"
 
@@ -7724,7 +7701,9 @@ msgstr "colar"
 msgid ""
 "select\n"
 "all"
-msgstr "selecionar\ntudo"
+msgstr ""
+"selecionar\n"
+"tudo"
 
 #: src/gui/editControls.cpp:53
 msgid "piano"
@@ -7742,61 +7721,81 @@ msgstr "refazer"
 msgid ""
 "paste\n"
 "mix"
-msgstr "colar\nmisturando"
+msgstr ""
+"colar\n"
+"misturando"
 
 #: src/gui/editControls.cpp:59
 msgid ""
 "paste\n"
 "mix bg"
-msgstr "colar\nmistura fundo"
+msgstr ""
+"colar\n"
+"mistura fundo"
 
 #: src/gui/editControls.cpp:60
 msgid ""
 "paste\n"
 "ins"
-msgstr "colar\ninstr."
+msgstr ""
+"colar\n"
+"instr."
 
 #: src/gui/editControls.cpp:61
 msgid ""
 "paste\n"
 "ins bg"
-msgstr "colar\ninstr. fundo"
+msgstr ""
+"colar\n"
+"instr. fundo"
 
 #: src/gui/editControls.cpp:62
 msgid ""
 "paste\n"
 "flood"
-msgstr "colar\npreenchendo"
+msgstr ""
+"colar\n"
+"preenchendo"
 
 #: src/gui/editControls.cpp:63
 msgid ""
 "paste\n"
 "overflow"
-msgstr "colar\ntransbordando"
+msgstr ""
+"colar\n"
+"transbordando"
 
 #: src/gui/editControls.cpp:64
 msgid ""
 "transpose\n"
 "notes"
-msgstr "transpor\nnotas"
+msgstr ""
+"transpor\n"
+"notas"
 
 #: src/gui/editControls.cpp:65
 msgid ""
 "transpose\n"
 "values"
-msgstr "transpor\nvalores"
+msgstr ""
+"transpor\n"
+"valores"
 
 #: src/gui/editControls.cpp:68
 msgid ""
 "change\n"
 "ins"
-msgstr "trocar\ninstr."
+msgstr ""
+"trocar\n"
+"instr."
 
 #: src/gui/editControls.cpp:69
 msgid ""
 "find/\n"
 "replace"
-msgstr "localizar/\nsubstituir"
+msgstr ""
+"localizar/\n"
+"substituir"
 
 #: src/gui/editControls.cpp:70 src/gui/gui.cpp:3255
 msgid "collapse"
@@ -7838,25 +7837,33 @@ msgstr ""
 msgid ""
 "scroll\n"
 "mode"
-msgstr "modo de\nrolagem"
+msgstr ""
+"modo de\n"
+"rolagem"
 
 #: src/gui/editControls.cpp:82
 msgid ""
 "input\n"
 "latch"
-msgstr "entrada\nlatch"
+msgstr ""
+"entrada\n"
+"latch"
 
 #: src/gui/editControls.cpp:83
 msgid ""
 "set\n"
 "latch"
-msgstr "definir\nlatch"
+msgstr ""
+"definir\n"
+"latch"
 
 #: src/gui/editControls.cpp:84
 msgid ""
 "clear\n"
 "latch"
-msgstr "limpar\nlatch"
+msgstr ""
+"limpar\n"
+"latch"
 
 #: src/gui/editControls.cpp:85 src/gui/findReplace.cpp:43
 #: src/gui/insEdit.cpp:8833
@@ -7947,7 +7954,8 @@ msgstr "RegView"
 msgid "Stats"
 msgstr "Stats"
 
-#: src/gui/editControls.cpp:572 src/gui/guiConst.cpp:653 src/gui/grooves.cpp:35
+#: src/gui/editControls.cpp:572 src/gui/guiConst.cpp:653
+#: src/gui/grooves.cpp:35
 msgid "Grooves"
 msgstr "Grooves"
 
@@ -8773,9 +8781,8 @@ msgid "Software pitch driver"
 msgstr "Driver de afinação por software"
 
 #: src/gui/sysConf.cpp:1100
-#, fuzzy
 msgid "Old pitch table (compatibility)"
-msgstr "Macros/slide de tom quebrados (compatibilidade)"
+msgstr "Tabela de afinação antiga (compatibilidade)"
 
 #: src/gui/sysConf.cpp:1105
 msgid "Mixing mode:"
@@ -8859,9 +8866,8 @@ msgid "Scale frequency to wave length"
 msgstr "Escalonar frequência para tamanho da onda"
 
 #: src/gui/sysConf.cpp:1320
-#, fuzzy
 msgid "Amiga channel volumes (64)"
-msgstr "Barra de volume do canal:"
+msgstr "Volumes de canal do Amiga (64)"
 
 #: src/gui/sysConf.cpp:1324
 msgid "Amiga-like pitch (non-linear pitch only)"
@@ -9057,9 +9063,8 @@ msgid "Output bit depth:"
 msgstr "Profundidade de bits de saída:"
 
 #: src/gui/sysConf.cpp:1967
-#, fuzzy
 msgid "Maximum volume:"
-msgstr "Máximo"
+msgstr "Volume máximo:"
 
 #: src/gui/sysConf.cpp:1977
 msgid "Interpolation:"
@@ -9245,11 +9250,13 @@ msgstr "Não ligo para o hardware"
 
 #: src/gui/sysConf.cpp:2541
 msgid ""
-"Virtual Boy hardware requires all channels to be disabled before writing to "
-"wave memory.\n"
+"Virtual Boy hardware requires all channels to be disabled before writing to wave memory.\n"
 "if the clicks that arise from this annoy you, use this option.\n"
 "note that your song won't play on hardware if you do so!"
-msgstr "O hardware do Virtual Boy exige que todos os canais sejam desligados antes de gravar na memória de onda.\nse os cliques que isso causa incomodam, use esta opção.\nobserve que sua música não vai tocar no hardware de verdade se fizer isso!"
+msgstr ""
+"O hardware do Virtual Boy exige que todos os canais sejam desligados antes de gravar na memória de onda.\n"
+"se os cliques que isso causa incomodam, use esta opção.\n"
+"observe que sua música não vai tocar no hardware de verdade se fizer isso!"
 
 #: src/gui/sysConf.cpp:2576
 msgid "DS (4MB RAM)"
@@ -9346,7 +9353,16 @@ msgid ""
 "Also filters' timbre may be different near these values.\n"
 "\n"
 "Default clock speed is 1MHz (1000000Hz)."
-msgstr "Reduz a velocidade do clock e a carga de áudio no processador em 4 vezes.\nUse se o seu processador for lento demais para o chip.\nNão afeta a velocidade do clock na exportação!\n\nAtenção! Os filtros podem ficar instáveis com corte e ressonância altos\nse esta opção ou um clock mais baixo for usado!\nO timbre dos filtros também pode mudar perto desses valores.\n\nO clock padrão é 1MHz (1000000Hz)."
+msgstr ""
+"Reduz a velocidade do clock e a carga de áudio no processador em 4 vezes.\n"
+"Use se o seu processador for lento demais para o chip.\n"
+"Não afeta a velocidade do clock na exportação!\n"
+"\n"
+"Atenção! Os filtros podem ficar instáveis com corte e ressonância altos\n"
+"se esta opção ou um clock mais baixo for usado!\n"
+"O timbre dos filtros também pode mudar perto desses valores.\n"
+"\n"
+"O clock padrão é 1MHz (1000000Hz)."
 
 #: src/gui/sysConf.cpp:2780
 msgid "Custom clock rate"
@@ -9402,7 +9418,11 @@ msgid ""
 "available options:\n"
 "- tickRate \n"
 "- chanMask \n"
-msgstr "insira configurações extras no formato `opção=valor`.\nopções disponíveis:\n- tickRate \n- chanMask \n"
+msgstr ""
+"insira configurações extras no formato `opção=valor`.\n"
+"opções disponíveis:\n"
+"- tickRate \n"
+"- chanMask \n"
 
 #: src/gui/userPresets.cpp:554
 msgid "Save and Close"
@@ -9589,14 +9609,15 @@ msgstr "Pitch Bend"
 msgid "SysEx"
 msgstr "SysEx"
 
-#: src/gui/settings.cpp:271 src/gui/settings.cpp:1704 src/gui/settings.cpp:1714
-#: src/gui/settings.cpp:1734 src/gui/settings.cpp:1740
+#: src/gui/settings.cpp:271 src/gui/settings.cpp:1704
+#: src/gui/settings.cpp:1714 src/gui/settings.cpp:1734
+#: src/gui/settings.cpp:1740
 #, c-format
 msgid "Any"
 msgstr "Qualquer"
 
-#: src/gui/settings.cpp:275 src/gui/settings.cpp:3373 src/gui/settings.cpp:4031
-#: src/gui/settings.cpp:4232
+#: src/gui/settings.cpp:275 src/gui/settings.cpp:3373
+#: src/gui/settings.cpp:4031 src/gui/settings.cpp:4232
 msgid "Instrument"
 msgstr "Instrumento"
 
@@ -9700,10 +9721,11 @@ msgstr "Automático"
 
 #: src/gui/settings.cpp:682
 msgid ""
-"beware: changing these settings may render Furnace unusable! do so at your "
-"own risk.\n"
+"beware: changing these settings may render Furnace unusable! do so at your own risk.\n"
 "start Furnace with -safemode if you mess something up."
-msgstr "cuidado: mudar estas configurações pode deixar o Furnace inutilizável! faça por sua conta e risco.\ninicie o Furnace com -safemode se algo der errado."
+msgstr ""
+"cuidado: mudar estas configurações pode deixar o Furnace inutilizável! faça por sua conta e risco.\n"
+"inicie o Furnace com -safemode se algo der errado."
 
 #: src/gui/settings.cpp:683
 msgid "Red bits"
@@ -9748,7 +9770,12 @@ msgid ""
 "- 16 bits: 5, 6, 5, 0\n"
 "- 32 bits (with alpha): 8, 8, 8, 8\n"
 "- 30 bits (deep): 10, 10, 10, 0"
-msgstr "valores comuns (na ordem vermelho, verde, azul, alfa):\n- 24 bits: 8, 8, 8, 0\n- 16 bits: 5, 6, 5, 0\n- 32 bits (com alfa): 8, 8, 8, 8\n- 30 bits (profundo): 10, 10, 10, 0"
+msgstr ""
+"valores comuns (na ordem vermelho, verde, azul, alfa):\n"
+"- 24 bits: 8, 8, 8, 0\n"
+"- 16 bits: 5, 6, 5, 0\n"
+"- 32 bits (com alfa): 8, 8, 8, 8\n"
+"- 30 bits (profundo): 10, 10, 10, 0"
 
 #: src/gui/settings.cpp:741
 #, c-format
@@ -9757,7 +9784,11 @@ msgid ""
 "%s\n"
 "%s\n"
 "%s"
-msgstr "backend atual: %s\n%s\n%s\n%s"
+msgstr ""
+"backend atual: %s\n"
+"%s\n"
+"%s\n"
+"%s"
 
 #: src/gui/settings.cpp:744
 msgid "VSync"
@@ -9809,15 +9840,11 @@ msgstr "Desabilitar entrada em threads (reinicie após alterar!)"
 
 #: src/gui/settings.cpp:794
 msgid ""
-"threaded input processes key presses for note preview on a separate thread "
-"(on supported platforms), which reduces latency.\n"
-"however, crashes have been reported when threaded input is on. enable this "
-"option if that is the case."
+"threaded input processes key presses for note preview on a separate thread (on supported platforms), which reduces latency.\n"
+"however, crashes have been reported when threaded input is on. enable this option if that is the case."
 msgstr ""
-"entrada em threads processa pressionamentos de tecla para previsão de notas "
-"em uma thread separada (em plataformas suportadas), o que reduz o atraso.\n"
-"porém, crashes já foram relatados quando a entrada em threads estava "
-"ativada. habilite esta opção se isso acontecer."
+"entrada em threads processa pressionamentos de tecla para previsão de notas em uma thread separada (em plataformas suportadas), o que reduz o atraso.\n"
+"porém, crashes já foram relatados quando a entrada em threads estava ativada. habilite esta opção se isso acontecer."
 
 #: src/gui/settings.cpp:799
 msgid "Enable event delay"
@@ -9876,8 +9903,7 @@ msgid ""
 "which do not support this format."
 msgstr ""
 "utilizar um formato empacotado que economiza espaço ao salvar músicas.\n"
-"desabilite se você precisa de compatibilidade com versões antigas do Furnace "
-"e/ou ferramentas\n"
+"desabilite se você precisa de compatibilidade com versões antigas do Furnace e/ou ferramentas\n"
 "que não suportam esse formato."
 
 #: src/gui/settings.cpp:867
@@ -9937,8 +9963,7 @@ msgid ""
 "when enabled, loading an instrument will use the stored name (if present).\n"
 "otherwise, it will use the file name."
 msgstr ""
-"quando habilitado, ao carregar um instrumento será utilizado o nome "
-"armazenado, se presente.\n"
+"quando habilitado, ao carregar um instrumento será utilizado o nome armazenado, se presente.\n"
 "caso contrário, será utilizado o nome do arquivo."
 
 #: src/gui/settings.cpp:936
@@ -10039,7 +10064,9 @@ msgstr "Restaurar padrões de fábrica"
 msgid ""
 "Are you sure you want to reset all Furnace settings?\n"
 "You must restart Furnace after doing so."
-msgstr "Tem certeza de que quer restaurar todas as configurações do Furnace?\nÉ preciso reiniciar o Furnace depois disso."
+msgstr ""
+"Tem certeza de que quer restaurar todas as configurações do Furnace?\n"
+"É preciso reiniciar o Furnace depois disso."
 
 #: src/gui/settings.cpp:1229
 msgid "Use OPL3 instead of OPL2 for S3M import"
@@ -10080,7 +10107,8 @@ msgstr "ALERTA - INVASOR DETECTADO"
 #: src/gui/settings.cpp:1319
 msgid "you have been arrested for trying to engage with a disabled combo box."
 msgstr ""
-"você foi preso por tentar interagir com uma caixa de combinação desabilitada."
+"você foi preso por tentar interagir com uma caixa de combinação "
+"desabilitada."
 
 #: src/gui/settings.cpp:1326 src/gui/settings.cpp:1328
 msgid "<System default>"
@@ -10095,7 +10123,10 @@ msgid ""
 "common values:\n"
 "- 1 for mono\n"
 "- 2 for stereo"
-msgstr "valores comuns:\n- 1 para mono\n- 2 para estéreo"
+msgstr ""
+"valores comuns:\n"
+"- 1 para mono\n"
+"- 2 para estéreo"
 
 #: src/gui/settings.cpp:1380
 #, c-format
@@ -10645,7 +10676,9 @@ msgstr "Clique duplo##soloD"
 
 #: src/gui/settings.cpp:2738
 msgid "Modifier for alternate wheel-scrolling (vertical/zoom/slider-input):"
-msgstr "Tecla modificadora para rolagem alternativa da roda (vertical/zoom/controle deslizante):"
+msgstr ""
+"Tecla modificadora para rolagem alternativa da roda (vertical/zoom/controle "
+"deslizante):"
 
 #: src/gui/settings.cpp:2740
 msgid "Ctrl or Meta/Cmd##cwm1"
@@ -10685,7 +10718,9 @@ msgstr "Empurrar valor ao sobrescrever ao invés de limpá-lo"
 
 #: src/gui/settings.cpp:2786
 msgid "Keyboard note/value input repeat (hold key to input continuously)"
-msgstr "Repetir a entrada de nota/valor pelo teclado (segure a tecla para inserir sem parar)"
+msgstr ""
+"Repetir a entrada de nota/valor pelo teclado (segure a tecla para inserir "
+"sem parar)"
 
 #: src/gui/settings.cpp:2791
 msgid "Effect input behavior:"
@@ -10969,7 +11004,9 @@ msgstr ""
 msgid ""
 "saves video memory. reduces font rendering quality.\n"
 "use for pixel/bitmap fonts."
-msgstr "economiza memória de vídeo. reduz a qualidade do desenho da fonte.\nuse em fontes pixeladas/bitmap."
+msgstr ""
+"economiza memória de vídeo. reduz a qualidade do desenho da fonte.\n"
+"use em fontes pixeladas/bitmap."
 
 #: src/gui/settings.cpp:3152
 msgid "2×##fos2"
@@ -10987,7 +11024,9 @@ msgstr ""
 msgid ""
 "slightly better font rendering quality.\n"
 "uses more video memory."
-msgstr "desenho da fonte um pouco melhor.\nusa mais memória de vídeo."
+msgstr ""
+"desenho da fonte um pouco melhor.\n"
+"usa mais memória de vídeo."
 
 #: src/gui/settings.cpp:3169
 msgid "Load fallback font"
@@ -11027,8 +11066,7 @@ msgstr "Mostrar nome do sistema na barra de título"
 
 #: src/gui/settings.cpp:3220
 msgid "Display chip names instead of \"multi-system\" in title bar"
-msgstr ""
-"Mostrar nomes dos chips ao invés de \"multi-sistema\" na barra de título"
+msgstr "Mostrar nomes dos chips ao invés de \"multi-sistema\" na barra de título"
 
 #: src/gui/settings.cpp:3226
 msgid "Status bar:"
@@ -11508,8 +11546,8 @@ msgstr "o que você tá fazendo? para!"
 msgid ""
 "it is a bad idea to set this number higher than your CPU core count (%d)!"
 msgstr ""
-"é uma má ideia definir esse número pra um valor mais alto do que o número de "
-"núcleos da sua CPU (%d)!"
+"é uma má ideia definir esse número pra um valor mais alto do que o número de"
+" núcleos da sua CPU (%d)!"
 
 #: src/gui/settings.cpp:3817
 msgid "Oscilloscope rendering engine:"
@@ -11533,7 +11571,9 @@ msgstr "GLSL (se disponível)"
 msgid ""
 "render using shaders that run on the graphics card.\n"
 "only available in OpenGL ES 2.0 render backend."
-msgstr "desenha usando shaders que rodam na placa de vídeo.\nsó disponível no backend OpenGL ES 2.0."
+msgstr ""
+"desenha usando shaders que rodam na placa de vídeo.\n"
+"só disponível no backend OpenGL ES 2.0."
 
 #: src/gui/settings.cpp:3834
 msgid ""
@@ -11551,7 +11591,9 @@ msgstr "Quebrar texto"
 msgid ""
 "Sorry, but, can you leave me alone?\n"
 "There's plenty of other settings here for you to mess with."
-msgstr "Desculpe, mas dá para me deixar em paz?\nTem um monte de outras configurações aqui para você mexer."
+msgstr ""
+"Desculpe, mas dá para me deixar em paz?\n"
+"Tem um monte de outras configurações aqui para você mexer."
 
 #: src/gui/settings.cpp:3852
 msgid "Windows"
@@ -11857,7 +11899,8 @@ msgstr "Fundo do alternador de janelas"
 msgid "Text input cursor"
 msgstr "Cursor de texto"
 
-#: src/gui/settings.cpp:4018 src/gui/settings.cpp:4247 src/gui/guiConst.cpp:238
+#: src/gui/settings.cpp:4018 src/gui/settings.cpp:4247
+#: src/gui/guiConst.cpp:238
 msgid "Miscellaneous"
 msgstr "Miscelânea"
 
@@ -12090,9 +12133,11 @@ msgstr "SSG-EG"
 
 #: src/gui/settings.cpp:4103
 msgid ""
-"(the following colors only apply when \"Use separate colors for carriers/"
-"modulators in FM editor\" is on!)"
-msgstr "(as cores abaixo só valem quando \"Usar cores separadas para portadoras/moduladores no editor FM\" está ligado!)"
+"(the following colors only apply when \"Use separate colors for "
+"carriers/modulators in FM editor\" is on!)"
+msgstr ""
+"(as cores abaixo só valem quando \"Usar cores separadas para "
+"portadoras/moduladores no editor FM\" está ligado!)"
 
 #: src/gui/settings.cpp:4105
 msgid "Mod. accent (primary)"
@@ -12604,7 +12649,8 @@ msgstr "Estado: aviso"
 msgid "Status: error"
 msgstr "Estado: erro"
 
-#: src/gui/settings.cpp:4277 src/gui/guiConst.cpp:628 src/gui/sampleEdit.cpp:96
+#: src/gui/settings.cpp:4277 src/gui/guiConst.cpp:628
+#: src/gui/sampleEdit.cpp:96
 msgid "Sample Editor"
 msgstr "Editor de Sample"
 
@@ -12656,7 +12702,8 @@ msgstr "Seleção de chip: ativada"
 msgid "Chip select: enabled (failure)"
 msgstr "Seleção de chip: ativada (falha)"
 
-#: src/gui/settings.cpp:4295 src/gui/guiConst.cpp:644 src/gui/patManager.cpp:35
+#: src/gui/settings.cpp:4295 src/gui/guiConst.cpp:644
+#: src/gui/patManager.cpp:35
 msgid "Pattern Manager"
 msgstr "Gerenciador de Sequências"
 
@@ -12977,8 +13024,11 @@ msgid "enabled all instrument types"
 msgstr "todos os tipos de instrumento ativados"
 
 #: src/gui/settings.cpp:4676
-msgid "OK, if I bring your Partial pitch linearity will you stop bothering me?"
-msgstr "OK, se eu trouxer de volta a linearidade parcial de afinação, você para de me incomodar?"
+msgid ""
+"OK, if I bring your Partial pitch linearity will you stop bothering me?"
+msgstr ""
+"OK, se eu trouxer de volta a linearidade parcial de afinação, você para de "
+"me incomodar?"
 
 #: src/gui/settings.cpp:4680
 msgid "enabled \"comfortable\" mode"
@@ -13018,54 +13068,48 @@ msgid "[Link]"
 msgstr "[Atalho]"
 
 #: src/gui/settings.cpp:6797
-#, fuzzy
 msgid "[File]"
-msgstr "Arquivo"
+msgstr "[Arquivo]"
 
 #: src/gui/settings.cpp:6798
-#, fuzzy
 msgid "Name:"
-msgstr "Nome"
+msgstr "Nome:"
 
 #: src/gui/settings.cpp:6799
 msgid "Path:"
 msgstr "Caminho:"
 
 #: src/gui/settings.cpp:6800
-#, fuzzy
 msgid "Reset search"
-msgstr "Redefinir padrões"
+msgstr "Limpar busca"
 
 #: src/gui/settings.cpp:6801
-#, fuzzy
 msgid "Drives"
-msgstr "Driver"
+msgstr "Unidades"
 
 #: src/gui/settings.cpp:6802
 msgid ""
 "Edit path\n"
 "You can also right click on path buttons"
-msgstr "Editar caminho\nVocê também pode clicar com o botão direito nos botões do caminho"
+msgstr ""
+"Editar caminho\n"
+"Você também pode clicar com o botão direito nos botões do caminho"
 
 #: src/gui/settings.cpp:6803
-#, fuzzy
 msgid "Go to home directory"
-msgstr "Diretório de Sample"
+msgstr "Ir para a pasta inicial"
 
 #: src/gui/settings.cpp:6804
-#, fuzzy
 msgid "Go to parent directory"
-msgstr "abrir diretório de recursos embutidos"
+msgstr "Ir para a pasta de cima"
 
 #: src/gui/settings.cpp:6805
-#, fuzzy
 msgid "Create Directory"
-msgstr "Diretório de Sample"
+msgstr "Criar pasta"
 
 #: src/gui/settings.cpp:6806
-#, fuzzy
 msgid "File name"
-msgstr "nome da sample"
+msgstr "Nome do arquivo"
 
 #: src/gui/settings.cpp:6809
 msgid "Date"
@@ -13471,8 +13515,11 @@ msgstr "núcleo MAME YMZ280B por Aaron Giles"
 
 #: src/gui/about.cpp:144
 msgid ""
-"MAME GA20 core by Acho A. Tang, R. Belmont and Valley Bell (modified version)"
-msgstr "núcleo GA20 do MAME por Acho A. Tang, R. Belmont e Valley Bell (versão modificada)"
+"MAME GA20 core by Acho A. Tang, R. Belmont and Valley Bell (modified "
+"version)"
+msgstr ""
+"núcleo GA20 do MAME por Acho A. Tang, R. Belmont e Valley Bell (versão "
+"modificada)"
 
 #: src/gui/about.cpp:145
 msgid "MAME SegaPCM core by Hiromitsu Shioya and Olivier Galibert"
@@ -13600,7 +13647,9 @@ msgstr "emulador de áudio de NDS por cam900"
 
 #: src/gui/about.cpp:176
 msgid "openMSX YMF278 emulator (modified version) by the openMSX developers"
-msgstr "emulador YMF278 do openMSX (versão modificada) pelos desenvolvedores do openMSX"
+msgstr ""
+"emulador YMF278 do openMSX (versão modificada) pelos desenvolvedores do "
+"openMSX"
 
 #: src/gui/about.cpp:177
 msgid "SID2 emulator by LTVA (modification of reSID emulator)"
@@ -13688,15 +13737,11 @@ msgstr "Opções de Compatibilidade"
 
 #: src/gui/compatFlags.cpp:32
 msgid ""
-"these flags are designed to provide better DefleMask/older Furnace "
-"compatibility.\n"
-"it is recommended to disable most of these unless you rely on specific "
-"quirks."
+"these flags are designed to provide better DefleMask/older Furnace compatibility.\n"
+"it is recommended to disable most of these unless you rely on specific quirks."
 msgstr ""
-"estas opções são desenvolvidas para prover melhor compatibilidade ao "
-"Deflemask ou versões antigas do Furnace.\n"
-"é recomendado desabilitar a maior parte delas a não ser que você dependa de "
-"peculiaridades específicas."
+"estas opções são desenvolvidas para prover melhor compatibilidade ao Deflemask ou versões antigas do Furnace.\n"
+"é recomendado desabilitar a maior parte delas a não ser que você dependa de peculiaridades específicas."
 
 #: src/gui/compatFlags.cpp:34 src/gui/compatFlags.cpp:408
 msgid "DefleMask"
@@ -13710,7 +13755,9 @@ msgstr "Limitar o alcance do slide"
 msgid ""
 "when enabled, slides are limited to a compatible range.\n"
 "may cause problems with slides in negative octaves."
-msgstr "quando ativado, os slides ficam limitados a um intervalo compatível.\npode causar problemas com slides em oitavas negativas."
+msgstr ""
+"quando ativado, os slides ficam limitados a um intervalo compatível.\n"
+"pode causar problemas com slides em oitavas negativas."
 
 #: src/gui/compatFlags.cpp:41
 msgid "Compatible noise layout on NES and PC Engine"
@@ -13720,7 +13767,9 @@ msgstr "Layout de ruído compatível no NES e PC Engine"
 msgid ""
 "use a rather unusual compatible noise frequency layout.\n"
 "removes some noise frequencies on PC Engine."
-msgstr "usa um layout de frequências de ruído compatível bem incomum.\nremove algumas frequências de ruído no PC Engine."
+msgstr ""
+"usa um layout de frequências de ruído compatível bem incomum.\n"
+"remove algumas frequências de ruído no PC Engine."
 
 #: src/gui/compatFlags.cpp:47
 msgid "Game Boy instrument duty is wave volume"
@@ -13729,8 +13778,8 @@ msgstr ""
 
 #: src/gui/compatFlags.cpp:51
 msgid ""
-"if enabled, an instrument with duty macro in the wave channel will be mapped "
-"to wavetable volume."
+"if enabled, an instrument with duty macro in the wave channel will be mapped"
+" to wavetable volume."
 msgstr ""
 "se habilitado, um instrumento com macro de ciclo de trabalho no canal de "
 "onda será mapeado para o volume da wavetable."
@@ -13744,8 +13793,8 @@ msgid ""
 "when enabled, a portamento effect will reset the channel's macro if used in "
 "combination with a note."
 msgstr ""
-"quando habilitado, um efeito de portamento irá reiniciar a macro do canal se "
-"utilizado em combinação com uma nota."
+"quando habilitado, um efeito de portamento irá reiniciar a macro do canal se"
+" utilizado em combinação com uma nota."
 
 #: src/gui/compatFlags.cpp:60
 msgid "Legacy volume slides"
@@ -13755,7 +13804,9 @@ msgstr "Slides de volume antigos"
 msgid ""
 "simulate glitchy volume slide behavior by silently overflowing the volume "
 "when the slide goes below 0."
-msgstr "simula o comportamento defeituoso do slide de volume, estourando o volume silenciosamente quando o slide passa de 0."
+msgstr ""
+"simula o comportamento defeituoso do slide de volume, estourando o volume "
+"silenciosamente quando o slide passa de 0."
 
 #: src/gui/compatFlags.cpp:66
 msgid "Compatible arpeggio"
@@ -13773,7 +13824,9 @@ msgstr "Desligar o DAC quando o sample termina"
 msgid ""
 "when enabled, the DAC in YM2612 will be disabled if there isn't any sample "
 "playing."
-msgstr "quando ativado, o DAC do YM2612 é desligado se nenhum sample estiver tocando."
+msgstr ""
+"quando ativado, o DAC do YM2612 é desligado se nenhum sample estiver "
+"tocando."
 
 #: src/gui/compatFlags.cpp:78
 msgid "Broken speed alternation"
@@ -13783,7 +13836,9 @@ msgstr "Alternância de velocidade defeituosa"
 msgid ""
 "determines next speed based on whether the row is odd/even instead of "
 "alternating between speeds."
-msgstr "define a próxima velocidade pela linha ser par/ímpar, em vez de alternar entre as velocidades."
+msgstr ""
+"define a próxima velocidade pela linha ser par/ímpar, em vez de alternar "
+"entre as velocidades."
 
 #: src/gui/compatFlags.cpp:84
 msgid "Ignore duplicate slide effects"
@@ -13791,7 +13846,8 @@ msgstr "Ignorar efeitos de slide duplicados"
 
 #: src/gui/compatFlags.cpp:88
 msgid ""
-"if this is on, only the first slide of a row in a channel will be considered."
+"if this is on, only the first slide of a row in a channel will be "
+"considered."
 msgstr ""
 "se habilitado, apenas o primeiro slide de uma linha em um canal será "
 "considerado."
@@ -13805,8 +13861,8 @@ msgid ""
 "if this is on, a jump to next row effect will not take place when it is on "
 "the last order of a song."
 msgstr ""
-"se isto estiver habilitado, o efeito para pular para a próxima ordem não irá "
-"funcionar quando estiver na última ordem de uma música."
+"se isto estiver habilitado, o efeito para pular para a próxima ordem não irá"
+" funcionar quando estiver na última ordem de uma música."
 
 #: src/gui/compatFlags.cpp:96
 msgid "Buggy portamento after pitch slide"
@@ -13822,10 +13878,11 @@ msgstr "Comportamento estranho do slide de afinação FM no limite da oitava"
 
 #: src/gui/compatFlags.cpp:106
 msgid ""
-"if this is on, a pitch slide that crosses the octave boundary will stop for "
-"one tick and then continue from the nearest octave boundary.\n"
+"if this is on, a pitch slide that crosses the octave boundary will stop for one tick and then continue from the nearest octave boundary.\n"
 "for .dmf compatibility."
-msgstr "se ativado, um slide que cruza o limite da oitava para por um tick e continua a partir do limite de oitava mais próximo.\npara compatibilidade com .dmf."
+msgstr ""
+"se ativado, um slide que cruza o limite da oitava para por um tick e continua a partir do limite de oitava mais próximo.\n"
+"para compatibilidade com .dmf."
 
 #: src/gui/compatFlags.cpp:108
 msgid "Don't apply Game Boy envelope on note-less instrument change"
@@ -13887,7 +13944,13 @@ msgid ""
 "when disabled:\n"
 "- log scaling: subtract\n"
 "- linear scaling: multiply"
-msgstr "quando ativado:\n- escala logarítmica: multiplica\n- escala linear: subtrai\nquando desativado:\n- escala logarítmica: subtrai\n- escala linear: multiplica"
+msgstr ""
+"quando ativado:\n"
+"- escala logarítmica: multiplica\n"
+"- escala linear: subtrai\n"
+"quando desativado:\n"
+"- escala logarítmica: subtrai\n"
+"- escala linear: multiplica"
 
 #: src/gui/compatFlags.cpp:144
 msgid "Don't persist volume macro after it finishes"
@@ -13908,31 +13971,39 @@ msgstr "Volume de saída defeituoso ao trocar de instrumento"
 #: src/gui/compatFlags.cpp:154
 msgid ""
 "if enabled, no checks for the presence of a volume macro will be made.\n"
-"this will cause the last macro value to linger unless a value in the volume "
-"column is present."
-msgstr "se ativado, não verifica se existe macro de volume.\nisso faz o último valor da macro continuar valendo, a não ser que haja um valor na coluna de volume."
+"this will cause the last macro value to linger unless a value in the volume column is present."
+msgstr ""
+"se ativado, não verifica se existe macro de volume.\n"
+"isso faz o último valor da macro continuar valendo, a não ser que haja um valor na coluna de volume."
 
 #: src/gui/compatFlags.cpp:156
 msgid "Broken output volume - Episode 2 (PLEASE KEEP ME DISABLED)"
-msgstr "Volume de saída defeituoso - Episódio 2 (POR FAVOR, ME DEIXE DESLIGADO)"
+msgstr ""
+"Volume de saída defeituoso - Episódio 2 (POR FAVOR, ME DEIXE DESLIGADO)"
 
 #: src/gui/compatFlags.cpp:160
 msgid ""
-"these compatibility flags are getting SO damn ridiculous and out of "
-"control.\n"
-"as you may have guessed, this one exists due to yet ANOTHER DefleMask-"
-"specific behavior.\n"
-"please keep this off at all costs, because I will not support it when ROM "
-"export comes.\n"
-"oh, and don't start an argument out of it. Furnace isn't a DefleMask "
-"replacement, and no,\n"
+"these compatibility flags are getting SO damn ridiculous and out of control.\n"
+"as you may have guessed, this one exists due to yet ANOTHER DefleMask-specific behavior.\n"
+"please keep this off at all costs, because I will not support it when ROM export comes.\n"
+"oh, and don't start an argument out of it. Furnace isn't a DefleMask replacement, and no,\n"
 "I am not trying to make it look like one with all these flags.\n"
 "\n"
 "oh, and what about the other flags that don't have to do with DefleMask?\n"
 "those are for .mod import, future FamiTracker import and personal taste!\n"
 "\n"
 "end of rant"
-msgstr "essas flags de compatibilidade estão ficando ridículas e fora de controle.\ncomo você deve imaginar, esta existe por causa de MAIS UM comportamento específico do DefleMask.\npor favor, deixe desligada a todo custo, porque não vou dar suporte a ela quando a exportação de ROM chegar.\ne não comece uma discussão por causa disso. O Furnace não é um substituto do DefleMask, e não,\nnão estou tentando deixá-lo parecido com ele com todas essas flags.\n\ne as outras flags que não têm a ver com o DefleMask?\nessas são para importar .mod, para a futura importação do FamiTracker e para gosto pessoal!\n\nfim do desabafo"
+msgstr ""
+"essas flags de compatibilidade estão ficando ridículas e fora de controle.\n"
+"como você deve imaginar, esta existe por causa de MAIS UM comportamento específico do DefleMask.\n"
+"por favor, deixe desligada a todo custo, porque não vou dar suporte a ela quando a exportação de ROM chegar.\n"
+"e não comece uma discussão por causa disso. O Furnace não é um substituto do DefleMask, e não,\n"
+"não estou tentando deixá-lo parecido com ele com todas essas flags.\n"
+"\n"
+"e as outras flags que não têm a ver com o DefleMask?\n"
+"essas são para importar .mod, para a futura importação do FamiTracker e para gosto pessoal!\n"
+"\n"
+"fim do desabafo"
 
 #: src/gui/compatFlags.cpp:162
 msgid "Treat SN76489 periods under 8 as 1"
@@ -13942,7 +14013,9 @@ msgstr "Tratar períodos do SN76489 menores que 8 como 1"
 msgid ""
 "when enabled, any SN period under 8 will be written as 1 instead.\n"
 "this replicates DefleMask behavior, but reduces available period range."
-msgstr "quando ativado, qualquer período do SN menor que 8 é gravado como 1.\nisso imita o DefleMask, mas reduz o intervalo de períodos disponível."
+msgstr ""
+"quando ativado, qualquer período do SN menor que 8 é gravado como 1.\n"
+"isso imita o DefleMask, mas reduz o intervalo de períodos disponível."
 
 #: src/gui/compatFlags.cpp:170 src/gui/compatFlags.cpp:401
 msgid "Old Furnace"
@@ -14062,9 +14135,10 @@ msgstr "Comportamento técnico antigo de ALWAYS_SET_VOLUME"
 #: src/gui/compatFlags.cpp:277
 msgid ""
 "behavior changed in 0.6.1\n"
-"this flag will be removed if I find out that none of the songs break after "
-"disabling it."
-msgstr "comportamento mudou na 0.6.1\nesta flag será removida se eu descobrir que nenhuma música quebra sem ela."
+"this flag will be removed if I find out that none of the songs break after disabling it."
+msgstr ""
+"comportamento mudou na 0.6.1\n"
+"esta flag será removida se eu descobrir que nenhuma música quebra sem ela."
 
 #: src/gui/compatFlags.cpp:279
 msgid "Old sample offset effect"
@@ -14126,9 +14200,15 @@ msgid ""
 "- excessive complexity\n"
 "- lack of possible optimization\n"
 "\n"
-"it is recommended to change it now because I will remove this option in the "
-"future!"
-msgstr "como no DefleMask\n\neste modo de linearidade de afinação está obsoleto por causa de:\n- complexidade excessiva\n- falta de otimização possível\n\né recomendado mudar agora, porque esta opção será removida no futuro!"
+"it is recommended to change it now because I will remove this option in the future!"
+msgstr ""
+"como no DefleMask\n"
+"\n"
+"este modo de linearidade de afinação está obsoleto por causa de:\n"
+"- complexidade excessiva\n"
+"- falta de otimização possível\n"
+"\n"
+"é recomendado mudar agora, porque esta opção será removida no futuro!"
 
 #: src/gui/compatFlags.cpp:323
 msgid "Full"
@@ -14187,8 +14267,11 @@ msgid "Strict (old)"
 msgstr "Estrito (antigo)"
 
 #: src/gui/compatFlags.cpp:381
-msgid "only when time is less than or equal to speed (original buggy behavior)"
-msgstr "só quando o tempo é menor ou igual à velocidade (comportamento original com bug)"
+msgid ""
+"only when time is less than or equal to speed (original buggy behavior)"
+msgstr ""
+"só quando o tempo é menor ou igual à velocidade (comportamento original com "
+"bug)"
 
 #: src/gui/compatFlags.cpp:388
 msgid "no checks"
@@ -14216,14 +14299,12 @@ msgstr "Automaticamente inserir intervalo de um tick entre notas"
 
 #: src/gui/compatFlags.cpp:423
 msgid ""
-"when enabled, a one-tick note cut will be inserted between non-legato/non-"
-"portamento notes.\n"
+"when enabled, a one-tick note cut will be inserted between non-legato/non-portamento notes.\n"
 "this simulates the behavior of some Amiga/SNES music engines.\n"
 "\n"
 "ineffective on C64."
 msgstr ""
-"quando habilitado, um corte de nota de um tick será inserido entre notas não-"
-"legato/não-portamento.\n"
+"quando habilitado, um corte de nota de um tick será inserido entre notas não-legato/não-portamento.\n"
 "isso simula o comportamento de alguns motores de música de Amiga e SNES.\n"
 "Não tem efeito no C64."
 
@@ -14234,8 +14315,8 @@ msgstr "Não reiniciar slides após \"note-off\""
 #: src/gui/compatFlags.cpp:432
 msgid "when enabled, note off will not reset the channel's slide effect."
 msgstr ""
-"quando habilitado, a desativação de nota não irá reiniciar o efeito de slide "
-"do canal."
+"quando habilitado, a desativação de nota não irá reiniciar o efeito de slide"
+" do canal."
 
 #: src/gui/compatFlags.cpp:434
 msgid "Don't reset portamento after reaching target"
@@ -14267,8 +14348,8 @@ msgstr "Macro de tom não é linear"
 msgid ""
 "when enabled, the pitch macro of an instrument is in frequency/period space."
 msgstr ""
-"quando habilitado, a macro de tom de um instrumento é aplicada em domínio de "
-"frequência/período."
+"quando habilitado, a macro de tom de um instrumento é aplicada em domínio de"
+" frequência/período."
 
 #: src/gui/compatFlags.cpp:452
 msgid "Reset arpeggio effect position on new note"
@@ -14287,14 +14368,12 @@ msgstr "Escalonamento de volume arredonda para cima"
 #: src/gui/compatFlags.cpp:462
 msgid ""
 "when enabled, volume macros round up when applied\n"
-"this prevents volume scaling from causing vol=0, which is silent on some "
-"chips\n"
+"this prevents volume scaling from causing vol=0, which is silent on some chips\n"
 "\n"
 "ineffective on logarithmic channels"
 msgstr ""
 "quando habilitado, macros de volume arredondam para cima ao serem aplicadas\n"
-"isso previne que o escalonamento de volume gere um volume igual a 0, que "
-"gera silêncio em alguns chips\n"
+"isso previne que o escalonamento de volume gere um volume igual a 0, que gera silêncio em alguns chips\n"
 "\n"
 "não tem efeito em canais com volume logarítmico"
 
@@ -15406,16 +15485,19 @@ msgstr "Triângulo Cubo Espr. Abs."
 msgid "no wavetable selected"
 msgstr "nenhuma wavetable selecionada"
 
-#: src/gui/waveEdit.cpp:320 src/gui/sampleEdit.cpp:111 src/gui/insEdit.cpp:6624
+#: src/gui/waveEdit.cpp:320 src/gui/sampleEdit.cpp:111
+#: src/gui/insEdit.cpp:6624
 msgid "select one..."
 msgstr "selecione um..."
 
-#: src/gui/waveEdit.cpp:328 src/gui/waveEdit.cpp:335 src/gui/sampleEdit.cpp:119
-#: src/gui/sampleEdit.cpp:126 src/gui/insEdit.cpp:6638 src/gui/insEdit.cpp:6645
+#: src/gui/waveEdit.cpp:328 src/gui/waveEdit.cpp:335
+#: src/gui/sampleEdit.cpp:119 src/gui/sampleEdit.cpp:126
+#: src/gui/insEdit.cpp:6638 src/gui/insEdit.cpp:6645
 msgid "or"
 msgstr "ou"
 
-#: src/gui/waveEdit.cpp:337 src/gui/sampleEdit.cpp:128 src/gui/insEdit.cpp:6647
+#: src/gui/waveEdit.cpp:337 src/gui/sampleEdit.cpp:128
+#: src/gui/insEdit.cpp:6647
 msgid "Create New"
 msgstr "Criar um novo"
 
@@ -15439,13 +15521,19 @@ msgstr "Largura"
 msgid ""
 "use a width of:\n"
 "- any on Amiga/N163\n"
-"- 32 on Game Boy, PC Engine, SCC, Konami Bubble System, Namco WSG, Virtual "
-"Boy and WonderSwan\n"
+"- 32 on Game Boy, PC Engine, SCC, Konami Bubble System, Namco WSG, Virtual Boy and WonderSwan\n"
 "- 64 on FDS\n"
 "- 128 on X1-010\n"
 "- 256 on SID3\n"
 "any other widths will be scaled during playback."
-msgstr "use uma largura de:\n- qualquer no Amiga/N163\n- 32 no Game Boy, PC Engine, SCC, Konami Bubble System, Namco WSG, Virtual Boy e WonderSwan\n- 64 no FDS\n- 128 no X1-010\n- 256 no SID3\noutras larguras serão ajustadas na reprodução."
+msgstr ""
+"use uma largura de:\n"
+"- qualquer no Amiga/N163\n"
+"- 32 no Game Boy, PC Engine, SCC, Konami Bubble System, Namco WSG, Virtual Boy e WonderSwan\n"
+"- 64 no FDS\n"
+"- 128 no X1-010\n"
+"- 256 no SID3\n"
+"outras larguras serão ajustadas na reprodução."
 
 #: src/gui/waveEdit.cpp:413
 msgid "Height"
@@ -15454,13 +15542,18 @@ msgstr "Altura"
 #: src/gui/waveEdit.cpp:415
 msgid ""
 "use a height of:\n"
-"- 16 for Game Boy, WonderSwan, Namco WSG, Konami Bubble System, X1-010 "
-"Envelope shape and N163\n"
+"- 16 for Game Boy, WonderSwan, Namco WSG, Konami Bubble System, X1-010 Envelope shape and N163\n"
 "- 32 for PC Engine\n"
 "- 64 for FDS and Virtual Boy\n"
 "- 256 for X1-010, SCC and SID3\n"
 "any other heights will be scaled during playback."
-msgstr "use uma altura de:\n- 16 para Game Boy, WonderSwan, Namco WSG, Konami Bubble System, forma de envelope do X1-010 e N163\n- 32 para PC Engine\n- 64 para FDS e Virtual Boy\n- 256 para X1-010, SCC e SID3\noutras alturas serão ajustadas na reprodução."
+msgstr ""
+"use uma altura de:\n"
+"- 16 para Game Boy, WonderSwan, Namco WSG, Konami Bubble System, forma de envelope do X1-010 e N163\n"
+"- 32 para PC Engine\n"
+"- 64 para FDS e Virtual Boy\n"
+"- 256 para X1-010, SCC e SID3\n"
+"outras alturas serão ajustadas na reprodução."
 
 #: src/gui/waveEdit.cpp:481
 msgid "Shapes"
@@ -15640,7 +15733,8 @@ msgstr ""
 
 #: src/gui/sampleEdit.cpp:304
 msgid "YM2608: sample length will be padded to multiple of 512"
-msgstr "YM2608: o comprimento da sample será preenchida até um múltiplo de 512"
+msgstr ""
+"YM2608: o comprimento da sample será preenchida até um múltiplo de 512"
 
 #: src/gui/sampleEdit.cpp:314
 msgid "YM2610: ADPCM-A samples can't loop"
@@ -15654,7 +15748,8 @@ msgstr ""
 
 #: src/gui/sampleEdit.cpp:319
 msgid "YM2610: sample length will be padded to multiple of 512"
-msgstr "YM2610: o comprimento da sample será preenchida até um múltiplo de 512"
+msgstr ""
+"YM2610: o comprimento da sample será preenchida até um múltiplo de 512"
 
 #: src/gui/sampleEdit.cpp:323
 msgid "YM2610: maximum ADPCM-A sample length is 2097152"
@@ -15730,7 +15825,8 @@ msgstr "GBA DMA: o comprimento do loop precisa ser um múltiplo de 16"
 
 #: src/gui/sampleEdit.cpp:416
 msgid "GBA DMA: sample length will be padded to multiple of 16"
-msgstr "GBA DMA: o comprimento da sample será preenchida até um múltiplo de 16"
+msgstr ""
+"GBA DMA: o comprimento da sample será preenchida até um múltiplo de 16"
 
 #: src/gui/sampleEdit.cpp:422
 msgid "OPL4: maximum sample length is 65535"
@@ -15774,8 +15870,8 @@ msgstr "Taxa de Compatibilidade"
 
 #: src/gui/sampleEdit.cpp:490
 msgid ""
-"used in DefleMask-compatible sample mode (17xx), in where samples are mapped "
-"to an octave."
+"used in DefleMask-compatible sample mode (17xx), in where samples are mapped"
+" to an octave."
 msgstr ""
 "usado no modo de sample compatível com Deflemask (17xx), em que samples são "
 "mapeadas a uma oitava."
@@ -15816,25 +15912,27 @@ msgstr ""
 "para compensar pelo abafamento do filtro gaussiano do SNES."
 
 #: src/gui/sampleEdit.cpp:579
-#, fuzzy
 msgid "no BRR filters"
-msgstr "Filtro do eco:"
+msgstr "sem filtros BRR"
 
 #: src/gui/sampleEdit.cpp:587
 msgid ""
 "enable this option to not use BRR blocks with filters\n"
 "and allow sample offset commands to be used safely."
-msgstr "ative esta opção para não usar blocos BRR com filtros\ne poder usar comandos de deslocamento de sample com segurança."
+msgstr ""
+"ative esta opção para não usar blocos BRR com filtros\n"
+"e poder usar comandos de deslocamento de sample com segurança."
 
 #: src/gui/sampleEdit.cpp:592
 msgid "8-bit dither"
 msgstr "Aplicar dither 8-bit"
 
 #: src/gui/sampleEdit.cpp:600
-msgid "dither the sample when used on a chip that only supports 8-bit samples."
+msgid ""
+"dither the sample when used on a chip that only supports 8-bit samples."
 msgstr ""
-"Aplicar dithering 8-bit na sample quando utilizada em um chip que só suporta "
-"samples 8-bit."
+"Aplicar dithering 8-bit na sample quando utilizada em um chip que só suporta"
+" samples 8-bit."
 
 #: src/gui/sampleEdit.cpp:741 src/gui/gui.cpp:3159
 msgid "Start"
@@ -15989,7 +16087,8 @@ msgstr ""
 "Crossfade: o comprimento estaria fora dos limites da sample. Abortado..."
 
 #: src/gui/sampleEdit.cpp:1368
-msgid "Crossfade: length would overflow loopStart. Try a smaller random value."
+msgid ""
+"Crossfade: length would overflow loopStart. Try a smaller random value."
 msgstr ""
 "Crossfade: o comprimento ultrapassaria o começo do loop. Tente um valor "
 "menor aleatório."
@@ -16088,7 +16187,10 @@ msgid ""
 "Play demo songs?\n"
 "- Down: Play current song\n"
 "- Up: Play demo songs"
-msgstr "Tocar as músicas de demonstração?\n- Baixo: tocar a música atual\n- Cima: tocar as demonstrações"
+msgstr ""
+"Tocar as músicas de demonstração?\n"
+"- Baixo: tocar a música atual\n"
+"- Cima: tocar as demonstrações"
 
 #: src/gui/tutorial.cpp:658
 msgid ""
@@ -16097,7 +16199,12 @@ msgid ""
 "Controls:\n"
 "X - Shoot      Arrow Key - Move\n"
 "Z - Special    Esc - Quit"
-msgstr "Bem-vindo ao Combat Vehicle!\n\nControles:\nX - Atirar      Setas - Mover\nZ - Especial   Esc - Sair"
+msgstr ""
+"Bem-vindo ao Combat Vehicle!\n"
+"\n"
+"Controles:\n"
+"X - Atirar      Setas - Mover\n"
+"Z - Especial   Esc - Sair"
 
 #: src/gui/tutorial.cpp:663
 msgid "GAME OVER"
@@ -16114,7 +16221,12 @@ msgid ""
 "Controls:\n"
 "B - Shoot      D-Pad - Move\n"
 "A - Special"
-msgstr "Bem-vindo ao Combat Vehicle!\n\nControles:\nB - Atirar      Direcional - Mover\nA - Especial"
+msgstr ""
+"Bem-vindo ao Combat Vehicle!\n"
+"\n"
+"Controles:\n"
+"B - Atirar      Direcional - Mover\n"
+"A - Especial"
 
 #: src/gui/tutorial.cpp:838
 msgid "Welcome!"
@@ -16132,16 +16244,23 @@ msgstr "algumas dicas para começar:"
 msgid ""
 "- add an instrument by clicking on + in Instruments\n"
 "- click on the pattern view to focus it\n"
-"- channel columns have the following, in this order: note, instrument, "
-"volume and effects\n"
+"- channel columns have the following, in this order: note, instrument, volume and effects\n"
 "- hit space bar while on the pattern to toggle Edit Mode\n"
 "- click on the pattern or use arrow keys to move the cursor\n"
 "- values (instrument, volume, effects and effect values) are in hexadecimal\n"
 "- hit enter to play/stop the song\n"
 "- extend the song by adding more orders in the Orders window\n"
-"- click on the Orders matrix to change the patterns of a channel (left click "
-"increases; right click decreases)"
-msgstr "- adicione um instrumento clicando no + em Instrumentos\n- clique na visão de padrões para selecioná-la\n- as colunas de cada canal têm, nesta ordem: nota, instrumento, volume e efeitos\n- aperte a barra de espaço no padrão para ligar/desligar o Modo de Edição\n- clique no padrão ou use as setas para mover o cursor\n- os valores (instrumento, volume, efeitos e valores de efeito) são em hexadecimal\n- aperte Enter para tocar/parar a música\n- aumente a música adicionando ordens na janela Ordens\n- clique na matriz de Ordens para trocar os padrões de um canal (clique esquerdo aumenta; direito diminui)"
+"- click on the Orders matrix to change the patterns of a channel (left click increases; right click decreases)"
+msgstr ""
+"- adicione um instrumento clicando no + em Instrumentos\n"
+"- clique na visão de padrões para selecioná-la\n"
+"- as colunas de cada canal têm, nesta ordem: nota, instrumento, volume e efeitos\n"
+"- aperte a barra de espaço no padrão para ligar/desligar o Modo de Edição\n"
+"- clique no padrão ou use as setas para mover o cursor\n"
+"- os valores (instrumento, volume, efeitos e valores de efeito) são em hexadecimal\n"
+"- aperte Enter para tocar/parar a música\n"
+"- aumente a música adicionando ordens na janela Ordens\n"
+"- clique na matriz de Ordens para trocar os padrões de um canal (clique esquerdo aumenta; direito diminui)"
 
 #: src/gui/tutorial.cpp:862
 msgid "if you are new to trackers, you may check the quick start guide:"
@@ -16152,7 +16271,10 @@ msgid ""
 "if you need help, you may:\n"
 "- read the manual (a file called manual.pdf)\n"
 "- ask for help in Discussions"
-msgstr "se precisar de ajuda, você pode:\n- ler o manual (um arquivo chamado manual.pdf)\n- pedir ajuda nas Discussões"
+msgstr ""
+"se precisar de ajuda, você pode:\n"
+"- ler o manual (um arquivo chamado manual.pdf)\n"
+"- pedir ajuda nas Discussões"
 
 #: src/gui/tutorial.cpp:874
 msgid ""
@@ -16661,7 +16783,15 @@ msgid ""
 "  - E6x pattern loop is not supported\n"
 "\n"
 "have fun!"
-msgstr "você importou um módulo ProTracker/SoundTracker/PC!\nlembre-se do seguinte:\n\n- o Furnace não substitui o seu player de MOD\n- a importação não é perfeita. sua música pode soar diferente:\n  - o loop de padrão E6x não é suportado\n\ndivirta-se!"
+msgstr ""
+"você importou um módulo ProTracker/SoundTracker/PC!\n"
+"lembre-se do seguinte:\n"
+"\n"
+"- o Furnace não substitui o seu player de MOD\n"
+"- a importação não é perfeita. sua música pode soar diferente:\n"
+"  - o loop de padrão E6x não é suportado\n"
+"\n"
+"divirta-se!"
 
 #: src/gui/gui.cpp:2485
 msgid ""
@@ -16673,7 +16803,15 @@ msgid ""
 "  - OPL instruments may be detuned\n"
 "\n"
 "have fun!"
-msgstr "você importou um módulo do Scream Tracker 3!\nlembre-se do seguinte:\n\n- o Furnace não substitui o seu player de S3M\n- a importação não é perfeita. sua música pode soar diferente:\n  - instrumentos OPL podem ficar desafinados\n\ndivirta-se!"
+msgstr ""
+"você importou um módulo do Scream Tracker 3!\n"
+"lembre-se do seguinte:\n"
+"\n"
+"- o Furnace não substitui o seu player de S3M\n"
+"- a importação não é perfeita. sua música pode soar diferente:\n"
+"  - instrumentos OPL podem ficar desafinados\n"
+"\n"
+"divirta-se!"
 
 #: src/gui/gui.cpp:2488
 msgid ""
@@ -16686,7 +16824,16 @@ msgid ""
 "  - global volume changes are not supported\n"
 "\n"
 "have fun!"
-msgstr "você importou um módulo do FastTracker II!\nlembre-se do seguinte:\n\n- o Furnace não substitui o seu player de XM\n- a importação não é perfeita. sua música pode soar diferente:\n  - os envelopes foram convertidos em macros\n  - mudanças de volume global não são suportadas\n\ndivirta-se!"
+msgstr ""
+"você importou um módulo do FastTracker II!\n"
+"lembre-se do seguinte:\n"
+"\n"
+"- o Furnace não substitui o seu player de XM\n"
+"- a importação não é perfeita. sua música pode soar diferente:\n"
+"  - os envelopes foram convertidos em macros\n"
+"  - mudanças de volume global não são suportadas\n"
+"\n"
+"divirta-se!"
 
 #: src/gui/gui.cpp:2491
 msgid ""
@@ -16701,7 +16848,18 @@ msgid ""
 "  - New Note Actions (NNA) are not supported\n"
 "\n"
 "have fun!"
-msgstr "você importou um módulo do Impulse Tracker!\nlembre-se do seguinte:\n\n- o Furnace não substitui o seu player de IT\n- a importação não é perfeita. sua música pode soar diferente:\n  - os envelopes foram convertidos em macros\n  - mudanças de volume global não são suportadas\n  - mudanças de volume do canal não são suportadas\n  - New Note Actions (NNA) não são suportadas\n\ndivirta-se!"
+msgstr ""
+"você importou um módulo do Impulse Tracker!\n"
+"lembre-se do seguinte:\n"
+"\n"
+"- o Furnace não substitui o seu player de IT\n"
+"- a importação não é perfeita. sua música pode soar diferente:\n"
+"  - os envelopes foram convertidos em macros\n"
+"  - mudanças de volume global não são suportadas\n"
+"  - mudanças de volume do canal não são suportadas\n"
+"  - New Note Actions (NNA) não são suportadas\n"
+"\n"
+"divirta-se!"
 
 #: src/gui/gui.cpp:2499 src/gui/gui.cpp:3979 src/gui/gui.cpp:4440
 msgid "Unsaved changes! Save changes before opening file?"
@@ -17369,13 +17527,17 @@ msgstr "Janela de arquivos do sistema pendente"
 
 #: src/gui/gui.cpp:5148
 msgid ""
-"there was an error in the file dialog! you may want to report this issue "
-"to:\n"
+"there was an error in the file dialog! you may want to report this issue to:\n"
 "https://github.com/tildearrow/furnace/issues\n"
 "check the Log Viewer (window > log viewer) for more information.\n"
 "\n"
 "for now please disable the system file picker in Settings > General."
-msgstr "houve um erro na janela de arquivos! talvez valha reportar em:\nhttps://github.com/tildearrow/furnace/issues\nveja o Visualizador de log (janela > visualizador de log) para mais informações.\n\npor enquanto, desative o seletor de arquivos do sistema em Configurações > Geral."
+msgstr ""
+"houve um erro na janela de arquivos! talvez valha reportar em:\n"
+"https://github.com/tildearrow/furnace/issues\n"
+"veja o Visualizador de log (janela > visualizador de log) para mais informações.\n"
+"\n"
+"por enquanto, desative o seletor de arquivos do sistema em Configurações > Geral."
 
 #: src/gui/gui.cpp:5151
 msgid "can't do anything without Storage permissions!"
@@ -17384,17 +17546,14 @@ msgstr "impossível fazer algo sem permissões de Armazenamento!"
 #: src/gui/gui.cpp:5153
 msgid ""
 "Zenity/KDialog not available!\n"
-"please install one of these, or disable the system file picker in Settings > "
-"General."
+"please install one of these, or disable the system file picker in Settings > General."
 msgstr ""
 "Zenity/KDialog indisponíveis!\n"
-"por favor instale uma dessas bibliotecas, ou desabilite o diálogo de "
-"arquivos do sistema em Configurações > Geral."
+"por favor instale uma dessas bibliotecas, ou desabilite o diálogo de arquivos do sistema em Configurações > Geral."
 
 #: src/gui/gui.cpp:5289
 msgid ""
-"error while saving instrument! only the following instrument types are "
-"supported:\n"
+"error while saving instrument! only the following instrument types are supported:\n"
 "- FM (OPN)\n"
 "- SN76489/Sega PSG\n"
 "- Game Boy\n"
@@ -17404,8 +17563,7 @@ msgid ""
 "- FM (OPLL)\n"
 "- FDS"
 msgstr ""
-"erro ao salvar o instrumento! somente os seguintes tipos de instrumento são "
-"suportados:\n"
+"erro ao salvar o instrumento! somente os seguintes tipos de instrumento são suportados:\n"
 "- FM (OPN)\n"
 "- SN76489/Sega PSG\n"
 "- Game Boy\n"
@@ -17563,7 +17721,9 @@ msgstr "Hã, o que foi isso???"
 #: src/gui/gui.cpp:6053
 msgid ""
 "it appears your Furnace has too many bugs in it. any song you can export?"
-msgstr "parece que o seu Furnace tem bugs demais. tem alguma música que dê para exportar?"
+msgstr ""
+"parece que o seu Furnace tem bugs demais. tem alguma música que dê para "
+"exportar?"
 
 #: src/gui/gui.cpp:6055
 msgid "Talk With Devs"
@@ -17703,14 +17863,18 @@ msgstr ""
 msgid ""
 "could not init renderer!\n"
 "falling back to software renderer. please restart Furnace."
-msgstr "não foi possível iniciar o renderizador!\nusando o renderizador por software. reinicie o Furnace."
+msgstr ""
+"não foi possível iniciar o renderizador!\n"
+"usando o renderizador por software. reinicie o Furnace."
 
 #: src/gui/gui.cpp:7603 src/gui/gui.cpp:7713
 #, c-format
 msgid ""
 "could not init renderer! %s\n"
 "falling back to software renderer. please restart Furnace."
-msgstr "não foi possível iniciar o renderizador! %s\nusando o renderizador por software. reinicie o Furnace."
+msgstr ""
+"não foi possível iniciar o renderizador! %s\n"
+"usando o renderizador por software. reinicie o Furnace."
 
 #: src/gui/gui.cpp:7608 src/gui/gui.cpp:7718
 msgid "could not init renderer!"
@@ -17725,7 +17889,9 @@ msgstr "não pôde abrir a janela! %s"
 msgid ""
 "\n"
 "falling back to software renderer. please restart Furnace."
-msgstr "\nusando o renderizador por software. reinicie o Furnace."
+msgstr ""
+"\n"
+"usando o renderizador por software. reinicie o Furnace."
 
 #: src/gui/gui.cpp:7777
 msgid "Size column to fit###SizeOne"
@@ -18312,7 +18478,9 @@ msgstr "Modulação anel do OP3 + ruído"
 msgid ""
 "Ringmod from OP3 + double pitch ModInput\n"
 "WARNING - has emulation issues; subject to change"
-msgstr "Ring mod a partir do OP3 + ModInput com afinação dobrada\nATENÇÃO - tem problemas de emulação; pode mudar"
+msgstr ""
+"Ring mod a partir do OP3 + ModInput com afinação dobrada\n"
+"ATENÇÃO - tem problemas de emulação; pode mudar"
 
 #: src/gui/insEdit.cpp:234 src/gui/insEdit.cpp:256
 msgid "8580 SID"
@@ -18914,7 +19082,12 @@ msgid ""
 "Mode 1: 524288\n"
 "Mode 2: 66\n"
 "Mode 3: 541065280"
-msgstr "valores próximos aos modos de ruído do SID2:\n\nModo 1: 524288\nModo 2: 66\nModo 3: 541065280"
+msgstr ""
+"valores próximos aos modos de ruído do SID2:\n"
+"\n"
+"Modo 1: 524288\n"
+"Modo 2: 66\n"
+"Modo 3: 541065280"
 
 #: src/gui/insEdit.cpp:2005
 msgid ""
@@ -19261,12 +19434,16 @@ msgstr "Controle de afinação"
 msgid ""
 "only works on linear pitch! go to Compatibility Flags > Pitch/Playback and "
 "set Pitch linearity to Full."
-msgstr "só funciona com afinação linear! vá em Flags de compatibilidade > Afinação/Reprodução e defina a linearidade de afinação como Completa."
+msgstr ""
+"só funciona com afinação linear! vá em Flags de compatibilidade > "
+"Afinação/Reprodução e defina a linearidade de afinação como Completa."
 
 #: src/gui/insEdit.cpp:4686 src/gui/insEdit.cpp:5462 src/gui/insEdit.cpp:5785
 msgid ""
 "use op's arpeggio and pitch macros control instead of block/f-num macros"
-msgstr "usar as macros de arpejo e afinação do operador em vez das macros de block/f-num"
+msgstr ""
+"usar as macros de arpejo e afinação do operador em vez das macros de "
+"block/f-num"
 
 #: src/gui/insEdit.cpp:4875 src/gui/insEdit.cpp:5239 src/gui/insEdit.cpp:5296
 #: src/gui/insEdit.cpp:6052
@@ -19313,12 +19490,13 @@ msgstr "tri"
 
 #: src/gui/insEdit.cpp:6174
 msgid ""
-"Like in SID2,specific noise LFSR feedback bits config can produce tonal "
-"waves.\n"
-"Refer to the manual for LFSR bits macro configurations for which frequency "
-"calculation is altered\n"
+"Like in SID2,specific noise LFSR feedback bits config can produce tonal waves.\n"
+"Refer to the manual for LFSR bits macro configurations for which frequency calculation is altered\n"
 "in a way that makes tonal noise stay in tune."
-msgstr "Como no SID2, certas configurações de bits de realimentação do LFSR de ruído podem gerar ondas com tom.\nVeja no manual as configurações de macro de bits do LFSR em que o cálculo de frequência é alterado\npara que o ruído com tom fique afinado."
+msgstr ""
+"Como no SID2, certas configurações de bits de realimentação do LFSR de ruído podem gerar ondas com tom.\n"
+"Veja no manual as configurações de macro de bits do LFSR em que o cálculo de frequência é alterado\n"
+"para que o ruído com tom fique afinado."
 
 #: src/gui/insEdit.cpp:6181
 msgid "1-bit noise"
@@ -19424,7 +19602,9 @@ msgstr "Afinação de ruído separada"
 msgid ""
 "Make noise pitch independent from other waves' pitch.\n"
 "Noise pitch will be controllable via macros."
-msgstr "Deixa a afinação do ruído independente das outras ondas.\nA afinação do ruído poderá ser controlada por macros."
+msgstr ""
+"Deixa a afinação do ruído independente das outras ondas.\n"
+"A afinação do ruído poderá ser controlada por macros."
 
 #: src/gui/insEdit.cpp:6341
 #, c-format
@@ -19501,7 +19681,9 @@ msgstr "Mudar o corte com a afinação##bindcutoff%d"
 msgid ""
 "Filter cutoff will change with frequency/pitch.\n"
 "See settings below."
-msgstr "O corte do filtro muda com a frequência/afinação.\nVeja as opções abaixo."
+msgstr ""
+"O corte do filtro muda com a frequência/afinação.\n"
+"Veja as opções abaixo."
 
 #: src/gui/insEdit.cpp:6420
 #, c-format
@@ -19512,7 +19694,9 @@ msgstr "Diminuir o corte quando a afinação sobe##decreasecutoff%d"
 msgid ""
 "If this is enabled,filter cutoff will decrease if you increase the pitch.\n"
 "If this is disabled,filter cutoff will increase if you increase the pitch."
-msgstr "Se ativado, o corte do filtro diminui quando a afinação sobe.\nSe desativado, o corte do filtro aumenta quando a afinação sobe."
+msgstr ""
+"Se ativado, o corte do filtro diminui quando a afinação sobe.\n"
+"Se desativado, o corte do filtro aumenta quando a afinação sobe."
 
 #: src/gui/insEdit.cpp:6428
 #, c-format
@@ -19523,7 +19707,9 @@ msgstr "Nota central da mudança de corte##bindcutcenternote%d"
 msgid ""
 "The center note for cutoff changes. At this note no cutoff change happens.\n"
 "As pitch goes lower or higher,cutoff changes apply."
-msgstr "A nota central das mudanças de corte. Nessa nota o corte não muda.\nConforme a afinação desce ou sobe, as mudanças de corte são aplicadas."
+msgstr ""
+"A nota central das mudanças de corte. Nessa nota o corte não muda.\n"
+"Conforme a afinação desce ou sobe, as mudanças de corte são aplicadas."
 
 #: src/gui/insEdit.cpp:6434
 #, c-format
@@ -19544,7 +19730,10 @@ msgid ""
 "Filter cutoff will be changed only once on new note.\n"
 "If this option is disabled,cutoff scaling will be applied\n"
 "every time a pitch change happens."
-msgstr "O corte do filtro só muda uma vez a cada nota nova.\nSe desativado, o ajuste de corte é aplicado\ntoda vez que a afinação mudar."
+msgstr ""
+"O corte do filtro só muda uma vez a cada nota nova.\n"
+"Se desativado, o ajuste de corte é aplicado\n"
+"toda vez que a afinação mudar."
 
 #: src/gui/insEdit.cpp:6446
 #, c-format
@@ -19555,7 +19744,9 @@ msgstr "Mudar a ressonância com a afinação##bindres%d"
 msgid ""
 "Filter resonance will change with frequency/pitch.\n"
 "See settings below."
-msgstr "A ressonância do filtro muda com a frequência/afinação.\nVeja as opções abaixo."
+msgstr ""
+"A ressonância do filtro muda com a frequência/afinação.\n"
+"Veja as opções abaixo."
 
 #: src/gui/insEdit.cpp:6453
 #, c-format
@@ -19564,10 +19755,11 @@ msgstr "Diminuir a ressonância quando a afinação sobe##decreaseres%d"
 
 #: src/gui/insEdit.cpp:6456
 msgid ""
-"If this is enabled,filter resonance will decrease if you increase the "
-"pitch.\n"
+"If this is enabled,filter resonance will decrease if you increase the pitch.\n"
 "If this is disabled,filter resonance will increase if you increase the pitch."
-msgstr "Se ativado, a ressonância do filtro diminui quando a afinação sobe.\nSe desativado, a ressonância do filtro aumenta quando a afinação sobe."
+msgstr ""
+"Se ativado, a ressonância do filtro diminui quando a afinação sobe.\n"
+"Se desativado, a ressonância do filtro aumenta quando a afinação sobe."
 
 #: src/gui/insEdit.cpp:6461
 #, c-format
@@ -19576,10 +19768,11 @@ msgstr "Nota central da mudança de ressonância##bindrescenternote%d"
 
 #: src/gui/insEdit.cpp:6464
 msgid ""
-"The center note for resonance changes. At this note no resonance change "
-"happens.\n"
+"The center note for resonance changes. At this note no resonance change happens.\n"
 "As pitch goes lower or higher,resonance changes apply."
-msgstr "A nota central das mudanças de ressonância. Nessa nota a ressonância não muda.\nConforme a afinação desce ou sobe, as mudanças de ressonância são aplicadas."
+msgstr ""
+"A nota central das mudanças de ressonância. Nessa nota a ressonância não muda.\n"
+"Conforme a afinação desce ou sobe, as mudanças de ressonância são aplicadas."
 
 #: src/gui/insEdit.cpp:6467
 #, c-format
@@ -19600,7 +19793,10 @@ msgid ""
 "Filter resonance will be changed only once on new note.\n"
 "If this option is disabled,resonance scaling will be applied\n"
 "every time a pitch change happens."
-msgstr "A ressonância do filtro só muda uma vez a cada nota nova.\nSe desativado, o ajuste de ressonância é aplicado\ntoda vez que a afinação mudar."
+msgstr ""
+"A ressonância do filtro só muda uma vez a cada nota nova.\n"
+"Se desativado, o ajuste de ressonância é aplicado\n"
+"toda vez que a afinação mudar."
 
 #: src/gui/insEdit.cpp:6488 src/gui/insEdit.cpp:6489
 msgid "Filters connection matrix"
@@ -19671,8 +19867,8 @@ msgstr "nenhum instrumento selecionado"
 msgid ""
 "none of the currently present chips are able to play this instrument type!"
 msgstr ""
-"nenhum dos chips atualmente presentes são capazes de reproduzir esse tipo de "
-"instrumento!"
+"nenhum dos chips atualmente presentes são capazes de reproduzir esse tipo de"
+" instrumento!"
 
 #: src/gui/insEdit.cpp:6778
 msgid "FM Macros"
@@ -20006,12 +20202,10 @@ msgstr "Ganho"
 
 #: src/gui/insEdit.cpp:8042
 msgid ""
-"using decrease modes will not produce any sound at all, unless you know what "
-"you are doing.\n"
+"using decrease modes will not produce any sound at all, unless you know what you are doing.\n"
 "it is recommended to use the Gain macro for decrease instead."
 msgstr ""
-"utilizar modos de diminuição não irá produzir som nenhum, a não ser que você "
-"saiba o que está fazendo.\n"
+"utilizar modos de diminuição não irá produzir som nenhum, a não ser que você saiba o que está fazendo.\n"
 "é recomendado utilizar a macro de Ganho para diminuição ao invés disso."
 
 #: src/gui/insEdit.cpp:8064
@@ -20396,42 +20590,588 @@ msgstr "Mín."
 msgid "Max"
 msgstr "Máx."
 
+msgid ""
+"Tap an effect column in the pattern, then tap an effect here to write it."
+msgstr ""
+"Toque numa coluna de efeito na sequência e depois toque num efeito aqui para"
+" escrever ele."
+
+msgid ".dmf format does not support arbitrary-pitch sample mode"
+msgstr "o formato .dmf não suporta o modo de sample com afinação livre"
+
+msgid ".dmf format does not support tuning"
+msgstr "o formato .dmf não suporta afinação"
+
+msgid ".dmf format does not support virtual tempo"
+msgstr "o formato .dmf não suporta tempo virtual"
+
+msgid ""
+".dmf only supports volume or cutoff macro in C64, but not both. volume macro"
+" will be lost."
+msgstr ""
+"no C64, o .dmf só aceita a macro de volume ou a de cutoff, não as duas. a "
+"macro de volume será perdida."
+
+msgid "ADPCM sample"
+msgstr "sample ADPCM"
+
+msgid "ADPCM-B not supported."
+msgstr "ADPCM-B não é suportado."
+
+msgid "AY + SCC not supported in 1.0/legacy .dmf!"
+msgstr "AY + SCC não é suportado no .dmf 1.0/antigo!"
+
+msgid "BRR sample is empty!"
+msgstr "o sample BRR está vazio!"
+
+msgid ""
+"BUG: about to hang when advancing cursor.\n"
+"please report this issue immediately!"
+msgstr ""
+"BUG: o programa ia travar ao avançar o cursor.\n"
+"por favor, informe esse problema imediatamente!"
+
+msgid "Coming soon!"
+msgstr "Em breve!"
+
+msgid "FDS not supported in 1.0/legacy .dmf!"
+msgstr "FDS não é suportado no .dmf 1.0/antigo!"
+
+msgid "Failure! %d"
+msgstr "Falha! %d"
+
+msgid "FamiTracker import is experimental."
+msgstr "a importação do FamiTracker é experimental."
+
+msgid ""
+"Furnace no longer supports legacy sample mode. your song has been converted."
+msgstr ""
+"o Furnace não suporta mais o modo de sample antigo. sua música foi "
+"convertida."
+
+msgid "Furnace was not compiled with libsndfile!"
+msgstr "o Furnace não foi compilado com a libsndfile!"
+
+msgid "GEMS BNK currently not supported."
+msgstr "GEMS BNK ainda não é suportado."
+
+msgid "Invalid value found in patch file. %s"
+msgstr "valor inválido no arquivo de patch. %s"
+
+msgid "Last OPM patch read was incomplete and therefore not imported."
+msgstr ""
+"o último patch OPM lido estava incompleto e por isso não foi importado."
+
+msgid "MIDI file has no tracks"
+msgstr "o arquivo MIDI não tem trilhas"
+
+msgid "Master System FM expansion not supported in 1.0/legacy .dmf!"
+msgstr "a expansão FM do Master System não é suportada no .dmf 1.0/antigo!"
+
+msgid "NES + VRC7 not supported in 1.0/legacy .dmf!"
+msgstr "NES + VRC7 não é suportado no .dmf 1.0/antigo!"
+
+msgid "No systems selected for S98"
+msgstr "nenhum sistema escolhido para o S98"
+
+msgid "S3I PCM samples currently not supported."
+msgstr "samples PCM do S3I ainda não são suportados."
+
+msgid "S3I signature invalid."
+msgstr "assinatura do S3I inválida."
+
+msgid ""
+"This file bends without saying how far, so the General MIDI default of 2 "
+"semitones was used. if the bends sound too shallow, set Bend Range in the "
+"import options to whatever made the file"
+msgstr ""
+"este arquivo usa pitch bend sem dizer o alcance, então foi usado o padrão "
+"General MIDI de 2 semitons. se os bends soarem curtos demais, ajuste o Bend "
+"Range nas opções de importação para o valor usado por quem fez o arquivo"
+
+msgid "This file has pitch bend, but importing it is turned off"
+msgstr "este arquivo tem pitch bend, mas a importação dele está desligada"
+
+msgid ""
+"Time signature changes are not supported; bars will drift after the first "
+"change"
+msgstr ""
+"mudanças de compasso não são suportadas; os compassos vão se desalinhar "
+"depois da primeira mudança"
+
+msgid "VGM version is too low"
+msgstr "a versão do VGM é antiga demais"
+
+msgid "YMU759 song saving is not supported"
+msgstr "não é possível salvar músicas do YMU759"
+
+msgid ""
+"Yamaha YMU759 emulation is incomplete! please migrate your song to the OPL3 "
+"system."
+msgstr ""
+"a emulação do Yamaha YMU759 está incompleta! por favor, passe sua música "
+"para o sistema OPL3."
+
+msgid "absolute duty/cutoff macro not available in .dmf!"
+msgstr "a macro absoluta de duty/cutoff não existe no .dmf!"
+
+msgid "bad sample size"
+msgstr "tamanho de sample inválido"
+
+msgid "channel %d has too many effect columns! (%d)"
+msgstr "o canal %d tem colunas de efeito demais! (%d)"
+
+msgid "chip channel counts and total channels do not match!"
+msgstr "a soma dos canais dos chips não bate com o total de canais!"
+
+msgid "could not get file length! (%s)"
+msgstr "não foi possível ver o tamanho do arquivo! (%s)"
+
+msgid ""
+"could not load language!\n"
+"apparently your system does not support this language correctly.\n"
+"make sure you've generated language data by editing /etc/locale.gen\n"
+"and then running locale-gen as root."
+msgstr ""
+"não foi possível carregar o idioma!\n"
+"parece que seu sistema não suporta esse idioma direito.\n"
+"gere os dados de idioma editando /etc/locale.gen\n"
+"e depois rodando locale-gen como root."
+
+msgid ""
+"could not load language!\n"
+"this is a bug!"
+msgstr ""
+"não foi possível carregar o idioma!\n"
+"isso é um bug!"
+
+msgid "could not open file! (%s %s)"
+msgstr "não foi possível abrir o arquivo! (%s %s)"
+
+msgid ""
+"could not open file! (%s)\n"
+"if this is raw sample data, you may import it by right-clicking the Load Sample icon and selecting \"import raw\"."
+msgstr ""
+"não foi possível abrir o arquivo! (%s)\n"
+"se for um sample em formato bruto (raw), importe com o botão direito no ícone Carregar Sample e escolha \"importar bruto\"."
+
+msgid "could not read file! (%s)"
+msgstr "não foi possível ler o arquivo! (%s)"
+
+msgid "could not seek to beginning of file! (%s)"
+msgstr "não foi possível voltar ao começo do arquivo! (%s)"
+
+msgid "couldn't read instrument directory"
+msgstr "não foi possível ler a pasta de instrumentos"
+
+msgid "couldn't read sample directory"
+msgstr "não foi possível ler a pasta de samples"
+
+msgid "couldn't read wavetable directory"
+msgstr "não foi possível ler a pasta de wavetables"
+
+msgid "couldn't seek to chip %d flags!"
+msgstr "não foi possível chegar às opções do chip %d!"
+
+msgid "couldn't seek to compat flags!"
+msgstr "não foi possível chegar às opções de compatibilidade!"
+
+msgid "couldn't seek to groove %d!"
+msgstr "não foi possível chegar ao groove %d!"
+
+msgid "couldn't seek to info header!"
+msgstr "não foi possível chegar ao cabeçalho de informações!"
+
+msgid "couldn't seek to instrument %d!"
+msgstr "não foi possível chegar ao instrumento %d!"
+
+msgid "couldn't seek to pattern in %x!"
+msgstr "não foi possível chegar ao padrão em %x!"
+
+msgid "couldn't seek to sample %d!"
+msgstr "não foi possível chegar ao sample %d!"
+
+msgid "couldn't seek to song comments!"
+msgstr "não foi possível chegar às notas da música!"
+
+msgid "couldn't seek to subsong %d!"
+msgstr "não foi possível chegar à subcanção %d!"
+
+msgid "couldn't seek to wavetable %d!"
+msgstr "não foi possível chegar à wavetable %d!"
+
+msgid "decompression error: %s"
+msgstr "erro ao descompactar: %s"
+
+msgid "decompression finish error: %s"
+msgstr "erro ao terminar de descompactar: %s"
+
+msgid "did not read entire instrument file!"
+msgstr "o arquivo de instrumento não foi lido inteiro!"
+
+msgid "dual QSound is not supported by the VGM format"
+msgstr "o formato VGM não suporta dois QSound"
+
+msgid "duplicate element type!"
+msgstr "tipo de elemento repetido!"
+
+msgid "duty precision will be lost"
+msgstr "a precisão do duty será perdida"
+
+msgid "empty file"
+msgstr "arquivo vazio"
+
+msgid "file is corrupt or unreadable at effect columns"
+msgstr "o arquivo está corrompido ou ilegível nas colunas de efeito"
+
+msgid "file is corrupt or unreadable at operators"
+msgstr "o arquivo está corrompido ou ilegível nos operadores"
+
+msgid "file is corrupt or unreadable at samples"
+msgstr "o arquivo está corrompido ou ilegível nos samples"
+
+msgid "file is corrupt or unreadable at wavetables"
+msgstr "o arquivo está corrompido ou ilegível nas wavetables"
+
+msgid "file is empty!"
+msgstr "o arquivo está vazio!"
+
+msgid "file is invalid!"
+msgstr "o arquivo é inválido!"
+
+msgid "file is too small"
+msgstr "o arquivo é pequeno demais"
+
+msgid "file too small"
+msgstr "arquivo pequeno demais"
+
+msgid "grooves will not be saved"
+msgstr "os grooves não serão salvos"
+
+msgid "incomplete file!"
+msgstr "arquivo incompleto!"
+
+msgid "incomplete file"
+msgstr "arquivo incompleto"
+
+msgid "instrument index out of range"
+msgstr "número de instrumento fora do limite"
+
+msgid ""
+"interleave factor is bigger than 8, speed information may be inaccurate"
+msgstr ""
+"o fator de intercalação é maior que 8; a velocidade pode ficar imprecisa"
+
+msgid "invalid channel count for chip!"
+msgstr "quantidade de canais inválida para o chip!"
+
+msgid "invalid channel count"
+msgstr "quantidade de canais inválida"
+
+msgid "invalid comment header!"
+msgstr "cabeçalho das notas inválido!"
+
+msgid "invalid compat flag header!"
+msgstr "cabeçalho das opções de compatibilidade inválido!"
+
+msgid "invalid flag header!"
+msgstr "cabeçalho de opções inválido!"
+
+msgid "invalid groove data!"
+msgstr "dados de groove inválidos!"
+
+msgid "invalid header!"
+msgstr "cabeçalho inválido!"
+
+msgid "invalid info header! (new)"
+msgstr "cabeçalho de informações inválido! (novo)"
+
+msgid "invalid info header! (old)"
+msgstr "cabeçalho de informações inválido! (antigo)"
+
+msgid "invalid info header!"
+msgstr "cabeçalho de informações inválido!"
+
+msgid "invalid instrument count!"
+msgstr "quantidade de instrumentos inválida!"
+
+msgid "invalid instrument count"
+msgstr "quantidade de instrumentos inválida"
+
+msgid "invalid instrument directory data!"
+msgstr "dados da pasta de instrumentos inválidos!"
+
+msgid "invalid instrument header"
+msgstr "cabeçalho de instrumento inválido"
+
+msgid "invalid instrument header/data!"
+msgstr "cabeçalho/dados de instrumento inválidos!"
+
+msgid "invalid instrument!"
+msgstr "instrumento inválido!"
+
+msgid "invalid order count!"
+msgstr "quantidade de ordens inválida!"
+
+msgid "invalid order count"
+msgstr "quantidade de ordens inválida"
+
+msgid "invalid pattern count!"
+msgstr "quantidade de padrões inválida!"
+
+msgid "invalid pattern header!"
+msgstr "cabeçalho de padrão inválido!"
+
+msgid "invalid sample count!"
+msgstr "quantidade de samples inválida!"
+
+msgid "invalid sample directory data!"
+msgstr "dados da pasta de samples inválidos!"
+
+msgid "invalid sample header"
+msgstr "cabeçalho de sample inválido"
+
+msgid "invalid sample header/data!"
+msgstr "cabeçalho/dados de sample inválidos!"
+
+msgid "invalid subsong data!"
+msgstr "dados de subcanção inválidos!"
+
+msgid "invalid version to save in! this is a bug!"
+msgstr "versão inválida para salvar! isso é um bug!"
+
+msgid "invalid wavetable count!"
+msgstr "quantidade de wavetables inválida!"
+
+msgid "invalid wavetable directory data!"
+msgstr "dados da pasta de wavetables inválidos!"
+
+msgid "maximum .dmf song length is 127"
+msgstr "o tamanho máximo de música no .dmf é 127"
+
+msgid "maximum number of instruments in .dmf is 128"
+msgstr "o máximo de instrumentos no .dmf é 128"
+
+msgid "maximum number of instruments is 256"
+msgstr "o máximo de instrumentos é 256"
+
+msgid "maximum number of samples is 32768"
+msgstr "o máximo de samples é 32768"
+
+msgid "maximum number of wavetables in .dmf is 64"
+msgstr "o máximo de wavetables no .dmf é 64"
+
+msgid "maximum number of wavetables is 32768"
+msgstr "o máximo de wavetables é 32768"
+
+msgid "maximum pattern length is %d"
+msgstr "o tamanho máximo de padrão é %d"
+
+msgid "maximum song length is %d"
+msgstr "o tamanho máximo de música é %d"
+
+msgid "more chip flag pointers than there should be!"
+msgstr "há mais ponteiros de opções de chip do que deveria!"
+
+msgid "multiple systems not possible on .dmf"
+msgstr "o .dmf não permite vários sistemas"
+
+msgid "no FM macros in .dmf format"
+msgstr "o formato .dmf não tem macros de FM"
+
+msgid "no definition for system ID %.4x!"
+msgstr "sem definição para o sistema de ID %.4x!"
+
+msgid "no notes found in MIDI file"
+msgstr "nenhuma nota encontrada no arquivo MIDI"
+
+msgid "not a .dmf/.fur song"
+msgstr "não é uma música .dmf/.fur"
+
+msgid "not a command stream"
+msgstr "não é um command stream"
+
+msgid "not a compatible song"
+msgstr "não é uma música compatível"
+
+msgid "note/macro release will be converted to note off!"
+msgstr "o release de nota/macro será convertido em note off!"
+
+msgid "only MIDI 0 and 1 are supported"
+msgstr "só MIDI tipo 0 e 1 são suportados"
+
+msgid "only first 5 channels of SegaPCM."
+msgstr "só os 5 primeiros canais do SegaPCM."
+
+msgid "only the currently selected subsong will be saved"
+msgstr "só a subcanção escolhida agora será salva"
+
+msgid "only the first two speeds will be effective"
+msgstr "só as duas primeiras velocidades vão valer"
+
+msgid "order %d, %d is out of range (0-127)"
+msgstr "a ordem %d, %d está fora do limite (0-127)"
+
+msgid "order at %d, %d out of range! (%d)"
+msgstr "ordem em %d, %d fora do limite! (%d)"
+
+msgid "pattern channel out of range!"
+msgstr "canal do padrão fora do limite!"
+
+msgid "pattern index out of range!"
+msgstr "número do padrão fora do limite!"
+
+msgid "pattern lengrh is negative!"
+msgstr "o tamanho do padrão é negativo!"
+
+msgid "pattern length is negative!"
+msgstr "o tamanho do padrão é negativo!"
+
+msgid "pattern length is too large!"
+msgstr "o padrão é grande demais!"
+
+msgid "pattern subsong out of range!"
+msgstr "subcanção do padrão fora do limite!"
+
+msgid "possibly corrupt BRR sample!"
+msgstr "o sample BRR pode estar corrompido!"
+
+msgid "samples' rates will be rounded to nearest compatible value"
+msgstr ""
+"a taxa dos samples será arredondada para o valor compatível mais próximo"
+
+msgid "song is empty!"
+msgstr "a música está vazia!"
+
+msgid "song is too long!"
+msgstr "a música é longa demais!"
+
+msgid "song length is negative!"
+msgstr "o tamanho da música é negativo!"
+
+msgid "system ID %.4x is compound!"
+msgstr "o sistema de ID %.4x é composto!"
+
+msgid "system not supported. running old version?"
+msgstr "sistema não suportado. está usando uma versão antiga?"
+
+msgid "there is more data at the end of the file! what happened here!"
+msgstr "há mais dados no fim do arquivo! o que houve aqui?"
+
+msgid ""
+"this module was created with a downstream version of Furnace. certain "
+"features may not be compatible."
+msgstr ""
+"este módulo foi feito numa versão derivada do Furnace. alguns recursos podem"
+" não ser compatíveis."
+
+msgid "this module was created with a more recent version of Furnace!"
+msgstr "este módulo foi feito numa versão mais nova do Furnace!"
+
+msgid "this sample is too big! max sample size is 16777215."
+msgstr "este sample é grande demais! o tamanho máximo é 16777215."
+
+msgid ""
+"this song used partial pitch linearity, which has been removed from Furnace."
+" you may have to adjust your song."
+msgstr ""
+"esta música usava linearidade parcial de afinação, que foi removida do "
+"Furnace. talvez seja preciso ajustar a música."
+
+msgid "this system is not possible on .dmf"
+msgstr "este sistema não é possível no .dmf"
+
+msgid "this version is not supported by Furnace yet"
+msgstr "esta versão ainda não é suportada pelo Furnace"
+
+msgid "too many channels!"
+msgstr "canais demais!"
+
+msgid "too many instruments"
+msgstr "instrumentos demais"
+
+msgid "too many patterns"
+msgstr "padrões demais"
+
+msgid "too many rows"
+msgstr "linhas demais"
+
+msgid "too many samples"
+msgstr "samples demais"
+
+msgid "unique element is present more than once!"
+msgstr "um elemento único aparece mais de uma vez!"
+
+msgid "unknown decompression error"
+msgstr "erro desconhecido ao descompactar"
+
+msgid "unknown decompression finish error"
+msgstr "erro desconhecido ao terminar de descompactar"
+
+msgid "unknown instrument format"
+msgstr "formato de instrumento desconhecido"
+
+msgid "unknown instrument type %d!"
+msgstr "tipo de instrumento desconhecido %d!"
+
+msgid "unknown instrument type"
+msgstr "tipo de instrumento desconhecido"
+
+msgid "unknown instrument version!"
+msgstr "versão de instrumento desconhecida!"
+
+msgid "unknown packing type"
+msgstr "tipo de compactação desconhecido"
+
+msgid "unrecognized system ID %.2x!"
+msgstr "sistema de ID %.2x não reconhecido!"
+
+msgid "unrecognized system ID %.4x!"
+msgstr "sistema de ID %.4x não reconhecido!"
+
+msgid "you have found a bug. please report it now."
+msgstr "você encontrou um bug. por favor, informe agora."
+
+msgid ""
+"your song will sound different. I am not going to bother adding further "
+"compatibility."
+msgstr ""
+"sua música vai soar diferente. não haverá mais compatibilidade para isso."
+
+msgid "zero chips!"
+msgstr "nenhum chip!"
+
+msgid "this instrument is made with a more recent version of Furnace!"
+msgstr "este instrumento foi feito numa versão mais nova do Furnace!"
+
 #~ msgid "Display Japanese characters"
 #~ msgstr "Exibir caracteres Japoneses"
 
 #~ msgid ""
 #~ "Only toggle this option if you have enough graphics memory.\n"
-#~ "This is a temporary solution until dynamic font atlas is implemented in "
-#~ "Dear ImGui.\n"
+#~ "This is a temporary solution until dynamic font atlas is implemented in Dear ImGui.\n"
 #~ "\n"
-#~ "このオプションは、十分なグラフィックメモリがある場合にのみ切り替えてくださ"
-#~ "い。\n"
-#~ "これは、Dear ImGuiにダイナミックフォントアトラスが実装されるまでの一時的な"
-#~ "解決策です。"
+#~ "このオプションは、十分なグラフィックメモリがある場合にのみ切り替えてください。\n"
+#~ "これは、Dear ImGuiにダイナミックフォントアトラスが実装されるまでの一時的な解決策です。"
 #~ msgstr ""
 #~ "Somente habilite esta opção se você tiver memória gráfica suficiente.\n"
-#~ "Isto é uma solução temporária até que atlas de fonte dinâmico seja "
-#~ "implementado no Dear ImGui.\n"
+#~ "Isto é uma solução temporária até que atlas de fonte dinâmico seja implementado no Dear ImGui.\n"
 #~ "\n"
-#~ "このオプションは、十分なグラフィックメモリがある場合にのみ切り替えてくださ"
-#~ "い。\n"
-#~ "これは、Dear ImGuiにダイナミックフォントアトラスが実装されるまでの一時的な"
-#~ "解決策です。"
+#~ "このオプションは、十分なグラフィックメモリがある場合にのみ切り替えてください。\n"
+#~ "これは、Dear ImGuiにダイナミックフォントアトラスが実装されるまでの一時的な解決策です。"
 
 #~ msgid "Display Chinese (Simplified) characters"
 #~ msgstr "Exibir caracteres Chineses (Simplificado)"
 
 #~ msgid ""
 #~ "Only toggle this option if you have enough graphics memory.\n"
-#~ "This is a temporary solution until dynamic font atlas is implemented in "
-#~ "Dear ImGui.\n"
+#~ "This is a temporary solution until dynamic font atlas is implemented in Dear ImGui.\n"
 #~ "\n"
 #~ "请在确保你有足够的显存后再启动此设定\n"
 #~ "这是一个在ImGui实现动态字体加载之前的临时解决方案"
 #~ msgstr ""
 #~ "Somente habilite esta opção se você tiver memória gráfica suficiente.\n"
-#~ "Isto é uma solução temporária até que atlas de fonte dinâmico seja "
-#~ "implementado no Dear ImGui.\n"
+#~ "Isto é uma solução temporária até que atlas de fonte dinâmico seja implementado no Dear ImGui.\n"
 #~ "\n"
 #~ "请在确保你有足够的显存后再启动此设定\n"
 #~ "这是一个在ImGui实现动态字体加载之前的临时解决方案"
@@ -20441,15 +21181,13 @@ msgstr "Máx."
 
 #~ msgid ""
 #~ "Only toggle this option if you have enough graphics memory.\n"
-#~ "This is a temporary solution until dynamic font atlas is implemented in "
-#~ "Dear ImGui.\n"
+#~ "This is a temporary solution until dynamic font atlas is implemented in Dear ImGui.\n"
 #~ "\n"
 #~ "請在確保你有足夠的顯存后再啟動此設定\n"
 #~ "這是一個在ImGui實現動態字體加載之前的臨時解決方案"
 #~ msgstr ""
 #~ "Somente habilite esta opção se você tiver memória gráfica suficiente.\n"
-#~ "Isto é uma solução temporária até que atlas de fonte dinâmico seja "
-#~ "implementado no Dear ImGui.\n"
+#~ "Isto é uma solução temporária até que atlas de fonte dinâmico seja implementado no Dear ImGui.\n"
 #~ "\n"
 #~ "請在確保你有足夠的顯存后再啟動此設定\n"
 #~ "這是一個在ImGui實現動態字體加載之前的臨時解決方案"
@@ -20459,20 +21197,16 @@ msgstr "Máx."
 
 #~ msgid ""
 #~ "Only toggle this option if you have enough graphics memory.\n"
-#~ "This is a temporary solution until dynamic font atlas is implemented in "
-#~ "Dear ImGui.\n"
+#~ "This is a temporary solution until dynamic font atlas is implemented in Dear ImGui.\n"
 #~ "\n"
 #~ "그래픽 메모리가 충분한 경우에만 이 옵션을 선택하십시오.\n"
-#~ "이 옵션은 Dear ImGui에 동적 글꼴 아틀라스가 구현될 때까지 임시 솔루션입니"
-#~ "다."
+#~ "이 옵션은 Dear ImGui에 동적 글꼴 아틀라스가 구현될 때까지 임시 솔루션입니다."
 #~ msgstr ""
 #~ "Somente habilite esta opção se você tiver memória gráfica suficiente.\n"
-#~ "Isto é uma solução temporária até que atlas de fonte dinâmico seja "
-#~ "implementado no Dear ImGui.\n"
+#~ "Isto é uma solução temporária até que atlas de fonte dinâmico seja implementado no Dear ImGui.\n"
 #~ "\n"
 #~ "그래픽 메모리가 충분한 경우에만 이 옵션을 선택하십시오.\n"
-#~ "이 옵션은 Dear ImGui에 동적 글꼴 아틀라스가 구현될 때까지 임시 솔루션입니"
-#~ "다."
+#~ "이 옵션은 Dear ImGui에 동적 글꼴 아틀라스가 구현될 때까지 임시 솔루션입니다."
 
 #~ msgid "error while loading fonts! please check your settings."
 #~ msgstr "erro ao carregar fontes! por favor cheque suas configurações."
@@ -20494,17 +21228,13 @@ msgstr "Máx."
 #~ msgstr "puNES (NES, MMC5 e FDS) por FHorse"
 
 #~ msgid ""
-#~ "cost-reduced version of the OPM with a different register layout and no "
-#~ "stereo...\n"
+#~ "cost-reduced version of the OPM with a different register layout and no stereo...\n"
 #~ "...but it has a built-in AY-3-8910! (actually an YM2149)\n"
-#~ "this one is in Extended Channel mode, which turns the third FM channel "
-#~ "into four operators with independent notes/frequencies"
+#~ "this one is in Extended Channel mode, which turns the third FM channel into four operators with independent notes/frequencies"
 #~ msgstr ""
-#~ "versão de custo reduzido do OPM com um leiaute de registradores "
-#~ "diferentes e sem estéreo...\n"
+#~ "versão de custo reduzido do OPM com um leiaute de registradores diferentes e sem estéreo...\n"
 #~ "...mas ele tem um AY-3-8910 embutido! (na verdade é um YM2149)\n"
-#~ "esse está em modo de Canal Estendido, que transforma o terceiro canal FM "
-#~ "em quatro operadores com notas/frequências independentes."
+#~ "esse está em modo de Canal Estendido, que transforma o terceiro canal FM em quatro operadores com notas/frequências independentes."
 
 #~ msgid "Dynamic (unconfirmed)"
 #~ msgstr "Dinâmico (não confirmado)"
@@ -20564,17 +21294,14 @@ msgstr "Máx."
 
 #~ msgid "NES: loop point ignored on DPCM (may only loop entire sample)"
 #~ msgstr ""
-#~ "NES: o ponto de repetição (loop) é ignorado no DPCM (só é possível "
-#~ "repetir a sample inteira)"
+#~ "NES: o ponto de repetição (loop) é ignorado no DPCM (só é possível repetir a"
+#~ " sample inteira)"
 
 #~ msgid "Export ZSM"
 #~ msgstr "Exportar ZSM"
 
 #~ msgid "ZSM file"
 #~ msgstr "Arquivo ZSM"
-
-#~ msgid "Coming soon!"
-#~ msgstr "em breve!"
 
 #~ msgid "export ZSM..."
 #~ msgstr "exportar ZSM..."
@@ -20591,8 +21318,8 @@ msgstr "Máx."
 
 #~ msgid "E3xx: Set vibrato shape (0: up/down; 1: up only; 2: down only)"
 #~ msgstr ""
-#~ "E3xx: Definir formato do vibrato (0: cima/baixo; 1: cima somente; 2: "
-#~ "baixo somente)"
+#~ "E3xx: Definir formato do vibrato (0: cima/baixo; 1: cima somente; 2: baixo "
+#~ "somente)"
 
 #~ msgid "About Furnace###About Furnace"
 #~ msgstr "Sobre o Furnace###About Furnace"
@@ -20650,8 +21377,7 @@ msgstr "Máx."
 #~ msgstr "Opções de Compatibilidade###Compatibility Flags"
 
 #~ msgid "Stop NES pulse channels hardware sweep on new note"
-#~ msgstr ""
-#~ "Interromper sweep de hardware dos canais de pulso do NES em nova nota"
+#~ msgstr "Interromper sweep de hardware dos canais de pulso do NES em nova nota"
 
 #~ msgid "Do not stop volume slide after reaching zero or full volume"
 #~ msgstr "Não interromper slide de volume após alcançar volume zero ou máximo"
@@ -20789,8 +21515,7 @@ msgstr "Máx."
 #~ "the render driver has been set to a safe value. please restart Furnace."
 #~ msgstr ""
 #~ "\n"
-#~ "o driver de renderização foi definido para um valor seguro. por favor "
-#~ "reinicie o Furnace."
+#~ "o driver de renderização foi definido para um valor seguro. por favor reinicie o Furnace."
 
 #~ msgid "Beeper"
 #~ msgstr "Beeper"
@@ -20940,11 +21665,9 @@ msgstr "Máx."
 #~ msgstr "NEC PC-8801mk2SR (with PC-8801-10; canal 3 estendido e CSM)"
 
 #~ msgid ""
-#~ "NEC PC-8801mk2SR (with PC-8801-11; extended channel 3 and CSM on both "
-#~ "OPNs)"
+#~ "NEC PC-8801mk2SR (with PC-8801-11; extended channel 3 and CSM on both OPNs)"
 #~ msgstr ""
-#~ "NEC PC-8801mk2SR (com PC-8801-11; canal 3 estendido e CSM em ambos os "
-#~ "OPNs)"
+#~ "NEC PC-8801mk2SR (com PC-8801-11; canal 3 estendido e CSM em ambos os OPNs)"
 
 #~ msgid ""
 #~ "NEC PC-8801mk2SR (with PC-8801-23; extended channel 3 and CSM on internal "
@@ -20959,19 +21682,15 @@ msgstr "Máx."
 #~ "NEC PC-8801mk2SR (com PC-8801-23; canal 3 estendido e CSM no OPN externo)"
 
 #~ msgid ""
-#~ "NEC PC-8801mk2SR (with PC-8801-23; extended channel 3 and CSM on both "
-#~ "OPNs)"
+#~ "NEC PC-8801mk2SR (with PC-8801-23; extended channel 3 and CSM on both OPNs)"
 #~ msgstr ""
-#~ "NEC PC-8801mk2SR (com PC-8801-23; canal 3 estendido e CSM em ambos os "
-#~ "OPNs)"
+#~ "NEC PC-8801mk2SR (com PC-8801-23; canal 3 estendido e CSM em ambos os OPNs)"
 
-#~ msgid ""
-#~ "NEC PC-8801mk2SR (with HMB-20 HIBIKI-8800; extended channel 3 and CSM)"
+#~ msgid "NEC PC-8801mk2SR (with HMB-20 HIBIKI-8800; extended channel 3 and CSM)"
 #~ msgstr "NEC PC-8801mk2SR (com HMB-20 HIBIKI-8800; canal 3 estendido e CSM)"
 
 #~ msgid ""
-#~ "NEC PC-8801FA (with PC-8801-11; extended channel 3 and CSM on external "
-#~ "OPN)"
+#~ "NEC PC-8801FA (with PC-8801-11; extended channel 3 and CSM on external OPN)"
 #~ msgstr ""
 #~ "NEC PC-8801FA (com PC-8801-11; canal 3 estendido e CSM no OPN externo)"
 
@@ -20984,8 +21703,7 @@ msgstr "Máx."
 #~ msgstr "NEC PC-8801FA (com PC-8801-23; canal 3 estendido no OPN interno)"
 
 #~ msgid ""
-#~ "NEC PC-8801FA (with PC-8801-23; extended channel 3 and CSM on internal "
-#~ "OPN)"
+#~ "NEC PC-8801FA (with PC-8801-23; extended channel 3 and CSM on internal OPN)"
 #~ msgstr ""
 #~ "NEC PC-8801FA (com PC-8801-23; canal 3 estendido e CSM no OPN interno)"
 
@@ -20993,8 +21711,7 @@ msgstr "Máx."
 #~ msgstr "NEC PC-8801FA (com PC-8801-23; canal 3 estendido no OPN externo)"
 
 #~ msgid ""
-#~ "NEC PC-8801FA (with PC-8801-23; extended channel 3 and CSM on external "
-#~ "OPN)"
+#~ "NEC PC-8801FA (with PC-8801-23; extended channel 3 and CSM on external OPN)"
 #~ msgstr ""
 #~ "NEC PC-8801FA (com PC-8801-23; canal 3 estendido e CSM no OPN externo)"
 
@@ -21024,8 +21741,7 @@ msgstr "Máx."
 #~ msgstr "NEC PC-98 (com Sound Orchestra V; canal 3 estendido e CSM)"
 
 #~ msgid ""
-#~ "NEC PC-98 (with Sound Orchestra V in drums mode; extended channel 3 and "
-#~ "CSM)"
+#~ "NEC PC-98 (with Sound Orchestra V in drums mode; extended channel 3 and CSM)"
 #~ msgstr ""
 #~ "NEC PC-98 (com Sound Orchestra V em modo bateria; canal 3 estendido e CSM)"
 
@@ -21049,19 +21765,19 @@ msgstr "Máx."
 #~ "NEC PC-98 (with Sound Blaster 16 for PC-9800 w/PC-9801-26/K compatible in "
 #~ "drums mode; extended channel 3 and CSM)"
 #~ msgstr ""
-#~ "NEC PC-98 (com Sound Blaster 16 para PC-9800 com PC-9801-26/K compatível "
-#~ "em modo bateria; canal 3 estendido e CSM)"
+#~ "NEC PC-98 (com Sound Blaster 16 para PC-9800 com PC-9801-26/K compatível em "
+#~ "modo bateria; canal 3 estendido e CSM)"
 
 #~ msgid ""
-#~ "ZX Spectrum (128K) with TurboSound FM (extended channel 3 and CSM on "
-#~ "first OPN)"
+#~ "ZX Spectrum (128K) with TurboSound FM (extended channel 3 and CSM on first "
+#~ "OPN)"
 #~ msgstr ""
 #~ "ZX Spectrum (128K) com TurboSound FM (canal 3 estendido e CSM no primeiro "
 #~ "OPN)"
 
 #~ msgid ""
-#~ "ZX Spectrum (128K) with TurboSound FM (extended channel 3 and CSM on "
-#~ "second OPN)"
+#~ "ZX Spectrum (128K) with TurboSound FM (extended channel 3 and CSM on second "
+#~ "OPN)"
 #~ msgstr ""
 #~ "ZX Spectrum (128K) com TurboSound FM (canal 3 estendido e CSM no segundo "
 #~ "OPN)"
@@ -21114,10 +21830,8 @@ msgstr "Máx."
 #~ msgid "NMK 16-bit Arcade (extended channel 3 and CSM)"
 #~ msgstr "NMK Arcade 16-bit (canal 3 estendido e CSM)"
 
-#~ msgid ""
-#~ "NMK 16-bit Arcade (w/NMK112 bankswitching, extended channel 3 and CSM)"
-#~ msgstr ""
-#~ "NMK 16-bit Arcade (com bankswitching NMK112, canal 3 estendido e CSM)"
+#~ msgid "NMK 16-bit Arcade (w/NMK112 bankswitching, extended channel 3 and CSM)"
+#~ msgstr "NMK 16-bit Arcade (com bankswitching NMK112, canal 3 estendido e CSM)"
 
 #~ msgid "Atlus Power Instinct 2 (extended channel 3 and CSM)"
 #~ msgstr "Atlus Power Instinct 2 (canal 3 estendido e CSM)"
@@ -21196,8 +21910,7 @@ msgstr "Máx."
 #~ "if you use sine waves."
 #~ msgstr ""
 #~ "chips que utilizam modulação de frequência (FM) para gerar som.\n"
-#~ "alguns destes também possuem mais recursos (como canais de onda quadrada "
-#~ "e samples).\n"
+#~ "alguns destes também possuem mais recursos (como canais de onda quadrada e samples).\n"
 #~ "Na verdade, \"FM\" aqui significa modulação de fase,\n"
 #~ "mas as duas técnicas são indistinguíveis\n"
 #~ "se você utilizar ondas senoidais."
@@ -21227,8 +21940,8 @@ msgstr "Máx."
 #~ msgstr "Yamaha YM3438 (canal 3 estendido) com DualPCM e CSM"
 
 #~ msgid ""
-#~ "chips/systems which do not exist in reality or were made just several "
-#~ "years ago."
+#~ "chips/systems which do not exist in reality or were made just several years "
+#~ "ago."
 #~ msgstr ""
 #~ "chips/sistemas que não existem fisicamente ou foram feitos apenas alguns "
 #~ "anos atrás."
@@ -21285,8 +21998,7 @@ msgstr "Máx."
 #~ "so reserve as many as you need."
 #~ msgstr ""
 #~ "Reserva tal quantidade de blocos, 256 bytes cada, na memória de sample.\n"
-#~ "Cada bloco irá conter uma wavetable (será usado para um canal "
-#~ "wavetable),\n"
+#~ "Cada bloco irá conter uma wavetable (será usado para um canal wavetable),\n"
 #~ "então reserve tantos quanto você precisar."
 
 #~ msgid "Hz"
@@ -21316,8 +22028,7 @@ msgstr "Máx."
 #~ msgid ""
 #~ "use a width of:\n"
 #~ "- any on Amiga/N163\n"
-#~ "- 32 on Game Boy, PC Engine, SCC, Konami Bubble System, Namco WSG, "
-#~ "Virtual Boy and WonderSwan\n"
+#~ "- 32 on Game Boy, PC Engine, SCC, Konami Bubble System, Namco WSG, Virtual Boy and WonderSwan\n"
 #~ "- 64 on FDS\n"
 #~ "- 128 on X1-010\n"
 #~ "- 256 for ES5503\n"
@@ -21325,8 +22036,7 @@ msgstr "Máx."
 #~ msgstr ""
 #~ "use uma largura de:\n"
 #~ "- qualquer uma no Amiga/N163\n"
-#~ "- 32 no Game Boy, PC Engine, SCC, Konami Bubble System, Namco WSG, "
-#~ "Virtual Boy e WonderSwan\n"
+#~ "- 32 no Game Boy, PC Engine, SCC, Konami Bubble System, Namco WSG, Virtual Boy e WonderSwan\n"
 #~ "- 64 no FDS\n"
 #~ "- 128 no X1-010\n"
 #~ "- 256 para o ES5503\n"
@@ -21334,16 +22044,14 @@ msgstr "Máx."
 
 #~ msgid ""
 #~ "use a height of:\n"
-#~ "- 16 for Game Boy, WonderSwan, Namco WSG, Konami Bubble System, X1-010 "
-#~ "Envelope shape and N163\n"
+#~ "- 16 for Game Boy, WonderSwan, Namco WSG, Konami Bubble System, X1-010 Envelope shape and N163\n"
 #~ "- 32 for PC Engine\n"
 #~ "- 64 for FDS and Virtual Boy\n"
 #~ "- 256 for X1-010, SCC and ES5503\n"
 #~ "any other heights will be scaled during playback."
 #~ msgstr ""
 #~ "use uma altura de:\n"
-#~ "- 16 para Game Boy, WonderSwan, Namco WSG, Konami Bubble System, forma do "
-#~ "Envelope do X1-010 e N163\n"
+#~ "- 16 para Game Boy, WonderSwan, Namco WSG, Konami Bubble System, forma do Envelope do X1-010 e N163\n"
 #~ "- 32 para PC Engine\n"
 #~ "- 64 para FDS e Virtual Boy\n"
 #~ "- 256 para X1-010, SCC e ES5503\n"
@@ -21460,11 +22168,11 @@ msgstr "Máx."
 #~ msgstr "Mostrar informações do chip no gerenciador de chips"
 
 #~ msgid ""
-#~ "Display tooltip in chip manager when hovering over the chip. Tooltip "
-#~ "shows chip name and description."
+#~ "Display tooltip in chip manager when hovering over the chip. Tooltip shows "
+#~ "chip name and description."
 #~ msgstr ""
-#~ "Mostra uma dica de contexto no gerenciador de chips ao passar o mouse "
-#~ "sobre o chip. A dica de contexto mostra o nome do chip e a descrição."
+#~ "Mostra uma dica de contexto no gerenciador de chips ao passar o mouse sobre "
+#~ "o chip. A dica de contexto mostra o nome do chip e a descrição."
 
 #~ msgid "Button##CC_GUI_COLOR_BUTTON"
 #~ msgstr "Botão##CC_GUI_COLOR_BUTTON"
@@ -22193,8 +22901,7 @@ msgstr "Máx."
 #~ msgstr "Estado do canal: chip (primário)##CC_GUI_COLOR_PATTERN_STATUS_SYS1"
 
 #~ msgid "Status: chip (secondary)##CC_GUI_COLOR_PATTERN_STATUS_SYS2"
-#~ msgstr ""
-#~ "Estado do canal: chip (secundário)##CC_GUI_COLOR_PATTERN_STATUS_SYS2"
+#~ msgstr "Estado do canal: chip (secundário)##CC_GUI_COLOR_PATTERN_STATUS_SYS2"
 
 #~ msgid "Status: mixing##CC_GUI_COLOR_PATTERN_STATUS_MIXING"
 #~ msgstr "Estado do canal: mixing##CC_GUI_COLOR_PATTERN_STATUS_MIXING"
@@ -22203,20 +22910,16 @@ msgstr "Máx."
 #~ msgstr "Estado do canal: efeito DSP##CC_GUI_COLOR_PATTERN_STATUS_DSP"
 
 #~ msgid "Status: note altering##CC_GUI_COLOR_PATTERN_STATUS_NOTE"
-#~ msgstr ""
-#~ "Estado do canal: alteração de nota##CC_GUI_COLOR_PATTERN_STATUS_NOTE"
+#~ msgstr "Estado do canal: alteração de nota##CC_GUI_COLOR_PATTERN_STATUS_NOTE"
 
 #~ msgid "Status: misc color 1##CC_GUI_COLOR_PATTERN_STATUS_MISC1"
-#~ msgstr ""
-#~ "Estado do canal: cor miscelânea 1##CC_GUI_COLOR_PATTERN_STATUS_MISC1"
+#~ msgstr "Estado do canal: cor miscelânea 1##CC_GUI_COLOR_PATTERN_STATUS_MISC1"
 
 #~ msgid "Status: misc color 2##CC_GUI_COLOR_PATTERN_STATUS_MISC2"
-#~ msgstr ""
-#~ "Estado do canal: cor miscelânea 2##CC_GUI_COLOR_PATTERN_STATUS_MISC2"
+#~ msgstr "Estado do canal: cor miscelânea 2##CC_GUI_COLOR_PATTERN_STATUS_MISC2"
 
 #~ msgid "Status: misc color 3##CC_GUI_COLOR_PATTERN_STATUS_MISC3"
-#~ msgstr ""
-#~ "Estado do canal: cor miscelânea 3##CC_GUI_COLOR_PATTERN_STATUS_MISC3"
+#~ msgstr "Estado do canal: cor miscelânea 3##CC_GUI_COLOR_PATTERN_STATUS_MISC3"
 
 #~ msgid "Status: attack##CC_GUI_COLOR_PATTERN_STATUS_ATTACK"
 #~ msgstr "Estado do canal: ataque##CC_GUI_COLOR_PATTERN_STATUS_ATTACK"
@@ -22290,8 +22993,7 @@ msgstr "Máx."
 #~ msgstr "Seleção de chip: habilitada##CC_GUI_COLOR_SAMPLE_CHIP_ENABLED"
 
 #~ msgid "Chip select: enabled (failure)##CC_GUI_COLOR_SAMPLE_CHIP_WARNING"
-#~ msgstr ""
-#~ "Seleção de chip: habilitada (falha)##CC_GUI_COLOR_SAMPLE_CHIP_WARNING"
+#~ msgstr "Seleção de chip: habilitada (falha)##CC_GUI_COLOR_SAMPLE_CHIP_WARNING"
 
 #~ msgid "Unallocated##CC_GUI_COLOR_PAT_MANAGER_NULL"
 #~ msgstr "Não alocado##CC_GUI_COLOR_PAT_MANAGER_NULL"
@@ -22387,8 +23089,7 @@ msgstr "Máx."
 #~ msgstr "Buffer de Eco##CC_GUI_COLOR_MEMORY_ECHO"
 
 #~ msgid "Namco 163 load pos##CC_GUI_COLOR_MEMORY_N163_LOAD"
-#~ msgstr ""
-#~ "Posição de carga de onda do Namco 163##CC_GUI_COLOR_MEMORY_N163_LOAD"
+#~ msgstr "Posição de carga de onda do Namco 163##CC_GUI_COLOR_MEMORY_N163_LOAD"
 
 #~ msgid "Namco 163 play pos##CC_GUI_COLOR_MEMORY_N163_PLAY"
 #~ msgstr ""
@@ -22458,15 +23159,11 @@ msgstr "Máx."
 #~ msgstr "Balanço suave virtual"
 
 #~ msgid ""
-#~ "Combines odd and next even channel into one virtual channel with 256-step "
-#~ "panning.\n"
-#~ "Instrument, volume and effects need to be placed on the odd channel (e.g. "
-#~ "1st, 3rd, 5th etc.)"
+#~ "Combines odd and next even channel into one virtual channel with 256-step panning.\n"
+#~ "Instrument, volume and effects need to be placed on the odd channel (e.g. 1st, 3rd, 5th etc.)"
 #~ msgstr ""
-#~ "Combina um canal ímpar com o próximo canal par em um canal virtual com "
-#~ "balanço de 256 passos.\n"
-#~ "Instrumento, volume e efeitos precisam ser colocados em um canal ímpar "
-#~ "(ex: 1º, 3º, 5º etc.)"
+#~ "Combina um canal ímpar com o próximo canal par em um canal virtual com balanço de 256 passos.\n"
+#~ "Instrumento, volume e efeitos precisam ser colocados em um canal ímpar (ex: 1º, 3º, 5º etc.)"
 
 #~ msgid "Phase reset on key-on"
 #~ msgstr "Realizar redefinição de fase em nova nota"
@@ -22605,152 +23302,28 @@ msgstr "Máx."
 #~ msgid "Local Waves"
 #~ msgstr "Ondas Locais"
 
-#~ msgid "not a command stream"
-#~ msgstr "não é um fluxo de comandos"
-
 #~ msgid ""
-#~ "E6xy: Delayed note transpose (x: 0-7 = up, 8-F = down (after (x % 7) "
-#~ "ticks); y: semitones)"
+#~ "E6xy: Delayed note transpose (x: 0-7 = up, 8-F = down (after (x % 7) ticks);"
+#~ " y: semitones)"
 #~ msgstr ""
 #~ "E6xy: Transposição atrasada de nota (x: 0-7 = para cima, 8-F = para baixo "
 #~ "(após (x % 7) ticks); y: semitons)"
 
 #~ msgid "E8xy: Delayed note transpose up (x: ticks; y: semitones)"
-#~ msgstr ""
-#~ "E8xy: Transposição de nota atrasada para cima (x: ticks; y: semitons)"
+#~ msgstr "E8xy: Transposição de nota atrasada para cima (x: ticks; y: semitons)"
 
 #~ msgid "E9xy: Delayed note transpose down (x: ticks; y: semitones)"
 #~ msgstr ""
 #~ "E9xy: Transposição de nota atrasada para baixo (x: ticks; y: semitons)"
 
-#~ msgid "this module was created with a more recent version of Furnace!"
-#~ msgstr "este módulo foi criado com uma versão mais recente do Furnace!"
-
-#~ msgid "couldn't seek to info header!"
-#~ msgstr "não pôde avançar até o header \"info\"!"
-
-#~ msgid "invalid info header!"
-#~ msgstr "header \"info\" inválido!"
-
-#~ msgid "pattern length is negative!"
-#~ msgstr "o comprimento da sequência é negativo!"
-
-#~ msgid "pattern length is too large!"
-#~ msgstr "o comprimento da sequência é muito longo!"
-
-#~ msgid "song length is negative!"
-#~ msgstr "o comprimento da música é negativo!"
-
-#~ msgid "song is too long!"
-#~ msgstr "a música é muito longa!"
-
-#~ msgid "invalid instrument count!"
-#~ msgstr "quantidade de instrumentos inválida!"
-
-#~ msgid "invalid wavetable count!"
-#~ msgstr "quantidade de wavetables inválida!"
-
-#~ msgid "invalid sample count!"
-#~ msgstr "quantidade de samples inválida!"
-
-#~ msgid "invalid pattern count!"
-#~ msgstr "quantidade de sequências inválida!"
-
-#~ msgid "unrecognized system ID %.2x!"
-#~ msgstr "identificador de sistema %.2x não reconhecido!"
-
-#~ msgid "zero chips!"
-#~ msgstr "zero chips!"
-
-#~ msgid "channel %d has too many effect columns! (%d)"
-#~ msgstr "o canal %d contém muitas colunas de efeito! (%d)"
-
-#~ msgid "couldn't seek to chip %d flags!"
-#~ msgstr "não pôde avançar até as opções do chip %d!"
-
-#~ msgid "invalid flag header!"
-#~ msgstr "cabeçalho \"flag\" inválido!"
-
-#~ msgid "couldn't read instrument directory"
-#~ msgstr "não pôde ler o diretório de instrumentos"
-
-#~ msgid "invalid instrument directory data!"
-#~ msgstr "dados do diretório de instrumentos inválidos!"
-
-#~ msgid "couldn't read wavetable directory"
-#~ msgstr "não pôde ler o diretório de wavetables"
-
-#~ msgid "invalid wavetable directory data!"
-#~ msgstr "dados do diretório de wavetables inválidos!"
-
-#~ msgid "couldn't read sample directory"
-#~ msgstr "não pôde ler o diretório de samples"
-
-#~ msgid "invalid sample directory data!"
-#~ msgstr "dados do diretório de samples inválidos!"
-
-#~ msgid "couldn't seek to subsong %d!"
-#~ msgstr "não pôde avançar até a subfaixa %d!"
-
 #~ msgid "invalid subsong header!"
 #~ msgstr "cabeçalho da subfaixa inválido!"
-
-#~ msgid "couldn't seek to instrument %d!"
-#~ msgstr "não pôde avançar até o instrumento %d!"
-
-#~ msgid "invalid instrument header/data!"
-#~ msgstr "cabeçalho/dados do instrumento inválidos!"
-
-#~ msgid "couldn't seek to wavetable %d!"
-#~ msgstr "não pôde avançar até a wavetable %d!"
-
-#~ msgid "couldn't seek to sample %d!"
-#~ msgstr "não pôde avançar até a sample %d!"
-
-#~ msgid "invalid sample header/data!"
-#~ msgstr "cabeçalho/dados da sample inválidos!"
-
-#~ msgid "couldn't seek to pattern in %x!"
-#~ msgstr "não pôde avançar até a sequência em %x!"
-
-#~ msgid "invalid pattern header!"
-#~ msgstr "cabeçalho da sequência inválido!"
-
-#~ msgid "pattern channel out of range!"
-#~ msgstr "canal da sequência fora do intervalo!"
-
-#~ msgid "pattern index out of range!"
-#~ msgstr "índice da sequência fora do intervalo!"
-
-#~ msgid "pattern subsong out of range!"
-#~ msgstr "subfaixa da sequência fora do intervalo!"
-
-#~ msgid "incomplete file"
-#~ msgstr "arquivo incompleto"
-
-#~ msgid "file is too small"
-#~ msgstr "o arquivo é muito pequeno"
 
 #~ msgid "not a .dmf/.fur/.fub song"
 #~ msgstr "esta não é uma música .dmf/.fur/.fub"
 
-#~ msgid "unknown decompression error"
-#~ msgstr "erro desconhecido de descompressõa"
-
-#~ msgid "decompression error: %s"
-#~ msgstr "erro de descompressão: %s"
-
-#~ msgid "unknown decompression finish error"
-#~ msgstr "erro desconhecido ao final da descompressão"
-
-#~ msgid "decompression finish error: %s"
-#~ msgstr "erro ao final da descompressão: %s"
-
 #~ msgid "not a compatible song/instrument"
 #~ msgstr "esta não é uma música/instrumento compatível"
-
-#~ msgid "maximum number of instruments is 256"
-#~ msgstr "o número máximo de instrumentos é 256"
 
 #~ msgid "maximum number of wavetables is 256"
 #~ msgstr "o número máximo de wavetables é 256"
@@ -22758,180 +23331,11 @@ msgstr "Máx."
 #~ msgid "maximum number of samples is 256"
 #~ msgstr "o número máximo de samples é 256"
 
-#~ msgid "did not read entire instrument file!"
-#~ msgstr "o arquivo de instrumento não foi lido por completo!"
-
-#~ msgid "this instrument is made with a more recent version of Furnace!"
-#~ msgstr "este instrumento foi feito com uma versão mais recente do Furnace!"
-
-#~ msgid "unknown instrument format"
-#~ msgstr "formato de instrumento desconhecido"
-
-#~ msgid "there is more data at the end of the file! what happened here!"
-#~ msgstr "há mais dados ao final do arquivo! que diacho é esse!?"
-
 #~ msgid "exactly %d bytes, if you are curious"
 #~ msgstr "exatamente %d bytes, caso você tenha a curiosidade"
 
-#~ msgid "could not get file length! (%s)"
-#~ msgstr "não pôde obter o tamanho do arquivo! (%s)"
-
-#~ msgid "file is empty!"
-#~ msgstr "o arquivo está vazio!"
-
-#~ msgid "file is invalid!"
-#~ msgstr "o arquivo é inválido!"
-
-#~ msgid "could not seek to beginning of file! (%s)"
-#~ msgstr "não pôde localizar o início do arquivo! (%s)"
-
 #~ msgid "wait... is that right? no I don't think so..."
 #~ msgstr "peraí... isso está certo? não, eu não acho que esteja..."
-
-#~ msgid "BRR sample is empty!"
-#~ msgstr "a sample BRR está vazia!"
-
-#~ msgid "possibly corrupt BRR sample!"
-#~ msgstr "a sample BRR pode estar corrompida!"
-
-#~ msgid "could not read file! (%s)"
-#~ msgstr "não pôde ler o arquivo! (%s)"
-
-#~ msgid "Furnace was not compiled with libsndfile!"
-#~ msgstr "Furnace não foi compilado com a biblioteca libsndfile!"
-
-#~ msgid "could not open file! (%s %s)"
-#~ msgstr "não pôde abrir o arquivo! (%s %s)"
-
-#~ msgid ""
-#~ "could not open file! (%s)\n"
-#~ "if this is raw sample data, you may import it by right-clicking the Load "
-#~ "Sample icon and selecting \"import raw\"."
-#~ msgstr ""
-#~ "não pôde abrir o arquivo! (%s)\n"
-#~ "se isso for uma sample em formato \"raw\", você pode importá-la clicando "
-#~ "com o botão direito no ícone Abrir e selecionando \"importar em formato "
-#~ "raw\"."
-
-#~ msgid "this sample is too big! max sample size is 16777215."
-#~ msgstr ""
-#~ "esta sample é muito grande! o tamanho máximo de uma sample é 16777215."
-
-#~ msgid "GEMS BNK currently not supported."
-#~ msgstr "O formato BNK do GEMS atualmente não é suportado."
-
-#~ msgid "this version is not supported by Furnace yet"
-#~ msgstr "esta versão ainda não é suportada pelo Furnace"
-
-#~ msgid "system not supported. running old version?"
-#~ msgstr "sistema não suportado. usando uma versão antiga?"
-
-#~ msgid ""
-#~ "Yamaha YMU759 emulation is incomplete! please migrate your song to the "
-#~ "OPL3 system."
-#~ msgstr ""
-#~ "a emulação do Yamaha YMU759 é incompleta! por favor migre sua música para "
-#~ "o sistema OPL3."
-
-#~ msgid "order at %d, %d out of range! (%d)"
-#~ msgstr "ordem em %d, %d fora do intervalo! (%d)"
-
-#~ msgid "file is corrupt or unreadable at operators"
-#~ msgstr "o arquivo está corrompido ou ilegível nos operadores"
-
-#~ msgid "file is corrupt or unreadable at wavetables"
-#~ msgstr "o arquivo está corrompido ou ilegível nas wavetables"
-
-#~ msgid "file is corrupt or unreadable at effect columns"
-#~ msgstr "o arquivo está corrompido ou ilegível nas colunas de efeito"
-
-#~ msgid "file is corrupt or unreadable at samples"
-#~ msgstr "o arquivo está corrompido ou ilegível nas samples"
-
-#~ msgid "invalid version to save in! this is a bug!"
-#~ msgstr "versão inválida para salvar! isso é um bug!"
-
-#~ msgid "multiple systems not possible on .dmf"
-#~ msgstr "não é possível ter múltiplos sistemas em um arquivo .dmf"
-
-#~ msgid "YMU759 song saving is not supported"
-#~ msgstr "salvar músicas do YMU759 não é suportado"
-
-#~ msgid "Master System FM expansion not supported in 1.0/legacy .dmf!"
-#~ msgstr ""
-#~ "a expansão FM do Master System não é suportada na versão 1.0/legada do "
-#~ "formato .dmf!"
-
-#~ msgid "NES + VRC7 not supported in 1.0/legacy .dmf!"
-#~ msgstr "NES + VRC7 não é suportado na versão 1.0/legada do formato .dmf!"
-
-#~ msgid "FDS not supported in 1.0/legacy .dmf!"
-#~ msgstr "FDS não é suportado na versão 1.0/legada do formato .dmf!"
-
-#~ msgid "this system is not possible on .dmf"
-#~ msgstr "esse sistema não é possível no formato .dmf"
-
-#~ msgid "maximum .dmf song length is 127"
-#~ msgstr "o comprimento máximo da música no formato .dmf é 127"
-
-#~ msgid "maximum number of instruments in .dmf is 128"
-#~ msgstr "o número máximo de instrumentos no formato .dmf é 128"
-
-#~ msgid "maximum number of wavetables in .dmf is 64"
-#~ msgstr "o número máximo de wavetables no formato .dmf é 64"
-
-#~ msgid "order %d, %d is out of range (0-127)"
-#~ msgstr "a ordem %d, %d está fora do intervalo (0-127)"
-
-#~ msgid "only the currently selected subsong will be saved"
-#~ msgstr "somente a subfaixa atualmente selecionada será salva"
-
-#~ msgid "grooves will not be saved"
-#~ msgstr "grooves não serão salvos"
-
-#~ msgid "only the first two speeds will be effective"
-#~ msgstr "somente as primeiras duas velocidades serão efetivas"
-
-#~ msgid ".dmf format does not support virtual tempo"
-#~ msgstr "o formato .dmf não suporta tempo virtual"
-
-#~ msgid ".dmf format does not support tuning"
-#~ msgstr "o formato .dmf não suporta afinação"
-
-#~ msgid "absolute duty/cutoff macro not available in .dmf!"
-#~ msgstr ""
-#~ "a macro de ponto de corte/ciclo de trabalho absoluto não está disponível "
-#~ "no formato .dmf"
-
-#~ msgid "duty precision will be lost"
-#~ msgstr "haverá perda de precisão de ciclo de trabalho"
-
-#~ msgid ".dmf format does not support arbitrary-pitch sample mode"
-#~ msgstr "o formato .dmf não suporta modo de sample de tom arbitrário"
-
-#~ msgid "no FM macros in .dmf format"
-#~ msgstr "não há macros FM no formato .dmf"
-
-#~ msgid ""
-#~ ".dmf only supports volume or cutoff macro in C64, but not both. volume "
-#~ "macro will be lost."
-#~ msgstr ""
-#~ ".dmf só suporta macros de volume ou ponto de corte no C64, não ambas ao "
-#~ "mesmo tempo. a macro de volume será perdida."
-
-#~ msgid "note/macro release will be converted to note off!"
-#~ msgstr "repouso de nota/macro serão convertidas pra note-off!"
-
-#~ msgid "samples' rates will be rounded to nearest compatible value"
-#~ msgstr ""
-#~ "as taxas das samples serão arredondadas para os valores compatíveis mais "
-#~ "próximos"
-
-#~ msgid "unknown instrument type %d!"
-#~ msgstr "tipo de instrumento %d desconhecido!"
-
-#~ msgid "invalid header!"
-#~ msgstr "cabeçalho inválido!"
 
 #~ msgid "incompatible version"
 #~ msgstr "versão incompatível"
@@ -22968,15 +23372,6 @@ msgstr "Máx."
 
 #~ msgid "GYBv3 file appears to have invalid data offsets."
 #~ msgstr "o arquivo GYBv3 parece ter ponteiros de dados inválidos."
-
-#~ msgid "Invalid value found in patch file. %s"
-#~ msgstr "Dados inválidos encontrados no arquivo de timbre. %s"
-
-#~ msgid "S3I PCM samples currently not supported."
-#~ msgstr "samples PCM S3I atualmente não são suportadas."
-
-#~ msgid "VGM version is too low"
-#~ msgstr "a versão do VGM é muito antiga"
 
 #~ msgid "Chip Memory"
 #~ msgstr "Memória do Chip"
@@ -23134,23 +23529,18 @@ msgstr "Máx."
 #~ "like OPLL, but even more cost reductions applied. three less FM channels, "
 #~ "and no drums mode..."
 #~ msgstr ""
-#~ "como o OPLL, mas com ainda mais reduções de custo aplicadas: três canais "
-#~ "FM a menos, e sem o modo bateria..."
+#~ "como o OPLL, mas com ainda mais reduções de custo aplicadas: três canais FM "
+#~ "a menos, e sem o modo bateria..."
 
 #~ msgid ""
 #~ "this chip was used in SNK's Neo Geo arcade board and video game console.\n"
-#~ "it's like OPNA but the rhythm channels are ADPCM channels and two FM "
-#~ "channels went missing.\n"
-#~ "this one is in Extended Channel mode, which turns the second FM channel "
-#~ "into four operators with independent notes/frequencies.\n"
+#~ "it's like OPNA but the rhythm channels are ADPCM channels and two FM channels went missing.\n"
+#~ "this one is in Extended Channel mode, which turns the second FM channel into four operators with independent notes/frequencies.\n"
 #~ "this one includes CSM mode control for special effects on Channel 2."
 #~ msgstr ""
-#~ "esse chip foi usado no Neo Geo, placa de fliperama e console de videogame "
-#~ "da SNK.\n"
-#~ "é como o OPNA mas os canais de bateria são canais de ADPCM e dois canais "
-#~ "de FM foram removidos.\n"
-#~ "esse está em modo de Canal Estendido, que transforma o segundo canal FM "
-#~ "em quatro operadores com notas/frequências independentes.\n"
+#~ "esse chip foi usado no Neo Geo, placa de fliperama e console de videogame da SNK.\n"
+#~ "é como o OPNA mas os canais de bateria são canais de ADPCM e dois canais de FM foram removidos.\n"
+#~ "esse está em modo de Canal Estendido, que transforma o segundo canal FM em quatro operadores com notas/frequências independentes.\n"
 #~ "esse inclui controle do modo CSM para efeitos especiais no Canal 2."
 
 #~ msgid "11xx: Select waveform (local)"
@@ -23160,21 +23550,11 @@ msgstr "Máx."
 #~ msgstr "11xx: Definir frequência (valor do registrador, 0-3E)"
 
 #~ msgid ""
-#~ "first Ensoniq chip used in their synths and Apple IIGS computer. Has 32 "
-#~ "hard-panned 8-bit wavetable/sample channels, can do oscillator sync (like "
-#~ "SID) and amplitude modulation. Can have up to 128 KiB (2 banks of 64 KiB) "
-#~ "of memory for wavetables/samples.\n"
-#~ "As Robert Yannes (SID chip creator) said, it's more or less what SID chip "
-#~ "could be if he was given enough time for its development."
+#~ "first Ensoniq chip used in their synths and Apple IIGS computer. Has 32 hard-panned 8-bit wavetable/sample channels, can do oscillator sync (like SID) and amplitude modulation. Can have up to 128 KiB (2 banks of 64 KiB) of memory for wavetables/samples.\n"
+#~ "As Robert Yannes (SID chip creator) said, it's more or less what SID chip could be if he was given enough time for its development."
 #~ msgstr ""
-#~ "o primeiro chip da Ensoniq utilizado em seus sintetizadores e no "
-#~ "computador Apple IIGS. Contém 32 canais de sample/wavetable 8-bit com "
-#~ "balanço binário, é capaz de sincronizar osciladores (como o SID) e "
-#~ "realizar modulação de amplitude. Pode endereçar até 128 KiB (2 bancos de "
-#~ "64 KiB) de memória para wavetables/samples.\n"
-#~ "Como Robert Yannes (criador do chip SID) disse, é mais ou menos o que o "
-#~ "chip SID poderia ter sido se ele tivesse tido tempo suficiente para o seu "
-#~ "desenvolvimento."
+#~ "o primeiro chip da Ensoniq utilizado em seus sintetizadores e no computador Apple IIGS. Contém 32 canais de sample/wavetable 8-bit com balanço binário, é capaz de sincronizar osciladores (como o SID) e realizar modulação de amplitude. Pode endereçar até 128 KiB (2 bancos de 64 KiB) de memória para wavetables/samples.\n"
+#~ "Como Robert Yannes (criador do chip SID) disse, é mais ou menos o que o chip SID poderia ter sido se ele tivesse tido tempo suficiente para o seu desenvolvimento."
 
 #~ msgid "11xx: Set number of enabled oscillators (2-1F)"
 #~ msgstr "11xx: Definir número de osciladores habilitados (2-1F)"
@@ -23195,14 +23575,14 @@ msgstr "Máx."
 
 #~ msgid ""
 #~ "this chip was featured in the Enterprise 128 computer. it is similar to "
-#~ "POKEY, but with stereo output, more features and frequency precision and "
-#~ "the ability to turn left or right (or both) channel into a 6-bit DAC for "
-#~ "sample playback."
+#~ "POKEY, but with stereo output, more features and frequency precision and the"
+#~ " ability to turn left or right (or both) channel into a 6-bit DAC for sample"
+#~ " playback."
 #~ msgstr ""
 #~ "esse chip foi utilizado no computador Enterprise 128. ele é similar ao "
-#~ "POKEY, mas com saída estéreo, mais recursos, mais precisão de frequência "
-#~ "e com a possibilidade de transformar o canal esquerdo, direito ou ambos "
-#~ "em um DAC 6-bit para reprodução de samples."
+#~ "POKEY, mas com saída estéreo, mais recursos, mais precisão de frequência e "
+#~ "com a possibilidade de transformar o canal esquerdo, direito ou ambos em um "
+#~ "DAC 6-bit para reprodução de samples."
 
 #~ msgid ""
 #~ "a fictional sound chip by LTVA. like SID, but with many of its problems "
@@ -23210,24 +23590,23 @@ msgstr "Máx."
 #~ "tonal noise, filter and volume per channel."
 #~ msgstr ""
 #~ "um chip de som fictício por LTVA. como o SID, mas com muitos de seus "
-#~ "problemas consertados. também possui recursos estendidos como mais modos "
-#~ "de mistura de formas de onda, ruído tonal, filtro e volume por canal."
+#~ "problemas consertados. também possui recursos estendidos como mais modos de "
+#~ "mistura de formas de onda, ruído tonal, filtro e volume por canal."
 
 #~ msgid ""
 #~ "a fictional sound chip by Euly. similar to Ricoh 2A03, but all the duty "
-#~ "cycles are different, noise has 32 pitches instead of 16 and you have "
-#~ "four hard-coded waveforms on triangle channel."
+#~ "cycles are different, noise has 32 pitches instead of 16 and you have four "
+#~ "hard-coded waveforms on triangle channel."
 #~ msgstr ""
-#~ "um chip de som fictício por Euly. similar ao Ricoh 2A03, mas todos os "
-#~ "ciclos de trabalho são diferentes, o ruído tem 32 tons ao invés de 16 e "
-#~ "você possui 4 formas de onda predefinidas no lugar do canal de triângulo."
+#~ "um chip de som fictício por Euly. similar ao Ricoh 2A03, mas todos os ciclos"
+#~ " de trabalho são diferentes, o ruído tem 32 tons ao invés de 16 e você "
+#~ "possui 4 formas de onda predefinidas no lugar do canal de triângulo."
 
 #~ msgid ""
-#~ "12xx: Set duty cycle/noise mode (pulse: 0 to 3; noise: 0 or 1, wave: 0 to "
-#~ "3)"
+#~ "12xx: Set duty cycle/noise mode (pulse: 0 to 3; noise: 0 or 1, wave: 0 to 3)"
 #~ msgstr ""
-#~ "12xx: Definir ciclo de trabalho/modo de ruído/onda (pulso: 0 a 3; ruído: "
-#~ "0 ou 1, onda: 0 a 3)"
+#~ "12xx: Definir ciclo de trabalho/modo de ruído/onda (pulso: 0 a 3; ruído: 0 "
+#~ "ou 1, onda: 0 a 3)"
 
 #~ msgid "19xx: Set wave linear counter (0 to 7F; 80 and higher halt)"
 #~ msgstr ""
@@ -23235,8 +23614,8 @@ msgstr "Máx."
 #~ "superiores interrompem)"
 
 #~ msgid ""
-#~ "additional PCM FIFO channels in Game Boy Advance driven by software "
-#~ "mixing to provide up to sixteen sample channels."
+#~ "additional PCM FIFO channels in Game Boy Advance driven by software mixing "
+#~ "to provide up to sixteen sample channels."
 #~ msgstr ""
 #~ "canais PCM FIFO adicionais no Game Boy Advance controlados por mixing em "
 #~ "software para prover até 16 canais de sample."

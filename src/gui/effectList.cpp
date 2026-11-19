@@ -18,6 +18,11 @@ void FurnaceGUI::drawEffectList() {
       ImGui::TextWrapped(_("Chip at cursor: %s"),e->getSystemName(e->song.sysOfChan[cursor.xCoarse]));
       ImGui::PopTextWrapPos();
     }
+    if (rgPanelsOn()) {
+      ImGui::PushStyleColor(ImGuiCol_Text,ImGui::GetStyle().Colors[ImGuiCol_TextDisabled]);
+      ImGui::TextWrapped("%s",_("Tap an effect column in the pattern, then tap an effect here to write it."));
+      ImGui::PopStyleColor();
+    }
     if (ImGui::InputTextWithHint("##effectsSearch",_("Search..."),effectSearch.InputBuf,IM_ARRAYSIZE(effectSearch.InputBuf)))
       effectSearch.Build();
     ImGui::SameLine();
@@ -78,6 +83,13 @@ void FurnaceGUI::drawEffectList() {
         if (effectSearch.PassFilter(name) && effectsShow[fxColors[i]-GUI_COLOR_PATTERN_EFFECT_INVALID]) {
           ImGui::TableNextRow();
           ImGui::TableNextColumn();
+          // Web (celular): tocar no efeito escreve ele na coluna de efeito onde está o cursor
+          if (rgPanelsOn()) {
+            if (ImGui::Selectable(fmt::sprintf("##rgFx%d",i).c_str(),false,ImGuiSelectableFlags_SpanAllColumns)) {
+              if (ImGui::GetIO().MouseDragMaxDistanceSqr[ImGuiMouseButton_Left]<=ImGui::GetIO().ConfigInertialScrollToleranceSqr) rgPickEffect(i);
+            }
+            ImGui::SameLine(0.0f,0.0f);
+          }
           ImGui::PushFont(patFont);
           ImGui::PushStyleColor(ImGuiCol_Text,uiColors[fxColors[i]]);
           ImGui::Text("%c%c%c%c",name[0],name[1],name[2],name[3]);
