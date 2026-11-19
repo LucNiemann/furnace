@@ -1329,10 +1329,19 @@ bool FurnaceGUI::rgPanelsOn() {
   return rgInited && mobileUI;
 }
 
+// Web (PC e celular): a Lista de Efeitos escreve o efeito clicado na pattern
+bool FurnaceGUI::rgEffectPickOn() {
+#ifdef __EMSCRIPTEN__
+  return true;
+#else
+  return false;
+#endif
+}
+
 // efeito escolhido na Lista de Efeitos: escreve na coluna de efeito do cursor e volta para a sequência
 void FurnaceGUI::rgPickEffect(int fx) {
   if (cursor.xFine<DIV_PAT_FX(0)) {
-    showError(_("Tap an effect column in the pattern, then tap an effect here to write it."));
+    showError((mobileUI?_("Tap an effect column in the pattern, then tap an effect here to write it."):_("Click an effect column in the pattern, then click an effect here to write it.")));
     return;
   }
   int n=(cursor.xFine-DIV_PAT_FX(0))>>1;
@@ -1340,9 +1349,15 @@ void FurnaceGUI::rgPickEffect(int fx) {
   cursor.xFine=DIV_PAT_FXVAL(n);
   selStart=cursor; selEnd=cursor;
   curNibble=0;
-  rgActive=-1;
-  rgPianoOn=true;
-  rgPanelsSync();
+  if (rgPanelsOn()) {
+    // celular: volta para a pattern com o teclado de números para o valor
+    rgActive=-1;
+    rgPianoOn=true;
+    rgPanelsSync();
+  } else {
+    // PC: o foco volta para a pattern, pronto para digitar o valor
+    nextWindow=GUI_WINDOW_PATTERN;
+  }
 }
 
 // sai do modo de janelas (modo computador): as janelas voltam a ficar como estavam

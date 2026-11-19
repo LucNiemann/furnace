@@ -1454,10 +1454,10 @@ void FurnaceGUI::drawPattern() {
             r.w=inactiveV.w;
             return ImGui::GetColorU32(r);
           };
-          ImU32 emptyIns=emptyTint(uiColors[GUI_COLOR_PATTERN_INS],0.45f);
-          ImU32 emptyVol=emptyTint(uiColors[GUI_COLOR_PATTERN_VOLUME_MAX],0.45f);
-          ImU32 emptyFx=emptyTint(uiColors[GUI_COLOR_PATTERN_EFFECT_PITCH],0.45f);
-          ImU32 emptyFxVal=emptyTint(uiColors[GUI_COLOR_PATTERN_EFFECT_PANNING],0.30f);
+          ImU32 emptyIns=emptyTint(uiColors[GUI_COLOR_PATTERN_INS],0.75f);
+          ImU32 emptyVol=emptyTint(uiColors[GUI_COLOR_PATTERN_VOLUME_MAX],0.75f);
+          ImU32 emptyFx=emptyTint(uiColors[GUI_COLOR_PATTERN_EFFECT_PITCH],0.75f);
+          ImU32 emptyFxVal=emptyTint(uiColors[GUI_COLOR_PATTERN_EFFECT_PANNING],0.60f);
 
           // instrument
           if (e->curSubSong->chanCollapse[i]<3) {

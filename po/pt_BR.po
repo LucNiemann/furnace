@@ -23784,3 +23784,6 @@ msgstr "este instrumento foi feito numa versão mais nova do Furnace!"
 
 #~ msgid "WA"
 #~ msgstr "ON"
+
+msgid "Click an effect column in the pattern, then click an effect here to write it."
+msgstr "Clique numa coluna de efeito na sequência e depois clique num efeito aqui para escrever ele."
