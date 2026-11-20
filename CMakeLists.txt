@@ -914,6 +914,7 @@ src/engine/platform/dave.cpp
 src/engine/platform/gbadma.cpp
 src/engine/platform/gbaminmod.cpp
 src/engine/platform/nds.cpp
+src/engine/platform/psx.cpp
 src/engine/platform/bifurcator.cpp
 src/engine/platform/klattsch.cpp
 src/engine/platform/sid2.cpp
@@ -928,6 +929,7 @@ src/engine/export/sapr.cpp
 src/engine/export/rgexport.cpp
 src/engine/export/nsf.cpp
 src/engine/export/spc.cpp
+src/engine/export/psf.cpp
 src/engine/export/tiuna.cpp
 src/engine/export/zsm.cpp
 src/engine/export/ipod.cpp

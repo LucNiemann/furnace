@@ -170,4 +170,17 @@ void DivEngine::registerROMExports() {
     },
     false, DIV_REQPOL_LAX
   );
+
+  romExportDefs[DIV_ROM_PSF]=new DivROMExportDef(
+    "PlayStation PSF", "Registro Gamer",
+    "PSF (PlayStation Sound Format) export.\n"
+    "plays on any PSF player (Highly Experimental, foobar2000, etc.).\n"
+    "the samples go to the 512KB of SPU RAM; the song to the 2MB of main RAM.\n"
+    "register dump-based (the song is recorded tick by tick and compressed).",
+    "PSF files", ".psf",
+    {
+      DIV_SYSTEM_PSX
+    },
+    false, DIV_REQPOL_LAX
+  );
 }

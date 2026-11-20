@@ -2720,6 +2720,41 @@ void DivEngine::registerSystems() {
     }
   );
 
+  // Registro Gamer: file ID 0x52 is not used by upstream Furnace
+  sysDefs[DIV_SYSTEM_PSX]=new DivSysDef(
+    _("Sony PlayStation SPU"), NULL, 0x52, 0, 24, 24, 24,
+    false, true, 0, false, (1U<<DIV_SAMPLE_DEPTH_16BIT), 0, 0,
+    _("the sound processor of the PlayStation: 24 voices of ADPCM samples with envelopes, in 512KB of sound RAM."),
+    DivChanDefFunc({
+      DivChanDef(_("Voice 1"), "1", DIV_CH_PCM, DIV_INS_AMIGA),
+      DivChanDef(_("Voice 2"), "2", DIV_CH_PCM, DIV_INS_AMIGA),
+      DivChanDef(_("Voice 3"), "3", DIV_CH_PCM, DIV_INS_AMIGA),
+      DivChanDef(_("Voice 4"), "4", DIV_CH_PCM, DIV_INS_AMIGA),
+      DivChanDef(_("Voice 5"), "5", DIV_CH_PCM, DIV_INS_AMIGA),
+      DivChanDef(_("Voice 6"), "6", DIV_CH_PCM, DIV_INS_AMIGA),
+      DivChanDef(_("Voice 7"), "7", DIV_CH_PCM, DIV_INS_AMIGA),
+      DivChanDef(_("Voice 8"), "8", DIV_CH_PCM, DIV_INS_AMIGA),
+      DivChanDef(_("Voice 9"), "9", DIV_CH_PCM, DIV_INS_AMIGA),
+      DivChanDef(_("Voice 10"), "10", DIV_CH_PCM, DIV_INS_AMIGA),
+      DivChanDef(_("Voice 11"), "11", DIV_CH_PCM, DIV_INS_AMIGA),
+      DivChanDef(_("Voice 12"), "12", DIV_CH_PCM, DIV_INS_AMIGA),
+      DivChanDef(_("Voice 13"), "13", DIV_CH_PCM, DIV_INS_AMIGA),
+      DivChanDef(_("Voice 14"), "14", DIV_CH_PCM, DIV_INS_AMIGA),
+      DivChanDef(_("Voice 15"), "15", DIV_CH_PCM, DIV_INS_AMIGA),
+      DivChanDef(_("Voice 16"), "16", DIV_CH_PCM, DIV_INS_AMIGA),
+      DivChanDef(_("Voice 17"), "17", DIV_CH_PCM, DIV_INS_AMIGA),
+      DivChanDef(_("Voice 18"), "18", DIV_CH_PCM, DIV_INS_AMIGA),
+      DivChanDef(_("Voice 19"), "19", DIV_CH_PCM, DIV_INS_AMIGA),
+      DivChanDef(_("Voice 20"), "20", DIV_CH_PCM, DIV_INS_AMIGA),
+      DivChanDef(_("Voice 21"), "21", DIV_CH_PCM, DIV_INS_AMIGA),
+      DivChanDef(_("Voice 22"), "22", DIV_CH_PCM, DIV_INS_AMIGA),
+      DivChanDef(_("Voice 23"), "23", DIV_CH_PCM, DIV_INS_AMIGA),
+      DivChanDef(_("Voice 24"), "24", DIV_CH_PCM, DIV_INS_AMIGA)
+    }),
+    {},
+    {}
+  );
+
   sysDefs[DIV_SYSTEM_5E01]=new DivSysDef(
     _("5E01"), NULL, 0xf1, 0, 5, 5, 5,
     false, true, 0x161, false, (1U<<DIV_SAMPLE_DEPTH_1BIT_DPCM)|(1U<<DIV_SAMPLE_DEPTH_8BIT), 0, 0,

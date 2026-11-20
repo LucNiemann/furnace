@@ -27,6 +27,7 @@
 #include "export/grub.h"
 #include "export/nsf.h"
 #include "export/spc.h"
+#include "export/psf.h"
 
 DivROMExport* DivEngine::buildROM(DivROMExportOptions sys) {
   DivROMExport* exporter=NULL;
@@ -54,6 +55,9 @@ DivROMExport* DivEngine::buildROM(DivROMExportOptions sys) {
       break;
     case DIV_ROM_SPC:
       exporter=new DivExportSPC;
+      break;
+    case DIV_ROM_PSF:
+      exporter=new DivExportPSF;
       break;
     default:
       exporter=new DivROMExport;

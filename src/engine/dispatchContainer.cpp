@@ -90,6 +90,7 @@
 #include "platform/powernoise.h"
 #include "platform/dave.h"
 #include "platform/nds.h"
+#include "platform/psx.h"
 #include "platform/bifurcator.h"
 #include "platform/klattsch.h"
 #include "platform/sid2.h"
@@ -761,6 +762,9 @@ void DivDispatchContainer::init(DivSystem sys, DivEngine* eng, int chanCount, do
       break;
     case DIV_SYSTEM_NDS:
       dispatch=new DivPlatformNDS;
+      break;
+    case DIV_SYSTEM_PSX:
+      dispatch=new DivPlatformPSX;
       break;
     case DIV_SYSTEM_5E01:
       dispatch=new DivPlatformNES;

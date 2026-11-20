@@ -123,7 +123,7 @@ const unsigned char* DivExportRG::sampleMem(int sys, int index, size_t& len) {
   return (const unsigned char*)d->getSampleMem(index);
 }
 
-std::vector<unsigned char> DivExportRG::pack(const std::vector<std::vector<unsigned char>>& tok, int loopTok, unsigned int base, int maxDepth, int& loopOut) {
+std::vector<unsigned char> DivExportRG::pack(const std::vector<std::vector<unsigned char>>& tok, int loopTok, unsigned int base, int maxDepth, int& loopOut, int addrBytes) {
   size_t n=tok.size();
   // give each distinct command a number
   std::vector<int> id(n), sz(n);
@@ -198,6 +198,7 @@ std::vector<unsigned char> DivExportRG::pack(const std::vector<std::vector<unsig
       out.push_back(0xe0);
       out.push_back(addr&0xff);
       out.push_back((addr>>8)&0xff);
+      if (addrBytes>2) out.push_back((addr>>16)&0xff);
       out.push_back(span&0xff);
       out.push_back(span>>8);
       depthAt[i]=bestDepth;
