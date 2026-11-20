@@ -157,4 +157,17 @@ void DivEngine::registerROMExports() {
     },
     false, DIV_REQPOL_LAX
   );
+
+  romExportDefs[DIV_ROM_SPC]=new DivROMExportDef(
+    "SNES SPC", "Registro Gamer",
+    "SPC (SNES sound RAM snapshot) export.\n"
+    "plays on any SPC player and on real hardware.\n"
+    "the samples and the song must fit in the 64KB of sound RAM.\n"
+    "register dump-based (the song is recorded tick by tick and compressed).",
+    "SPC files", ".spc",
+    {
+      DIV_SYSTEM_SNES
+    },
+    false, DIV_REQPOL_LAX
+  );
 }

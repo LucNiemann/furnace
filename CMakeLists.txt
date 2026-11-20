@@ -927,6 +927,7 @@ src/engine/export/amigaValidation.cpp
 src/engine/export/sapr.cpp
 src/engine/export/rgexport.cpp
 src/engine/export/nsf.cpp
+src/engine/export/spc.cpp
 src/engine/export/tiuna.cpp
 src/engine/export/zsm.cpp
 src/engine/export/ipod.cpp

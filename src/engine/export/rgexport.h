@@ -55,8 +55,15 @@ class DivExportRG: public DivROMExport {
     void fail(const String& why);
     // plays the song and records the register writes of the given systems
     bool capture(const std::vector<int>& sys);
+    // dispatch of a system
+    DivDispatch* dispatchOf(int sys);
     // sample memory of a system (after capture)
     const unsigned char* sampleMem(int sys, int index, size_t& len);
+    // compresses a list of player commands: repeated runs become $E0 lo hi len_lo len_hi,
+    // "play len bytes found at address hi:lo, then come back" (nested up to maxDepth levels).
+    // base: address where the result will be loaded. loopTok: command where the loop starts;
+    // its offset in the result goes to loopOut.
+    std::vector<unsigned char> pack(const std::vector<std::vector<unsigned char>>& tok, int loopTok, unsigned int base, int maxDepth, int& loopOut);
     // runs run() in a thread (or directly in the browser, which has no threads here)
     void start();
   public:

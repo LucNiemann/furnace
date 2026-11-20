@@ -26,6 +26,7 @@
 #include "export/ipod.h"
 #include "export/grub.h"
 #include "export/nsf.h"
+#include "export/spc.h"
 
 DivROMExport* DivEngine::buildROM(DivROMExportOptions sys) {
   DivROMExport* exporter=NULL;
@@ -50,6 +51,9 @@ DivROMExport* DivEngine::buildROM(DivROMExportOptions sys) {
       break;
     case DIV_ROM_NSF:
       exporter=new DivExportNSF;
+      break;
+    case DIV_ROM_SPC:
+      exporter=new DivExportSPC;
       break;
     default:
       exporter=new DivROMExport;

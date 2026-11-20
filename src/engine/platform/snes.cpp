@@ -243,6 +243,8 @@ void DivPlatformSNES::tick(bool sysTick) {
         sampleMem[tabAddr+1]=start>>8;
         sampleMem[tabAddr+2]=loop&0xff;
         sampleMem[tabAddr+3]=loop>>8;
+        // Registro Gamer: the sample directory lives in the SPC700 RAM; log it for the SPC export
+        if (dumpWrites) for (int k=0; k<4; k++) addWrite(0x10000+tabAddr+k,(unsigned char)sampleMem[tabAddr+k]);
         kon|=(1<<i);
         koff|=(1<<i);
         chan[i].keyOn=false;
@@ -637,6 +639,11 @@ void DivPlatformSNES::updateWave(int ch) {
     }
   }
   sampleMem[pos-9]=0xb3; // mark loop
+  // Registro Gamer: wavetables are written to the SPC700 RAM; log them for the SPC export
+  if (dumpWrites) {
+    unsigned short start=waveTableAddr(ch);
+    for (unsigned short k=start; k<pos; k++) addWrite(0x10000+k,(unsigned char)sampleMem[k]);
+  }
 }
 
 void DivPlatformSNES::writeOutVol(int ch) {

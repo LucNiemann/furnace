@@ -20,6 +20,8 @@
 #include "rgexport.h"
 #include "../engine.h"
 #include "../ta-log.h"
+#include <map>
+#include <unordered_map>
 
 // a song that never ends is cut after this many ticks (1 hour at 60Hz)
 #define RG_MAX_TICKS (60*60*60)
@@ -111,10 +113,105 @@ bool DivExportRG::capture(const std::vector<int>& sys) {
   return ok;
 }
 
+DivDispatch* DivExportRG::dispatchOf(int sys) {
+  return e->disCont[sys].dispatch;
+}
+
 const unsigned char* DivExportRG::sampleMem(int sys, int index, size_t& len) {
   DivDispatch* d=e->disCont[sys].dispatch;
   len=d->getSampleMemUsage(index);
   return (const unsigned char*)d->getSampleMem(index);
+}
+
+std::vector<unsigned char> DivExportRG::pack(const std::vector<std::vector<unsigned char>>& tok, int loopTok, unsigned int base, int maxDepth, int& loopOut) {
+  size_t n=tok.size();
+  // give each distinct command a number
+  std::vector<int> id(n), sz(n);
+  {
+    std::map<std::vector<unsigned char>,int> ids;
+    for (size_t i=0; i<n; i++) {
+      std::map<std::vector<unsigned char>,int>::iterator it=ids.find(tok[i]);
+      if (it==ids.end()) {
+        int nid=(int)ids.size();
+        ids[tok[i]]=nid;
+        id[i]=nid;
+      } else {
+        id[i]=it->second;
+      }
+      sz[i]=tok[i].size();
+    }
+  }
+  // boundary[r]: offset in the output where command r starts an item (-1: inside an item)
+  // depthAt[r]: nesting depth of the item starting at r
+  std::vector<int> boundary(n+1,-1), depthAt(n+1,0), itemEnd(n+1,0);
+  std::unordered_map<uint64_t,std::vector<int>> seen;
+  auto keyOf=[&](size_t i) -> uint64_t {
+    uint64_t a=(uint64_t)id[i];
+    uint64_t b=(i+1<n)?(uint64_t)id[i+1]:0xffffffffULL;
+    return (a<<32)^b;
+  };
+  std::vector<unsigned char> out;
+  loopOut=-1;
+  size_t i=0;
+  long long budget=400000000LL;
+  while (i<n) {
+    boundary[i]=(int)out.size();
+    if ((int)i==loopTok) loopOut=(int)out.size();
+    int bestBytes=0, bestK=0, bestJ=-1, bestDepth=0;
+    bool isEnd=(tok[i].size()==1 && tok[i][0]==0xff);
+    if (!isEnd && budget>0) {
+      std::unordered_map<uint64_t,std::vector<int>>::iterator it=seen.find(keyOf(i));
+      if (it!=seen.end()) {
+        std::vector<int>& cand=it->second;
+        int tries=0;
+        for (int ci=(int)cand.size()-1; ci>=0 && tries<32; ci--, tries++) {
+          int j=cand[ci];
+          int k=0, raw=0, depth=0;
+          while (i+k<n && j+k<(int)i) {
+            if (k>0 && (int)(i+k)==loopTok) break;
+            if (id[j+k]!=id[i+k]) break;
+            if (tok[i+k].size()==1 && tok[i+k][0]==0xff) break;
+            // whole items only: j+k must start an item, and the item must end inside the match
+            if (boundary[j+k]>=0) {
+              if (depthAt[j+k]>depth) depth=depthAt[j+k];
+            }
+            raw+=sz[i+k];
+            k++;
+            budget--;
+            if (boundary[j+k]>=0 || j+k==(int)i) {
+              int span=((j+k==(int)i)?(int)out.size():boundary[j+k])-boundary[j];
+              if (span>65535) break;
+              if (raw>bestBytes && depth+1<=maxDepth) {
+                bestBytes=raw;
+                bestK=k;
+                bestJ=j;
+                bestDepth=depth+1;
+              }
+            }
+          }
+        }
+      }
+    }
+    if (bestBytes>=8) {
+      unsigned int addr=base+boundary[bestJ];
+      int span=((bestJ+bestK==(int)i)?(int)out.size():boundary[bestJ+bestK])-boundary[bestJ];
+      out.push_back(0xe0);
+      out.push_back(addr&0xff);
+      out.push_back((addr>>8)&0xff);
+      out.push_back(span&0xff);
+      out.push_back(span>>8);
+      depthAt[i]=bestDepth;
+      seen[keyOf(i)].push_back(i);
+      i+=bestK;
+    } else {
+      out.insert(out.end(),tok[i].begin(),tok[i].end());
+      depthAt[i]=0;
+      seen[keyOf(i)].push_back(i);
+      i++;
+    }
+  }
+  boundary[n]=(int)out.size();
+  return out;
 }
 
 void DivExportRG::start() {
