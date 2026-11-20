@@ -34,6 +34,8 @@ enum DivROMExportOptions {
   DIV_ROM_SAP_R,
   DIV_ROM_IPOD,
   DIV_ROM_GRUB,
+  // Registro Gamer
+  DIV_ROM_NSF,
 
   DIV_ROM_MAX
 };

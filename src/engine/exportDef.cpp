@@ -142,4 +142,19 @@ void DivEngine::registerROMExports() {
     },
     false, DIV_REQPOL_ANY
   );
+
+  // Registro Gamer: formatos originais dos consoles
+  romExportDefs[DIV_ROM_NSF]=new DivROMExportDef(
+    "NES NSF", "Registro Gamer",
+    "NSF (NES Sound Format) export.\n"
+    "plays on any NSF player and on real hardware.\n"
+    "supports the NES APU with DPCM and the expansion chips\n"
+    "FDS, VRC6, VRC7, Namco 163 and MMC5.\n"
+    "register dump-based (the song is recorded tick by tick).",
+    "NSF files", ".nsf",
+    {
+      DIV_SYSTEM_NES, DIV_SYSTEM_5E01, DIV_SYSTEM_FDS, DIV_SYSTEM_VRC6, DIV_SYSTEM_VRC7, DIV_SYSTEM_N163, DIV_SYSTEM_MMC5
+    },
+    false, DIV_REQPOL_LAX
+  );
 }
