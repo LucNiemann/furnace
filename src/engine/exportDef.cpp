@@ -195,4 +195,17 @@ void DivEngine::registerROMExports() {
     },
     false, DIV_REQPOL_LAX
   );
+
+  romExportDefs[DIV_ROM_SID]=new DivROMExportDef(
+    "Commodore 64 SID", "Registro Gamer",
+    "SID (PSID) export for the Commodore 64.\n"
+    "plays on any SID player (sidplayfp, foobar2000, etc.) and on a real C64.\n"
+    "up to 3 SID chips; the song must fit in the C64's memory.\n"
+    "register dump-based (the song is recorded tick by tick and compressed).",
+    "SID files", ".sid",
+    {
+      DIV_SYSTEM_C64_6581, DIV_SYSTEM_C64_8580
+    },
+    false, DIV_REQPOL_LAX
+  );
 }

@@ -23836,3 +23836,12 @@ msgstr "esta música não tem chip de Game Boy"
 
 msgid "the song is too big for a GBS (%d KB of the 4080 KB limit)"
 msgstr "a música é grande demais para um GBS (%d KB do limite de 4080 KB)"
+
+msgid "SID (PSID) export for the Commodore 64.\nplays on any SID player (sidplayfp, foobar2000, etc.) and on a real C64.\nup to 3 SID chips; the song must fit in the C64's memory.\nregister dump-based (the song is recorded tick by tick and compressed)."
+msgstr "exportação SID (PSID) do Commodore 64.\ntoca em qualquer player de SID (sidplayfp, foobar2000 etc.) e num C64 de verdade.\naté 3 chips SID; a música precisa caber na memória do C64.\nfeita a partir das escritas nos registradores (a música é gravada tique a tique e comprimida)."
+
+msgid "no SID chip in this song"
+msgstr "esta música não tem chip SID"
+
+msgid "the song does not fit in the C64's memory: the log needs %d bytes but only %d are free"
+msgstr "a música não cabe na memória do C64: o registro precisa de %d bytes, mas só há %d livres"
