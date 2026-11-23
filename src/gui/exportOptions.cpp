@@ -481,9 +481,9 @@ void FurnaceGUI::drawExportROM(bool onWindow) {
   }
 
   if (def!=NULL) {
-    ImGui::Text("by %s",def->author);
+    ImGui::Text(_("by %s"),def->author);
 
-    ImGui::TextWrapped("%s",def->description);
+    ImGui::TextWrapped("%s",_(def->description));
   }
 
   ImGui::Separator();

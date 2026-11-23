@@ -38,6 +38,7 @@ enum DivROMExportOptions {
   DIV_ROM_NSF,
   DIV_ROM_SPC,
   DIV_ROM_PSF,
+  DIV_ROM_GBS,
 
   DIV_ROM_MAX
 };

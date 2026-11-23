@@ -183,4 +183,16 @@ void DivEngine::registerROMExports() {
     },
     false, DIV_REQPOL_LAX
   );
+
+  romExportDefs[DIV_ROM_GBS]=new DivROMExportDef(
+    "Game Boy GBS", "Registro Gamer",
+    "GBS (Game Boy Sound System) export.\n"
+    "plays on any GBS player and on real hardware.\n"
+    "register dump-based (the song is recorded tick by tick).",
+    "GBS files", ".gbs",
+    {
+      DIV_SYSTEM_GB
+    },
+    false, DIV_REQPOL_LAX
+  );
 }

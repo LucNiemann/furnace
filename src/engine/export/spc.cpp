@@ -76,7 +76,7 @@ void DivExportSPC::run() {
     }
   }
   if (sysSNES<0) {
-    fail("no SNES chip in this song");
+    fail(_("no SNES chip in this song"));
     return;
   }
   std::vector<int> sys;
@@ -181,7 +181,7 @@ void DivExportSPC::run() {
   size_t cap=(freeEnd>dataStart)?(freeEnd-dataStart):0;
   logAppendf("samples: %d bytes; log: %d commands -> %d bytes (%d bytes free)",(int)smpLen,(int)tok.size(),(int)out.size(),(int)cap);
   if (out.size()>cap) {
-    fail(fmt::sprintf("the song does not fit in the SNES sound RAM: the log needs %d bytes but only %d are free after the samples%s. try shorter samples or a shorter song",(int)out.size(),(int)cap,maxEDL?" and the echo buffer":""));
+    fail(fmt::sprintf(_("the song does not fit in the SNES sound RAM: the log needs %d bytes but only %d are free after the samples and the echo buffer. try shorter samples or a shorter song"),(int)out.size(),(int)cap));
     return;
   }
   memcpy(&ram[dataStart],out.data(),out.size());

@@ -90,7 +90,7 @@ void DivExportNSF::run() {
     sys.push_back(i);
   }
   if (sys.empty()) {
-    fail("no NES chips in this song");
+    fail(_("no NES chips in this song"));
     return;
   }
 
@@ -191,7 +191,7 @@ void DivExportNSF::run() {
   int dpcmBanks=(maxPage>=0)?(maxPage+1)*4:0;
   int totalBanks=dpcmBase+dpcmBanks;
   if (totalBanks>256) {
-    fail(fmt::sprintf("the song is too big for an NSF (%d KB of the 1024 KB limit)",totalBanks*4));
+    fail(fmt::sprintf(_("the song is too big for an NSF (%d KB of the 1024 KB limit)"),totalBanks*4));
     return;
   }
   logAppendf("log: %d bytes (%d banks), DPCM: %d bytes",(int)s.size(),logBanks,(int)dpcmLen);

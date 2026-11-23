@@ -86,7 +86,7 @@ void DivExportPSF::run() {
     }
   }
   if (sysPSX<0) {
-    fail("no PlayStation SPU in this song");
+    fail(_("no PlayStation SPU in this song"));
     return;
   }
   std::vector<int> sys;
@@ -161,7 +161,7 @@ void DivExportPSF::run() {
   while (text.size()&2047) text.push_back(0);
   logAppendf("samples: %d bytes; log: %d commands -> %d bytes",(int)smp.size(),(int)tok.size(),(int)log.size());
   if (PSX_LOAD+text.size()>PSX_LIMIT) {
-    fail(fmt::sprintf("the song does not fit in the PlayStation's 2MB of RAM (%d KB)",(int)(text.size()/1024)));
+    fail(fmt::sprintf(_("the song does not fit in the PlayStation's 2MB of RAM (%d KB)"),(int)(text.size()/1024)));
     return;
   }
   // root counter 2 runs at sysclk/8 and counts up to 65535: a long tick is split into equal parts
