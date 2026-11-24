@@ -835,6 +835,7 @@ src/engine/pattern.cpp
 src/engine/pitchTable.cpp
 src/engine/playback.cpp
 src/engine/sample.cpp
+src/engine/rgsampletools.cpp
 src/engine/song.cpp
 src/engine/sysDef.cpp
 src/engine/wavetable.cpp

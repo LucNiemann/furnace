@@ -19,6 +19,8 @@
 
 #define _USE_MATH_DEFINES
 #include "gui.h"
+#include "../engine/rgsampletools.h"
+#include <functional>
 #include <imgui.h>
 #include <imgui_internal.h>
 #include <math.h>
@@ -1414,6 +1416,94 @@ void FurnaceGUI::drawSampleEdit() {
       }
       if (ImGui::IsItemHovered()) {
         ImGui::SetTooltip(_("Signed/unsigned exchange"));
+      }
+      sameLineMaybe();
+      // Registro Gamer: tools in the spirit of OpenMPT's sample editor
+      if (ImGui::Button(ICON_FA_WRENCH "##SRGTools")) {
+        rgToolPitch=-1.0;
+        ImGui::OpenPopup("SRGToolsOpt");
+      }
+      if (ImGui::IsItemHovered()) {
+        ImGui::SetTooltip(_("More tools (OpenMPT style)"));
+      }
+      if (ImGui::BeginPopup("SRGToolsOpt")) {
+        auto rgApply=[this,sample](std::function<bool(DivSample*,unsigned int,unsigned int)> op) {
+          sample->prepareUndo(true);
+          e->lockEngine([this,sample,op]() {
+            SAMPLE_OP_BEGIN;
+            op(sample,start,end);
+            updateSampleTex=true;
+            notifySampleChange=true;
+            e->renderSamples(curSample);
+          });
+          MARK_MODIFIED;
+        };
+        ImGui::TextUnformatted(_("selection (or the whole sample):"));
+        if (ImGui::Button(_("Remove DC offset"))) {
+          rgApply([](DivSample* sm, unsigned int a, unsigned int b) { return rgSampleRemoveDC(sm,a,b); });
+        }
+        if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s",_("centers the waveform on zero (removes the constant offset that causes clicks)."));
+        if (ImGui::Button(_("Remove clicks at the edges"))) {
+          int len=rgToolDeclick;
+          rgApply([len](DivSample* sm, unsigned int a, unsigned int b) { return rgSampleDeclick(sm,a,b,len); });
+        }
+        ImGui::SameLine();
+        ImGui::SetNextItemWidth(120.0f*dpiScale);
+        if (ImGui::InputInt(_("frames##RGDeclick"),&rgToolDeclick,8,64)) {
+          if (rgToolDeclick<1) rgToolDeclick=1;
+          if (rgToolDeclick>65536) rgToolDeclick=65536;
+        }
+        ImGui::Separator();
+        ImGui::TextUnformatted(_("whole sample:"));
+        if (ImGui::Button(_("Auto-tune"))) {
+          double pitch=0;
+          int nr=rgSampleAutoTune(sample,e->song.tuning,rgToolTuneToC,&pitch);
+          rgToolPitch=pitch;
+          if (nr>0) {
+            e->lockEngine([this,sample,nr]() {
+              sample->centerRate=nr;
+              notifySampleChange=true;
+              e->renderSamples(curSample);
+            });
+            MARK_MODIFIED;
+          }
+        }
+        if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s",_("finds the pitch of the sample and changes its C-4 rate so it plays in tune."));
+        ImGui::SameLine();
+        ImGui::Checkbox(_("to C (otherwise to the nearest note)"),&rgToolTuneToC);
+        if (rgToolPitch==0) {
+          ImGui::TextUnformatted(_("no pitch found in this sample."));
+        } else if (rgToolPitch>0) {
+          ImGui::Text(_("pitch found: %.2f Hz; C-4 rate now %d Hz"),rgToolPitch,sample->centerRate);
+        }
+        ImGui::BeginDisabled(!sample->isLoopable());
+        if (ImGui::Button(_("Snap loop points to zero crossings"))) {
+          rgApply([](DivSample* sm, unsigned int, unsigned int) { return rgSampleSnapLoop(sm); });
+        }
+        ImGui::EndDisabled();
+        if (ImGui::Button(_("Time stretch"))) {
+          double f=rgToolStretch/100.0;
+          rgApply([f](DivSample* sm, unsigned int, unsigned int) { return rgSampleTimeStretch(sm,f); });
+        }
+        if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s",_("changes the length without changing the pitch."));
+        ImGui::SameLine();
+        ImGui::SetNextItemWidth(120.0f*dpiScale);
+        if (ImGui::InputFloat(_("% of the length##RGStretch"),&rgToolStretch,5.0f,25.0f,"%.1f")) {
+          if (rgToolStretch<10.0f) rgToolStretch=10.0f;
+          if (rgToolStretch>1000.0f) rgToolStretch=1000.0f;
+        }
+        if (ImGui::Button(_("Pitch shift"))) {
+          double st=rgToolSemis;
+          rgApply([st](DivSample* sm, unsigned int, unsigned int) { return rgSamplePitchShift(sm,st); });
+        }
+        if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s",_("changes the pitch without changing the length."));
+        ImGui::SameLine();
+        ImGui::SetNextItemWidth(120.0f*dpiScale);
+        if (ImGui::InputFloat(_("semitones##RGSemis"),&rgToolSemis,1.0f,12.0f,"%.2f")) {
+          if (rgToolSemis<-48.0f) rgToolSemis=-48.0f;
+          if (rgToolSemis>48.0f) rgToolSemis=48.0f;
+        }
+        ImGui::EndPopup();
       }
       sameLineMaybe();
       ImGui::Button(ICON_FUR_SAMPLE_FILTER "##SFilter");
