@@ -392,6 +392,8 @@ int DivEngine::dispatchCmd(DivCommand c) {
     }
   }
   totalCmds++;
+  // Registro Gamer: lets an exporter see the commands (module export)
+  if (rgCmdHook) rgCmdHook(c);
   // up to 2000 commands can be queued in the command queue (used by the GUI for pattern visualizer)
   if (cmdStreamEnabled && cmdStream.size()<2000) {
     cmdStream.push_back(c);

@@ -70,6 +70,7 @@ class DivPlatformPCMDAC: public DivDispatch {
 
   friend void putDispatchChip(void*,int);
   friend void putDispatchChan(void*,int,int);
+  friend class DivExportModule;
 
   public:
     void acquire(short** buf, size_t len);
