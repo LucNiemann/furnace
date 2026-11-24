@@ -35,6 +35,8 @@ enum RGModFormat {
 class DivExportModule: public DivExportRG {
   int fmt;
   void run();
+  void runFaithful();
+  void runEditable();
   public:
     DivExportModule(int f): fmt(f) {}
     ~DivExportModule() {}
