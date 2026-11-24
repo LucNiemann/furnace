@@ -20,6 +20,7 @@
 #ifndef _FILEPLAYER_H
 #define _FILEPLAYER_H
 
+#include <climits>
 #include "../ta-utils.h"
 #include "../timeutils.h"
 #include <thread>
