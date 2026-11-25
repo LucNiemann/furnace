@@ -148,10 +148,26 @@ void DivPlatformVRC6::acquireDirect(blip_buffer_t** bb, size_t len) {
   }
 }
 
+int DivPlatformVRC6::rgOutVol(int i) {
+  if (i==2) {
+    if (chan[i].rgSaw64) return rgFTVolSaw64(chan[i].vol&15,chan[i].rg.macVol,chan[i].rg.volNZ);
+    // sequência normal: volume x2 e o bit 5 vem do "duty" do instrumento
+    return (rgFTVolMul(chan[i].vol&15,chan[i].rg.macVol,chan[i].rg.volNZ)<<1)|((chan[i].duty&1)<<5);
+  }
+  return rgFTVolMul(chan[i].vol&15,chan[i].rg.macVol,chan[i].rg.volNZ);
+}
+
 void DivPlatformVRC6::tick(bool sysTick) {
   for (int i=0; i<3; i++) {
     chan[i].std.next();
-    if (chan[i].std.vol.had) {
+    if (chan[i].std.vol.had && parent->song.compatFlags.rgFamiTracker) {
+      // RG: volume como o 0CC (instrumento x canal / 15, nunca 0)
+      chan[i].rg.macVol=CLAMP(chan[i].std.vol.val,0,chan[i].rgSaw64?63:15);
+      chan[i].outVol=rgOutVol(i);
+      if (!isMuted[i] && !chan[i].pcm) {
+        chWrite(i,0,(i==2)?chan[i].outVol:((chan[i].outVol&0xf)|((chan[i].duty&7)<<4)));
+      }
+    } else if (chan[i].std.vol.had) {
       if (i==2) { // sawtooth
         chan[i].outVol=((chan[i].vol&63)*MIN(63,chan[i].std.vol.val))/63;
         if (chan[i].outVol<0) chan[i].outVol=0;
@@ -171,7 +187,8 @@ void DivPlatformVRC6::tick(bool sysTick) {
     if (NEW_ARP_STRAT) {
       chan[i].handleArp();
     } else if (chan[i].std.arp.had && !chan[i].rawFreq) {
-      if (!chan[i].inPorta) {
+      // RG: no FamiTracker cada passo da sequência de arpejo redefine o período, mesmo durante portamento
+      if (!chan[i].inPorta || parent->song.compatFlags.rgFamiTracker) {
         chan[i].baseFreq=chan[i].calcBaseFreq(parent->calcArp(chan[i].note,chan[i].std.arp.val));
       }
       chan[i].freqChanged=true;
@@ -181,9 +198,16 @@ void DivPlatformVRC6::tick(bool sysTick) {
       if ((!isMuted[i]) && (i!=2) && (!chan[i].pcm)) { // pulse
         chWrite(i,0,(chan[i].outVol&0xf)|((chan[i].duty&7)<<4));
       }
+      // RG: no dente de serra o "duty" é o bit 5 do volume
+      if (i==2 && parent->song.compatFlags.rgFamiTracker) {
+        chan[i].outVol=rgOutVol(i);
+        if (!isMuted[i]) chWrite(i,0,chan[i].outVol);
+      }
     }
     if (chan[i].std.pitch.had) {
-      if (chan[i].std.pitch.mode) {
+      if (rgFTPitchMacro(parent->song.compatFlags.rgFamiTracker,chan[i],0x1000)) {
+        // RG: pitch relativo no próprio período
+      } else if (chan[i].std.pitch.mode) {
         chan[i].pitch2+=chan[i].std.pitch.val;
         CLAMP_VAR(chan[i].pitch2,-32768,32767);
       } else {
@@ -237,7 +261,10 @@ void DivPlatformVRC6::tick(bool sysTick) {
         if (chan[i].freq>4095) chan[i].freq=4095;
         if (chan[i].freq<0) chan[i].freq=0;
       }
-      if (chan[i].keyOff) {
+      if (chan[i].keyOff && parent->song.compatFlags.rgFamiTracker && !chan[i].pcm) {
+        // RG: o 0CC não desliga o canal no corte/fim da nota: só zera o volume (a fase continua)
+        if (!isMuted[i]) chWrite(i,0,(i==2)?0:((chan[i].duty&7)<<4));
+      } else if (chan[i].keyOff) {
         chWrite(i,2,0);
       } else if (chan[i].active) {
         chWrite(i,1,chan[i].freq&0xff);
@@ -313,6 +340,15 @@ int DivPlatformVRC6::dispatch(DivCommand c) {
       chan[c.chan].active=true;
       chan[c.chan].keyOn=true;
       chan[c.chan].macroInit(parent->getIns(chan[c.chan].ins,DIV_INS_VRC6));
+      if (parent->song.compatFlags.rgFamiTracker) {
+        // RG: nota nova: volume do instrumento do começo e duty padrão (Vxx)
+        chan[c.chan].rgSaw64=(c.chan==2 && parent->getIns(chan[c.chan].ins,DIV_INS_VRC6)->type==DIV_INS_VRC6_SAW);
+        chan[c.chan].rg.macVol=chan[c.chan].rgSaw64?63:15;
+        if (c.value!=DIV_NOTE_NULL) chan[c.chan].duty=chan[c.chan].rg.defDuty;
+        chan[c.chan].outVol=rgOutVol(c.chan);
+        if (!isMuted[c.chan]) chWrite(c.chan,0,(c.chan==2)?chan[c.chan].outVol:((chan[c.chan].outVol&0xf)|((chan[c.chan].duty&7)<<4)));
+        break;
+      }
       if (!isMuted[c.chan]) {
         if (c.chan==2) { // sawtooth
           chWrite(c.chan,0,chan[c.chan].vol);
@@ -341,6 +377,17 @@ int DivPlatformVRC6::dispatch(DivCommand c) {
       }
       break;
     case DIV_CMD_VOLUME:
+      if (parent->song.compatFlags.rgFamiTracker && !chan[c.chan].pcm) {
+        // RG: recalcula a saída com a macro (o FamiTracker refaz isso todo quadro)
+        chan[c.chan].vol=c.value;
+        chan[c.chan].rg.volNZ=(c.value2!=0);
+        int nv=rgOutVol(c.chan);
+        if (nv!=chan[c.chan].outVol || !chan[c.chan].active) {
+          chan[c.chan].outVol=nv;
+          if (chan[c.chan].active && !isMuted[c.chan]) chWrite(c.chan,0,(c.chan==2)?nv:((nv&0xf)|((chan[c.chan].duty&7)<<4)));
+        }
+        break;
+      }
       if (chan[c.chan].vol!=c.value) {
         chan[c.chan].vol=c.value;
         if (!chan[c.chan].std.vol.has) {
@@ -366,6 +413,8 @@ int DivPlatformVRC6::dispatch(DivCommand c) {
       break;
     case DIV_CMD_NOTE_PORTA: {
       int destFreq=chan[c.chan].calcBaseFreq(c.value2+chan[c.chan].sampleNoteDelta);
+      // RG: no FamiTracker os slides 1xx/2xx só param no limite do registrador
+      destFreq=rgFTPortaDest(parent->song.compatFlags.rgFamiTracker,c.value2+chan[c.chan].sampleNoteDelta,destFreq,0x1000);
       bool return2=false;
       if (destFreq>chan[c.chan].baseFreq) {
         chan[c.chan].baseFreq+=c.value;
@@ -388,6 +437,13 @@ int DivPlatformVRC6::dispatch(DivCommand c) {
       break;
     }
     case DIV_CMD_STD_NOISE_MODE:
+      // RG: Vxx é o duty padrão das notas seguintes; no dente de serra é o bit 5 do volume
+      chan[c.chan].rg.defDuty=c.value;
+      if (c.chan==2 && parent->song.compatFlags.rgFamiTracker) {
+        chan[c.chan].duty=c.value;
+        chan[c.chan].outVol=rgOutVol(2);
+        if (chan[c.chan].active && !isMuted[2]) chWrite(2,0,chan[2].outVol);
+      }
       if ((c.chan!=2) && (!chan[c.chan].pcm)) { // pulse
         chan[c.chan].duty=c.value;
         if (!isMuted[c.chan]) { // pulse
@@ -409,6 +465,7 @@ int DivPlatformVRC6::dispatch(DivCommand c) {
       chan[c.chan].setPos=true;
       break;
     case DIV_CMD_LEGATO:
+      if (rgFTLegato(parent->song.compatFlags.rgFamiTracker,chan[c.chan],c,chan[c.chan].sampleNoteDelta)) break;
       chan[c.chan].baseFreq=chan[c.chan].calcBaseFreq(c.value+chan[c.chan].sampleNoteDelta+((HACKY_LEGATO_MESS)?(chan[c.chan].std.arp.val):(0)));
       chan[c.chan].freqChanged=true;
       chan[c.chan].note=c.value;
@@ -416,12 +473,19 @@ int DivPlatformVRC6::dispatch(DivCommand c) {
     case DIV_CMD_PRE_PORTA:
       if (chan[c.chan].active && c.value2) {
         if (parent->song.compatFlags.resetMacroOnPorta) chan[c.chan].macroInit(parent->getIns(chan[c.chan].ins,DIV_INS_VRC6));
+        // RG: no FamiTracker a nota com portamento também volta ao volume do instrumento e ao duty padrão
+        if (parent->song.compatFlags.rgFamiTracker) {
+          chan[c.chan].rg.macVol=chan[c.chan].rgSaw64?63:15;
+          chan[c.chan].duty=chan[c.chan].rg.defDuty;
+          chan[c.chan].outVol=rgOutVol(c.chan);
+        }
       }
-      if (!chan[c.chan].inPorta && c.value && !parent->song.compatFlags.brokenPortaArp && chan[c.chan].std.arp.will && !NEW_ARP_STRAT) chan[c.chan].baseFreq=chan[c.chan].calcBaseFreq(chan[c.chan].note);
+      // RG: no FamiTracker o slide parte da altura atual (inclusive a do arpejo)
+      if (!chan[c.chan].inPorta && c.value && !parent->song.compatFlags.brokenPortaArp && chan[c.chan].std.arp.will && !NEW_ARP_STRAT && !parent->song.compatFlags.rgFamiTracker) chan[c.chan].baseFreq=chan[c.chan].calcBaseFreq(chan[c.chan].note);
       chan[c.chan].inPorta=c.value;
       break;
     case DIV_CMD_GET_VOLMAX:
-      if (c.chan==2) return 63; // sawtooth has 6 bit volume
+      if (c.chan==2 && !parent->song.compatFlags.rgFamiTracker) return 63; // sawtooth has 6 bit volume (RG: no modo FamiTracker o volume do canal é 0-15)
       return 15; // pulse has 4 bit volume
       break;
     case DIV_CMD_MACRO_OFF:
@@ -502,6 +566,10 @@ void DivPlatformVRC6::reset() {
   // HELP
   chan[2].vol=63;
   chan[2].outVol=63;
+  if (parent->song.compatFlags.rgFamiTracker) {
+    chan[2].vol=15;
+    chan[2].outVol=30;
+  }
   if (dumpWrites) {
     softReset();
   }
@@ -526,6 +594,8 @@ bool DivPlatformVRC6::hasAcquireDirect() {
 }
 
 void DivPlatformVRC6::setFlags(const DivConfig& flags) {
+  DivPitchTable::rgParseDetune(flags.getString("rgDetune",""),rgDetune);
+  DivPitchTable::rgParseDetune(flags.getString("rgDetuneSaw",""),rgDetuneSaw);
   int clockSel=flags.getInt("clockSel",0);
   if (clockSel==2) { // Dendy
     chipClock=COLOR_PAL*2.0/5.0;
@@ -552,6 +622,13 @@ void DivPlatformVRC6::notifyInsDeletion(void* ins) {
 void DivPlatformVRC6::notifyPitchTable(int sample) {
   pitchTable.init(parent->song.tuning,chipClock,16,0x1000,true,parent->song.compatFlags.linearPitch);
   sawPitchTable.init(parent->song.tuning,chipClock,14,0x1000,true,parent->song.compatFlags.linearPitch);
+  // RG: modo FamiTracker: tabelas de períodos do 0CC nota a nota (com o detune)
+  pitchTable.rgExact=false;
+  sawPitchTable.rgExact=false;
+  if (parent->song.compatFlags.rgFamiTracker) {
+    pitchTable.initFT(parent->song.tuning,chipClock,16,0xfff,rgDetune);
+    sawPitchTable.initFT(parent->song.tuning,chipClock,14,0xfff,rgDetuneSaw);
+  }
   samplePitchTable.update<Channel>(chan,3,parent->song.tuning,1,1,0xffff,false,parent->song.compatFlags.linearPitch,sample);
 }
 

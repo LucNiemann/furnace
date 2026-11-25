@@ -22,6 +22,7 @@
 
 #include "../../fixedQueue.h"
 #include "../dispatch.h"
+#include "rgFT.h"
 #include "vgsound_emu/src/vrcvi/vrcvi.hpp"
 
 
@@ -32,8 +33,12 @@ class DivPlatformVRC6: public DivDispatch, public vrcvi_intf {
     int dacSample;
     unsigned char duty;
     bool pcm, setPos;
+    // RG: regras do FamiTracker; o dente de serra com sequência de volume de 64 passos (instrumento VRC6 saw)
+    DivRGFTChan rg;
+    bool rgSaw64;
     Channel(bool linear=true):
       SharedChannel(15,linear),
+      rgSaw64(false),
       dacPeriod(0),
       dacRate(0),
       dacOut(0),
@@ -53,7 +58,11 @@ class DivPlatformVRC6: public DivDispatch, public vrcvi_intf {
     QueuedWrite(unsigned short a, unsigned char v): addr(a), val(v) {}
   };
   FixedQueue<QueuedWrite,64> writes;
+  // RG: valor do registrador de volume no modo FamiTracker (pulso: volume; dente de serra: 0CC)
+  int rgOutVol(int i);
   DivPitchTable pitchTable, sawPitchTable;
+  // RG: tabelas de detune do 0CC (pulsos: NTSC; dente de serra: Saw)
+  int rgDetune[96], rgDetuneSaw[96];
   DivPitchTableManager samplePitchTable;
   vrcvi_core vrc6;
   int prevSample;

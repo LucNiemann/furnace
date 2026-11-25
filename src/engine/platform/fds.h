@@ -22,6 +22,7 @@
 
 #include "../dispatch.h"
 #include "../waveSynth.h"
+#include "rgFT.h"
 
 #include "sound/nes_nsfplay/nes_fds.h"
 
@@ -33,8 +34,13 @@ class DivPlatformFDS: public DivDispatch {
     bool sweepChanged, modOn;
     signed short wave;
     signed char modTable[32];
+    // RG: regras do FamiTracker; Hxx/Ixx/Jxx desta linha (a nota nova não volta a modulação ao instrumento)
+    DivRGFTChan rg;
+    bool rgFxDepth, rgFxSpeed;
     Channel(bool linear=true):
       SharedChannel(32,linear),
+      rgFxDepth(false),
+      rgFxSpeed(false),
       prevFreq(65535),
       modFreq(0),
       duty(0),
@@ -50,6 +56,15 @@ class DivPlatformFDS: public DivDispatch {
     }
   };
   Channel chan[1];
+  // RG: tabela de detune do 0CC (FDS) e o volume do 0CC
+  int rgDetune[96];
+  int rgOutVol(int i);
+  unsigned char rgMod4084(int i);
+  // RG: modo FamiTracker: passa-baixas do 0CC no FDS (o mixer dele corta os agudos do FDS); Butterworth de 3ª ordem
+  bool rgLPOn;
+  double rgLPb0, rgLPb1, rgLPb2, rgLPa1, rgLPa2, rgLPp, rgLPq;
+  double rgLPx1, rgLPx2, rgLPy1, rgLPy2, rgLPz;
+  int rgLowPass(int s);
   DivDispatchOscBuffer* oscBuf;
   bool isMuted[1];
   DivWaveSynth ws;

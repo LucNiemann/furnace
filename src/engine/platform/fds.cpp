@@ -71,6 +71,16 @@ void DivPlatformFDS::acquire_puNES(short* buf, size_t len) {
   oscBuf->end(len);
 }
 
+// RG: filtro do modo FamiTracker (um polo real + um par de polos com Q=1 = Butterworth de 3ª ordem)
+int DivPlatformFDS::rgLowPass(int s) {
+  double x=s;
+  rgLPz=rgLPp*x+rgLPq*rgLPz;
+  double y=rgLPb0*rgLPz+rgLPb1*rgLPx1+rgLPb2*rgLPx2-rgLPa1*rgLPy1-rgLPa2*rgLPy2;
+  rgLPx2=rgLPx1; rgLPx1=rgLPz;
+  rgLPy2=rgLPy1; rgLPy1=y;
+  return (int)y;
+}
+
 void DivPlatformFDS::acquire_NSFPlay(short* buf, size_t len) {
   int out[2];
   oscBuf->begin(len);
@@ -78,6 +88,7 @@ void DivPlatformFDS::acquire_NSFPlay(short* buf, size_t len) {
     fds_NP->Tick(16);
     fds_NP->Render(out);
     int sample=isMuted[0]?0:(out[0]<<1);
+    if (rgLPOn) sample=rgLowPass(sample);
     if (sample>32767) sample=32767;
     if (sample<-32768) sample=-32768;
     buf[i]=sample;
@@ -111,6 +122,21 @@ void DivPlatformFDS::updateWave() {
   rWrite(0x4089,0);
 }
 
+// RG: registrador 4084 (profundidade da modulação): o 0CC sempre desliga o envelope de modulação (bit 7) e usa a profundidade direta
+unsigned char DivPlatformFDS::rgMod4084(int i) {
+  if (parent->song.compatFlags.rgFamiTracker) return 0x80|chan[i].modDepth;
+  return (chan[i].modOn<<7)|0x40|chan[i].modDepth;
+}
+
+// RG: volume do FDS no 0CC: ((instrumento+1)*(canal+1)-1)/16, até 32, nunca 0 se os dois forem > 0
+int DivPlatformFDS::rgOutVol(int i) {
+  int v=((chan[i].rg.macVol+1)*((chan[i].vol&15)+1)-1)/16;
+  if (v<0) v=0;
+  if (v>32) v=32;
+  if (v==0 && chan[i].rg.macVol>0 && ((chan[i].vol&15)>0 || chan[i].rg.volNZ)) v=1;
+  return v;
+}
+
 void DivPlatformFDS::tick(bool sysTick) {
   for (int i=0; i<1; i++) {
     chan[i].std.next();
@@ -118,12 +144,17 @@ void DivPlatformFDS::tick(bool sysTick) {
       // ok, why are the volumes like that?
       chan[i].outVol=VOL_SCALE_LINEAR_BROKEN(chan[i].vol,chan[i].std.vol.val,32);
       if (chan[i].outVol<0) chan[i].outVol=0;
+      if (parent->song.compatFlags.rgFamiTracker) {
+        chan[i].rg.macVol=CLAMP(chan[i].std.vol.val,0,32);
+        chan[i].outVol=rgOutVol(i);
+      }
       rWrite(0x4080,0x80|chan[i].outVol);
     }
     if (NEW_ARP_STRAT) {
       chan[i].handleArp();
     } else if (chan[i].std.arp.had && !chan[i].rawFreq) {
-      if (!chan[i].inPorta) {
+      // RG: no FamiTracker cada passo da sequência de arpejo redefine a frequência, mesmo durante portamento
+      if (!chan[i].inPorta || parent->song.compatFlags.rgFamiTracker) {
         chan[i].baseFreq=chan[i].calcBaseFreq(parent->calcArp(chan[i].note,chan[i].std.arp.val));
       }
       chan[i].freqChanged=true;
@@ -153,7 +184,9 @@ void DivPlatformFDS::tick(bool sysTick) {
       }
     }
     if (chan[i].std.pitch.had) {
-      if (chan[i].std.pitch.mode) {
+      if (rgFTPitchMacro(parent->song.compatFlags.rgFamiTracker,chan[i],0xfff)) {
+        // RG: pitch relativo na própria frequência
+      } else if (chan[i].std.pitch.mode) {
         chan[i].pitch2+=chan[i].std.pitch.val;
         CLAMP_VAR(chan[i].pitch2,-32768,32767);
       } else {
@@ -170,7 +203,7 @@ void DivPlatformFDS::tick(bool sysTick) {
     if (chan[i].std.ex1.had) { // mod depth
       chan[i].modOn=chan[i].std.ex1.val;
       chan[i].modDepth=chan[i].std.ex1.val;
-      rWrite(0x4084,(chan[i].modOn<<7)|0x40|chan[i].modDepth);
+      rWrite(0x4084,rgMod4084(i));
     }
     if (chan[i].std.ex2.had) { // mod speed
       chan[i].modFreq=chan[i].std.ex2.val;
@@ -217,6 +250,9 @@ void DivPlatformFDS::tick(bool sysTick) {
       chan[i].freqChanged=false;
     }
   }
+  // RG: as marcas de Hxx/Ixx/Jxx valem só para a linha deste quadro
+  chan[0].rgFxDepth=false;
+  chan[0].rgFxSpeed=false;
 }
 
 int DivPlatformFDS::dispatch(DivCommand c) {
@@ -252,7 +288,7 @@ int DivPlatformFDS::dispatch(DivCommand c) {
           chan[c.chan].modDepth=ins->fds.modDepth;
           chan[c.chan].modOn=ins->fds.modDepth;
           chan[c.chan].modFreq=ins->fds.modSpeed;
-          rWrite(0x4084,(chan[c.chan].modOn<<7)|0x40|chan[c.chan].modDepth);
+          rWrite(0x4084,rgMod4084(c.chan));
           rWrite(0x4086,chan[c.chan].modFreq&0xff);
 
           rWrite(0x4087,0x80|chan[c.chan].modFreq>>8);
@@ -274,6 +310,24 @@ int DivPlatformFDS::dispatch(DivCommand c) {
         ws.changeWave1(chan[c.chan].wave);
       }
       ws.init(ins,64,63,chan[c.chan].insChanged);
+      if (parent->song.compatFlags.rgFamiTracker) {
+        // RG: no 0CC cada nota volta a modulação (velocidade e profundidade) à do instrumento, menos o que a linha mudou
+        if (c.value!=DIV_NOTE_NULL && ins->type==DIV_INS_FDS && !ins->fds.initModTableWithFirstWave) {
+          if (!chan[c.chan].rgFxDepth) chan[c.chan].modDepth=ins->fds.modDepth;
+          if (!chan[c.chan].rgFxSpeed) chan[c.chan].modFreq=ins->fds.modSpeed;
+          rWrite(0x4084,rgMod4084(c.chan));
+          if (!(chan[c.chan].autoModNum>0 && chan[c.chan].autoModDen>0)) {
+            rWrite(0x4086,chan[c.chan].modFreq&0xff);
+            rWrite(0x4087,(chan[c.chan].modFreq>>8)&15);
+          }
+        }
+        // RG: nota nova: volume do instrumento do começo (31 sem sequência)
+        chan[c.chan].rg.macVol=31;
+        chan[c.chan].outVol=rgOutVol(c.chan);
+        rWrite(0x4080,0x80|chan[c.chan].outVol);
+        chan[c.chan].insChanged=false;
+        break;
+      }
       rWrite(0x4080,0x80|chan[c.chan].vol);
       chan[c.chan].insChanged=false;
       break;
@@ -294,6 +348,14 @@ int DivPlatformFDS::dispatch(DivCommand c) {
       }
       break;
     case DIV_CMD_VOLUME:
+      if (parent->song.compatFlags.rgFamiTracker) {
+        // RG: recalcula a saída com a macro (o FamiTracker refaz isso todo quadro)
+        chan[c.chan].vol=c.value;
+        chan[c.chan].rg.volNZ=(c.value2!=0);
+        chan[c.chan].outVol=rgOutVol(c.chan);
+        if (chan[c.chan].active) rWrite(0x4080,0x80|chan[c.chan].outVol);
+        break;
+      }
       if (chan[c.chan].vol!=c.value) {
         chan[c.chan].vol=c.value;
         if (!chan[c.chan].std.vol.has) {
@@ -316,16 +378,58 @@ int DivPlatformFDS::dispatch(DivCommand c) {
       }
       break;
     case DIV_CMD_FDS_MOD_DEPTH:
+      if (parent->song.compatFlags.rgFamiTracker) {
+        // RG: Hxx do 0CC: 00-3F profundidade; 80-FF com a modulação automática é o numerador
+        if (c.value<0x40) {
+          chan[c.chan].modDepth=c.value;
+          chan[c.chan].rgFxDepth=true;
+          rWrite(0x4084,rgMod4084(c.chan));
+        } else if (c.value>=0x80 && chan[c.chan].autoModNum>0 && chan[c.chan].autoModDen>0) {
+          chan[c.chan].autoModNum=c.value-0x80;
+          chan[c.chan].freqChanged=true;
+        }
+        break;
+      }
       chan[c.chan].modDepth=c.value;
-      rWrite(0x4084,(chan[c.chan].modOn<<7)|0x40|chan[c.chan].modDepth);
+      rWrite(0x4084,rgMod4084(c.chan));
       break;
     case DIV_CMD_FDS_MOD_HIGH:
+      if (parent->song.compatFlags.rgFamiTracker) {
+        // RG: Jxy do 0CC: >= 10 é a modulação automática (frequência x / (y+1)); senão o byte alto da velocidade
+        chan[c.chan].rgFxSpeed=true;
+        if (c.value>=0x10) {
+          chan[c.chan].autoModNum=c.value>>4;
+          chan[c.chan].autoModDen=(c.value&15)+1;
+          chan[c.chan].freqChanged=true;
+        } else {
+          bool wasAuto=(chan[c.chan].autoModNum>0 && chan[c.chan].autoModDen>0);
+          chan[c.chan].modFreq=((c.value&15)<<8)|(wasAuto?0:(chan[c.chan].modFreq&0xff));
+          chan[c.chan].autoModNum=0;
+          chan[c.chan].autoModDen=0;
+          rWrite(0x4086,chan[c.chan].modFreq&0xff);
+          rWrite(0x4087,chan[c.chan].modFreq>>8);
+        }
+        break;
+      }
       chan[c.chan].modOn=c.value>>4;
       chan[c.chan].modFreq=((c.value&15)<<8)|(chan[c.chan].modFreq&0xff);
-      rWrite(0x4084,(chan[c.chan].modOn<<7)|0x40|chan[c.chan].modDepth);
+      rWrite(0x4084,rgMod4084(c.chan));
       rWrite(0x4087,chan[c.chan].modFreq>>8);
       break;
     case DIV_CMD_FDS_MOD_LOW:
+      if (parent->song.compatFlags.rgFamiTracker) {
+        // RG: Ixx do 0CC: byte baixo da velocidade e desliga a modulação automática
+        chan[c.chan].rgFxSpeed=true;
+        {
+          bool wasAuto=(chan[c.chan].autoModNum>0 && chan[c.chan].autoModDen>0);
+          chan[c.chan].modFreq=(wasAuto?0:(chan[c.chan].modFreq&0xf00))|c.value;
+        }
+        chan[c.chan].autoModNum=0;
+        chan[c.chan].autoModDen=0;
+        rWrite(0x4086,chan[c.chan].modFreq&0xff);
+        rWrite(0x4087,chan[c.chan].modFreq>>8);
+        break;
+      }
       chan[c.chan].modFreq=(chan[c.chan].modFreq&0xf00)|c.value;
       rWrite(0x4086,chan[c.chan].modFreq&0xff);
       break;
@@ -359,11 +463,16 @@ int DivPlatformFDS::dispatch(DivCommand c) {
       chan[c.chan].autoModDen=c.value&15;
       chan[c.chan].freqChanged=true;
       chan[c.chan].modOn=(chan[c.chan].autoModNum && chan[c.chan].autoModDen);
-      rWrite(0x4084,(chan[c.chan].modOn<<7)|0x40|chan[c.chan].modDepth);
+      rWrite(0x4084,rgMod4084(c.chan));
       break;
     case DIV_CMD_NOTE_PORTA: {
       int destFreq=chan[c.chan].calcBaseFreq(c.value2);
       bool return2=false;
+      // RG: no FamiTracker os slides 1xx/2xx só param no limite do registrador
+      if (parent->song.compatFlags.rgFamiTracker) {
+        if (c.value2>155) destFreq=0xfff;
+        else if (c.value2<60) destFreq=0;
+      }
       if (destFreq>chan[c.chan].baseFreq) {
         chan[c.chan].baseFreq+=c.value;
         if (chan[c.chan].baseFreq>=destFreq) {
@@ -386,6 +495,7 @@ int DivPlatformFDS::dispatch(DivCommand c) {
     }
     case DIV_CMD_LEGATO:
       if (c.chan==3) break;
+      if (rgFTLegato(parent->song.compatFlags.rgFamiTracker,chan[c.chan],c)) break;
       chan[c.chan].baseFreq=chan[c.chan].calcBaseFreq(c.value+((HACKY_LEGATO_MESS)?(chan[c.chan].std.arp.val):(0)));
       chan[c.chan].freqChanged=true;
       chan[c.chan].note=c.value;
@@ -393,11 +503,18 @@ int DivPlatformFDS::dispatch(DivCommand c) {
     case DIV_CMD_PRE_PORTA:
       if (chan[c.chan].active && c.value2) {
         if (parent->song.compatFlags.resetMacroOnPorta) chan[c.chan].macroInit(parent->getIns(chan[c.chan].ins,DIV_INS_FDS));
+        // RG: no FamiTracker a nota com portamento também volta ao volume do instrumento
+        if (parent->song.compatFlags.rgFamiTracker) {
+          chan[c.chan].rg.macVol=31;
+          chan[c.chan].outVol=rgOutVol(c.chan);
+        }
       }
-      if (!chan[c.chan].inPorta && c.value && !parent->song.compatFlags.brokenPortaArp && chan[c.chan].std.arp.will && !NEW_ARP_STRAT) chan[c.chan].baseFreq=chan[c.chan].calcBaseFreq(chan[c.chan].note);
+      // RG: no FamiTracker o slide parte da altura atual (inclusive a do arpejo)
+      if (!chan[c.chan].inPorta && c.value && !parent->song.compatFlags.brokenPortaArp && chan[c.chan].std.arp.will && !NEW_ARP_STRAT && !parent->song.compatFlags.rgFamiTracker) chan[c.chan].baseFreq=chan[c.chan].calcBaseFreq(chan[c.chan].note);
       chan[c.chan].inPorta=c.value;
       break;
     case DIV_CMD_GET_VOLMAX:
+      if (parent->song.compatFlags.rgFamiTracker) return 15; // RG: no FamiTracker o volume do canal é 0-15
       return 32;
       break;
     case DIV_CMD_MACRO_OFF:
@@ -480,6 +597,7 @@ void DivPlatformFDS::setNSFPlay(bool use) {
 }
 
 void DivPlatformFDS::setFlags(const DivConfig& flags) {
+  DivPitchTable::rgParseDetune(flags.getString("rgDetune",""),rgDetune);
   int clockSel=flags.getInt("clockSel",0);
   if (clockSel==2) { // Dendy
     chipClock=COLOR_PAL*2.0/5.0;
@@ -499,6 +617,25 @@ void DivPlatformFDS::setFlags(const DivConfig& flags) {
     oscBuf->setRate(rate);
   }
 
+  // RG: modo FamiTracker: passa-baixas de 6 kHz (medido contra o 0CC, que filtra o FDS com -48 dB a partir de 1 kHz no blip)
+  rgLPOn=parent->song.compatFlags.rgFamiTracker && useNP;
+  rgLPx1=rgLPx2=rgLPy1=rgLPy2=rgLPz=0;
+  {
+    double fc=6000.0;
+    double k=tan(M_PI*fc/(double)rate);
+    // um polo (z = p*x + q*z, ganho 1 em DC)
+    rgLPq=(1.0-k)/(1.0+k);
+    rgLPp=1.0-rgLPq;
+    // par de polos, Q=1
+    double Q=1.0;
+    double n=1.0/(1.0+k/Q+k*k);
+    rgLPb0=k*k*n;
+    rgLPb1=2.0*rgLPb0;
+    rgLPb2=rgLPb0;
+    rgLPa1=2.0*(k*k-1.0)*n;
+    rgLPa2=(1.0-k/Q+k*k)*n;
+  }
+
   notifyPitchTable();
 }
 
@@ -510,6 +647,20 @@ void DivPlatformFDS::notifyInsDeletion(void* ins) {
 
 void DivPlatformFDS::notifyPitchTable(int sample) {
   pitchTable.init(parent->song.tuning,chipClock,CHIP_FREQBASE,0xffff,false,parent->song.compatFlags.linearPitch);
+  // RG: modo FamiTracker: tabela do 0CC nota a nota: f*65536/(clock/16)+0.5+detune
+  pitchTable.rgExact=false;
+  if (parent->song.compatFlags.rgFamiTracker && !parent->song.compatFlags.linearPitch) {
+    double clk=1789772.7272/16.0;
+    for (int i=0; i<96; i++) {
+      double f=parent->song.tuning*pow(2.0,(double)(i-45)/12.0);
+      int v=(int)((f*65536.0)/clk+0.5+rgDetune[i]);
+      if (v<0) v=0;
+      pitchTable.rgExactTab[i+60]=v;
+    }
+    for (int i=0; i<60; i++) pitchTable.rgExactTab[i]=pitchTable.rgExactTab[60];
+    for (int i=156; i<192; i++) pitchTable.rgExactTab[i]=pitchTable.rgExactTab[155];
+    pitchTable.rgExact=true;
+  }
 }
 
 unsigned int DivPlatformFDS::getMaxFreq(int ch) {
@@ -533,6 +684,8 @@ int DivPlatformFDS::init(DivEngine* p, int channels, int sugRate, const DivConfi
   dumpWrites=false;
   skipRegisterWrites=false;
   writeOscBuf=0;
+  // RG: modo FamiTracker: sempre o núcleo NSFPlay (o filtro do 0CC foi medido nele)
+  if (parent->song.compatFlags.rgFamiTracker) useNP=true;
   if (useNP) {
     fds_NP=new xgm::NES_FDS;
   } else {

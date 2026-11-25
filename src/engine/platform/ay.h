@@ -20,6 +20,7 @@
 #ifndef _AY_H
 #define _AY_H
 #include "../dispatch.h"
+#include "rgFT.h"
 #include "../../fixedQueue.h"
 #include "sound/ay8910.h"
 extern "C" {
@@ -94,8 +95,12 @@ class DivPlatformAY8910: public DivDispatch {
       unsigned char autoEnvNum, autoEnvDen;
       signed char konCycles;
       unsigned short fixedFreq;
+      // RG: regras do FamiTracker (5B); nota nova neste quadro (volta o ruído ao padrão Wxx)
+      DivRGFTChan rg;
+      bool rgNoteNoise;
       Channel(bool linear=true):
         SharedChannel(15,linear),
+        rgNoteNoise(false),
         curPSGMode(PSGMode(0)),
         nextPSGMode(PSGMode(1)),
         dac(DAC()),
@@ -118,6 +123,10 @@ class DivPlatformAY8910: public DivDispatch {
     ay8910_device* ay;
     DivDispatchOscBuffer* oscBuf[3];
     DivPitchTable pitchTable;
+    // RG: tabela de detune do 0CC (o 5B usa a NTSC)
+    int rgDetune[96];
+    // RG: 5B no modo FamiTracker: período de ruído padrão (Wxx) e o atual (a sequência "duty" de cada canal escreve nele)
+    int rgNoiseDef, rgNoise;
     DivPitchTableManager samplePitchTable;
     unsigned char regPool[16];
     unsigned char lastBusy;

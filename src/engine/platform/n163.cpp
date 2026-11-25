@@ -24,7 +24,9 @@
 #include <math.h>
 
 #define rWrite(a,v) if (!skipRegisterWrites) {writes.push(QueuedWrite(a,v)); if (dumpWrites) {addWrite(a,v);} }
-#define rWriteMask(a,v,m) if (!skipRegisterWrites) {writes.push(QueuedWrite(a,v,m)); if (dumpWrites) {addWrite(a,v);} }
+// RG: com RGF_REGLOG (rgplayer) a máscara vai junto numa escrita falsa 0xfffe00mm antes da escrita real
+static int rgLogMask=-1;
+#define rWriteMask(a,v,m) if (!skipRegisterWrites) {writes.push(QueuedWrite(a,v,m)); if (dumpWrites) {if (rgLogMask<0) rgLogMask=getenv("RGF_REGLOG")?1:0; if (rgLogMask) addWrite(0xfffe0000|((m)&0xff),0); addWrite(a,v);} }
 #define chWrite(c,a,v) \
   if (c<=chanMax) { \
     rWrite(0x78-(c<<3)+(a&7),v) \
@@ -185,6 +187,14 @@ void DivPlatformN163::updateWaveCh(int ch) {
   }
 }
 
+// RG: frequência do 0CC: tabela + (vibrato - Pxx)<<4 (+ pitch absoluto), limitada a 0xFFFF; o registrador é x4
+int DivPlatformN163::rgFTFreq(int i) {
+  int p=chan[i].baseFreq+chan[i].pitch*16+chan[i].pitch2;
+  if (p<0) p=0;
+  if (p>0xffff) p=0xffff;
+  return p<<2;
+}
+
 void DivPlatformN163::tick(bool sysTick) {
   for (int i=0; i<=chanMax; i++) {
     chan[i].std.next();
@@ -192,6 +202,11 @@ void DivPlatformN163::tick(bool sysTick) {
       chan[i].outVol=(MIN(15,chan[i].std.vol.val)*(chan[i].vol&15))/15;
       if (chan[i].outVol<0) chan[i].outVol=0;
       if (chan[i].outVol>15) chan[i].outVol=15;
+      if (parent->song.compatFlags.rgFamiTracker) {
+        // RG: volume do 0CC (instrumento x canal / 15, nunca 0)
+        chan[i].rg.macVol=CLAMP(chan[i].std.vol.val,0,15);
+        chan[i].outVol=rgFTVolMul(chan[i].vol&15,chan[i].rg.macVol,chan[i].rg.volNZ);
+      }
       if (chan[i].resVol!=chan[i].outVol) {
         chan[i].resVol=chan[i].outVol;
         if (!isMuted[i]) {
@@ -202,7 +217,8 @@ void DivPlatformN163::tick(bool sysTick) {
     if (NEW_ARP_STRAT) {
       chan[i].handleArp();
     } else if (chan[i].std.arp.had && !chan[i].rawFreq) {
-      if (!chan[i].inPorta) {
+      // RG: no FamiTracker cada passo da sequência de arpejo redefine a frequência, mesmo durante portamento
+      if (!chan[i].inPorta || parent->song.compatFlags.rgFamiTracker) {
         chan[i].baseFreq=chan[i].calcBaseFreq(parent->calcArp(chan[i].note,chan[i].std.arp.val));
       }
       chan[i].freqChanged=true;
@@ -223,7 +239,11 @@ void DivPlatformN163::tick(bool sysTick) {
       }
     }
     if (chan[i].std.pitch.had) {
-      if (chan[i].std.pitch.mode) {
+      if (parent->song.compatFlags.rgFamiTracker && chan[i].std.pitch.mode) {
+        // RG: no FamiTracker a sequência de pitch relativa soma na própria frequência (unidades de tabela)
+        chan[i].baseFreq+=chan[i].std.pitch.val;
+        CLAMP_VAR(chan[i].baseFreq,0,0xffff);
+      } else if (chan[i].std.pitch.mode) {
         chan[i].pitch2+=chan[i].std.pitch.val;
         CLAMP_VAR(chan[i].pitch2,-32768,32767);
       } else {
@@ -267,7 +287,9 @@ void DivPlatformN163::tick(bool sysTick) {
     if (chan[i].freqChanged || chan[i].keyOn || chan[i].keyOff) {
       // TODO: what is this mess?
       chan[i].freq=chan[i].calcFreq();
-      if (!chan[i].rawFreq) {
+      if (parent->song.compatFlags.rgFamiTracker && !chan[i].rawFreq) {
+        chan[i].freq=rgFTFreq(i);
+      } else if (!chan[i].rawFreq) {
         if (lenCompensate) {
           chan[i].freq=(((chan[i].freq*chan[i].curWaveLen)*(chanMax+1))/256);
         } else {
@@ -339,6 +361,11 @@ int DivPlatformN163::dispatch(DivCommand c) {
       chan[c.chan].active=true;
       chan[c.chan].keyOn=true;
       chan[c.chan].resVol=chan[c.chan].vol;
+      if (parent->song.compatFlags.rgFamiTracker) {
+        // RG: nota nova: volume do instrumento do começo
+        chan[c.chan].rg.macVol=15;
+        chan[c.chan].outVol=chan[c.chan].resVol=rgFTVolMul(chan[c.chan].vol&15,15,chan[c.chan].rg.volNZ);
+      }
       if (!isMuted[c.chan]) {
         chan[c.chan].volumeChanged=true;
       }
@@ -366,6 +393,17 @@ int DivPlatformN163::dispatch(DivCommand c) {
       }
       break;
     case DIV_CMD_VOLUME:
+      if (parent->song.compatFlags.rgFamiTracker) {
+        // RG: recalcula a saída com a macro (o FamiTracker refaz isso todo quadro)
+        chan[c.chan].vol=c.value;
+        chan[c.chan].rg.volNZ=(c.value2!=0);
+        int nv=rgFTVolMul(chan[c.chan].vol&15,chan[c.chan].rg.macVol,chan[c.chan].rg.volNZ);
+        if (nv!=chan[c.chan].resVol) {
+          chan[c.chan].outVol=chan[c.chan].resVol=nv;
+          if (!isMuted[c.chan]) chan[c.chan].volumeChanged=true;
+        }
+        break;
+      }
       if (chan[c.chan].vol!=c.value) {
         chan[c.chan].vol=c.value;
         if (!chan[c.chan].std.vol.has) {
@@ -391,6 +429,30 @@ int DivPlatformN163::dispatch(DivCommand c) {
       if (destFreqD>2000000000.0) destFreqD=2000000000.0;
       int destFreq=destFreqD;
       bool return2=false;
+      if (parent->song.compatFlags.rgFamiTracker) {
+        // RG: no FamiTracker o passo do N163 é velocidade<<2 (em unidades de tabela) e os slides 1xx/2xx vão até o limite
+        if (c.value2>155) destFreq=0xffff;
+        else if (c.value2<60) destFreq=0;
+        if (destFreq>chan[c.chan].baseFreq) {
+          chan[c.chan].baseFreq+=c.value*4;
+          if (chan[c.chan].baseFreq>=destFreq) {
+            chan[c.chan].baseFreq=destFreq;
+            return2=true;
+          }
+        } else {
+          chan[c.chan].baseFreq-=c.value*4;
+          if (chan[c.chan].baseFreq<=destFreq) {
+            chan[c.chan].baseFreq=destFreq;
+            return2=true;
+          }
+        }
+        chan[c.chan].freqChanged=true;
+        if (return2) {
+          chan[c.chan].inPorta=false;
+          return 2;
+        }
+        break;
+      }
       if (destFreq>chan[c.chan].baseFreq) {
         chan[c.chan].baseFreq+=c.value*((parent->song.compatFlags.linearPitch)?1:16);
         if (chan[c.chan].baseFreq>=destFreq) {
@@ -480,6 +542,7 @@ int DivPlatformN163::dispatch(DivCommand c) {
       }
       break;
     case DIV_CMD_LEGATO:
+      if (rgFTLegato(parent->song.compatFlags.rgFamiTracker,chan[c.chan],c)) break;
       chan[c.chan].baseFreq=chan[c.chan].calcBaseFreq(c.value+((HACKY_LEGATO_MESS)?(chan[c.chan].std.arp.val):(0)));
       chan[c.chan].freqChanged=true;
       chan[c.chan].note=c.value;
@@ -490,8 +553,18 @@ int DivPlatformN163::dispatch(DivCommand c) {
           chan[c.chan].macroInit(parent->getIns(chan[c.chan].ins,DIV_INS_N163));
           chan[c.chan].keyOn=true;
         }
+        // RG: no FamiTracker a nota com portamento também volta ao volume do instrumento
+        if (parent->song.compatFlags.rgFamiTracker) {
+          chan[c.chan].rg.macVol=15;
+          int nv=rgFTVolMul(chan[c.chan].vol&15,15,chan[c.chan].rg.volNZ);
+          if (nv!=chan[c.chan].resVol) {
+            chan[c.chan].outVol=chan[c.chan].resVol=nv;
+            if (!isMuted[c.chan]) chan[c.chan].volumeChanged=true;
+          }
+        }
       }
-      if (!chan[c.chan].inPorta && c.value && !parent->song.compatFlags.brokenPortaArp && chan[c.chan].std.arp.will && !NEW_ARP_STRAT) chan[c.chan].baseFreq=chan[c.chan].calcBaseFreq(chan[c.chan].note);
+      // RG: no FamiTracker o slide parte da altura atual (inclusive a do arpejo)
+      if (!chan[c.chan].inPorta && c.value && !parent->song.compatFlags.brokenPortaArp && chan[c.chan].std.arp.will && !NEW_ARP_STRAT && !parent->song.compatFlags.rgFamiTracker) chan[c.chan].baseFreq=chan[c.chan].calcBaseFreq(chan[c.chan].note);
       chan[c.chan].inPorta=c.value;
       break;
     case DIV_CMD_GET_VOLMAX:
@@ -557,6 +630,23 @@ void DivPlatformN163::notifyInsDeletion(void* ins) {
 
 void DivPlatformN163::notifyPitchTable(int sample) {
   pitchTable.init(parent->song.tuning,chipClock,CHIP_FREQBASE,0x7ffffff,false,parent->song.compatFlags.linearPitch);
+  // RG: modo FamiTracker: tabela do 0CC nota a nota: ((f*canais*983040/(clock/16)+0.5)/4 + detune), até 0xFFFF
+  pitchTable.rgExact=false;
+  if (parent->song.compatFlags.rgFamiTracker && !parent->song.compatFlags.linearPitch) {
+    double clk=1789772.7272/16.0;
+    int n=initChanMax+1;
+    for (int i=0; i<96; i++) {
+      double f=parent->song.tuning*pow(2.0,(double)(i-45)/12.0);
+      double p=((f*n*983040.0)/clk+0.5)/4.0;
+      int v=(int)(p+rgDetune[i]);
+      if (v<0) v=0;
+      if (v>0xffff) v=0xffff;
+      pitchTable.rgExactTab[i+60]=v;
+    }
+    for (int i=0; i<60; i++) pitchTable.rgExactTab[i]=pitchTable.rgExactTab[60];
+    for (int i=156; i<192; i++) pitchTable.rgExactTab[i]=pitchTable.rgExactTab[155];
+    pitchTable.rgExact=true;
+  }
 }
 
 unsigned int DivPlatformN163::getMaxFreq(int ch) {
@@ -647,6 +737,7 @@ void DivPlatformN163::setFlags(const DivConfig& flags) {
   }
   CHECK_CUSTOM_CLOCK;
   initChanMax=chanMax=flags.getInt("channels",7)&7;
+  DivPitchTable::rgParseDetune(flags.getString("rgDetune",""),rgDetune);
   multiplex=!flags.getBool("multiplex",false); // not accurate in real hardware
   posLatch=flags.getBool("posLatch",true);
   rate=chipClock;

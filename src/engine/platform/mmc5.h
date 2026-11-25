@@ -21,14 +21,23 @@
 #define _MMC5_H
 
 #include "../dispatch.h"
+#include "rgFT.h"
 
 class DivPlatformMMC5: public DivDispatch {
   struct Channel: public SharedChannel {
     int prevFreq;
     unsigned char duty, sweep;
     bool sweepChanged, setPos;
+    // RG: regras do FamiTracker; Exx: laço do envelope, envelope de hardware, recarregar duração, valor da duração
+    DivRGFTChan rg;
+    bool rgEnvLoop, rgHwEnv, rgResetEnv;
+    unsigned char rgLen;
     Channel(bool linear=true):
       SharedChannel(15,linear),
+      rgEnvLoop(true),
+      rgHwEnv(false),
+      rgResetEnv(false),
+      rgLen(1),
       prevFreq(65535),
       duty(0),
       sweep(8),
@@ -45,7 +54,10 @@ class DivPlatformMMC5: public DivDispatch {
       QueuedWrite(unsigned short a, unsigned char v): addr(a), val(v) {}
   };
   FixedQueue<QueuedWrite,128> writes;
+  unsigned char rgReg0(int i);
   DivPitchTable pitchTable;
+  // RG: tabela de detune do 0CC (NTSC)
+  int rgDetune[96];
   DivPitchTableManager samplePitchTable;
   int dacPeriod, dacRate;
   unsigned int dacPos;

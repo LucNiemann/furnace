@@ -21,6 +21,7 @@
 #define _OPLL_H
 
 #include "../dispatch.h"
+#include "rgFT.h"
 #include "../../fixedQueue.h"
 
 extern "C" {
@@ -35,14 +36,22 @@ class DivPlatformOPLL: public DivDispatch {
       unsigned char freqH, freqL;
       int fixedFreq;
       unsigned char pan;
+      // RG: VRC7 no modo FamiTracker: quadro da nota nova (o 0CC liga o sustain só nele) e soltura com sustain (===)
+      bool rgTrig, rgSusNext, rgRel;
       Channel(bool linear=true):
         SharedChannel(0,linear),
+        rgTrig(false),
+        rgSusNext(false),
+        rgRel(false),
         freqH(0),
         freqL(0),
         fixedFreq(0),
         pan(3) {}
     };
     Channel chan[11];
+    // RG: tabela de detune do 0CC (VRC7, 12 notas) e o bit de sustain como o 0CC escreve
+    int rgDetune[96];
+    unsigned char rgSus(int i);
     bool isMuted[11];
     DivDispatchOscBuffer* oscBuf[11];
     struct QueuedWrite {

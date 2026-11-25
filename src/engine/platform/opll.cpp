@@ -173,7 +173,8 @@ void DivPlatformOPLL::tick(bool sysTick) {
     if (NEW_ARP_STRAT) {
       chan[i].handleArp();
     } else if (chan[i].std.arp.had && !chan[i].rawFreq) {
-      if (!chan[i].inPorta) {
+      // RG: no FamiTracker cada passo da sequência de arpejo redefine a frequência, mesmo durante portamento
+      if (!chan[i].inPorta || (parent->song.compatFlags.rgFamiTracker && vrc7)) {
         chan[i].baseFreq=chan[i].calcBaseFreq(parent->calcArp(chan[i].note,chan[i].std.arp.val));
       }
       chan[i].freqChanged=true;
@@ -321,7 +322,7 @@ void DivPlatformOPLL::tick(bool sysTick) {
         //logV("drums %d",i);
       } else {
         if (i<9) {
-          immWrite(0x20+i,(chan[i].freqH)|(chan[i].state.alg?0x20:0));
+          immWrite(0x20+i,(chan[i].freqH)|rgSus(i));
         }
         //logV("normal %d",i);
       }
@@ -338,11 +339,18 @@ void DivPlatformOPLL::tick(bool sysTick) {
   }
 
   for (int i=0; i<11; i++) {
+    // RG: VRC7 do 0CC: um quadro depois da nota nova reescreve o 0x20 sem o sustain
+    if (chan[i].rgSusNext) {
+      chan[i].rgSusNext=false;
+      if (chan[i].active) chan[i].freqChanged=true;
+    }
     if (chan[i].freqChanged) {
       int mul=2;
       int fixedBlock=chan[i].state.block;
       if (!parent->song.compatFlags.linearPitch) {
         mul=octave(chan[i].baseFreq,fixedBlock)*2;
+        // RG: VRC7 do 0CC: vibrato/Pxx mexem 1 F-num por unidade (metade da escala do Furnace)
+        if (parent->song.compatFlags.rgFamiTracker && vrc7) mul=octave(chan[i].baseFreq,fixedBlock);
       }
       chan[i].freq=chan[i].calcFreq(mul);
       if (chan[i].fixedFreq>0 && properDrums) chan[i].freq=chan[i].fixedFreq;
@@ -394,7 +402,12 @@ void DivPlatformOPLL::tick(bool sysTick) {
       //immWrite(0x28,0xf0|konOffs[i]);
       if (!(i>=6 && properDrums)) {
         if (i<9) {
-          immWrite(0x20+i,(chan[i].freqH)|(chan[i].active<<4)|(chan[i].state.alg?0x20:0));
+          immWrite(0x20+i,(chan[i].freqH)|(chan[i].active<<4)|rgSus(i));
+          // RG: no quadro seguinte à nota nova o 0CC tira o sustain
+          if (chan[i].rgTrig) {
+            chan[i].rgTrig=false;
+            if ((parent->song.compatFlags.rgFamiTracker && vrc7)) chan[i].rgSusNext=true;
+          }
         }
       }
       chan[i].keyOn=false;
@@ -404,6 +417,14 @@ void DivPlatformOPLL::tick(bool sysTick) {
 }
 
 #define OPLL_C_NUM 343
+
+// RG: bit de sustain do registrador 0x20: fora do modo FamiTracker vem do instrumento; no VRC7 do 0CC
+// ele liga no quadro da nota nova (nota + sustain) e na soltura (===), e fica desligado no resto
+unsigned char DivPlatformOPLL::rgSus(int i) {
+  if (!(parent->song.compatFlags.rgFamiTracker && vrc7)) return chan[i].state.alg?0x20:0;
+  if (chan[i].active) return chan[i].rgTrig?0x20:0;
+  return chan[i].rgRel?0x20:0;
+}
 
 int DivPlatformOPLL::octave(int freq, int fixedBlock) {
   if (fixedBlock>0) {
@@ -625,10 +646,17 @@ int DivPlatformOPLL::dispatch(DivCommand c) {
       }
       chan[c.chan].keyOn=true;
       chan[c.chan].active=true;
+      // RG: VRC7 do 0CC: nota nova liga o sustain neste quadro e escreve o volume (que não foi escrito com a nota parada)
+      chan[c.chan].rgTrig=true;
+      chan[c.chan].rgRel=false;
+      if (parent->song.compatFlags.rgFamiTracker && vrc7 && c.chan<6) {
+        rWrite(0x30+c.chan,((15-VOL_SCALE_LOG_BROKEN(chan[c.chan].outVol,15-chan[c.chan].state.op[1].tl,15))&15)|(chan[c.chan].state.opllPreset<<4));
+      }
       break;
     }
     case DIV_CMD_NOTE_OFF:
       if (c.chan>=9 && !properDrums) return 0;
+      chan[c.chan].rgRel=false;
       chan[c.chan].keyOff=true;
       chan[c.chan].keyOn=false;
       chan[c.chan].freqChanged=true;
@@ -636,6 +664,8 @@ int DivPlatformOPLL::dispatch(DivCommand c) {
       break;
     case DIV_CMD_NOTE_OFF_ENV:
       if (c.chan>=9 && !properDrums) return 0;
+      // RG: VRC7 do 0CC: a soltura (===) desliga a nota com o sustain ligado
+      chan[c.chan].rgRel=true;
       chan[c.chan].keyOff=true;
       chan[c.chan].keyOn=false;
       chan[c.chan].freqChanged=true;
@@ -659,7 +689,8 @@ int DivPlatformOPLL::dispatch(DivCommand c) {
         rWrite(0x38,DRUM_VOL(3)|(DRUM_VOL(2)<<4));
         break;
       } else if (c.chan<6 || !crapDrums) {
-        if (c.chan<9) {
+        // RG: VRC7 do 0CC: com a nota cortada/solta o volume não é reescrito (a cauda da soltura continua no volume antigo)
+        if (c.chan<9 && !(parent->song.compatFlags.rgFamiTracker && vrc7 && !chan[c.chan].active)) {
           rWrite(0x30+c.chan,((15-VOL_SCALE_LOG_BROKEN(chan[c.chan].outVol,15-chan[c.chan].state.op[1].tl,15))&15)|(chan[c.chan].state.opllPreset<<4));
         }
       }
@@ -691,6 +722,13 @@ int DivPlatformOPLL::dispatch(DivCommand c) {
       if (!parent->song.compatFlags.linearPitch) {
         fixedBlock=chan[c.chan].state.block;
         mul=octave(chan[c.chan].baseFreq,fixedBlock);
+      }
+      // RG: VRC7 do 0CC: o período interno tem 2 bits a mais (o passo do slide vale 1/4 de F-num no bloco da nota)
+      // e os slides 1xx/2xx só param no limite
+      if ((parent->song.compatFlags.rgFamiTracker && vrc7)) {
+        mul=MAX(1,mul/4);
+        if (c.value2>155) destFreq=0x1ff<<7;
+        else if (c.value2<60) destFreq=0;
       }
       if (destFreq>chan[c.chan].baseFreq) {
         newFreq=chan[c.chan].baseFreq+c.value*mul;
@@ -729,6 +767,7 @@ int DivPlatformOPLL::dispatch(DivCommand c) {
           chan[c.chan].insChanged=false;
         }
       }
+      if (rgFTLegato((parent->song.compatFlags.rgFamiTracker && vrc7),chan[c.chan],c)) break;
       chan[c.chan].baseFreq=chan[c.chan].calcBaseFreq(c.value);
       chan[c.chan].note=c.value;
       chan[c.chan].freqChanged=true;
@@ -963,7 +1002,8 @@ int DivPlatformOPLL::dispatch(DivCommand c) {
       break;
     case DIV_CMD_PRE_PORTA:
       if (c.chan>=9 && !properDrums) return 0;
-      if (!chan[c.chan].inPorta && c.value && !parent->song.compatFlags.brokenPortaArp && chan[c.chan].std.arp.will && !NEW_ARP_STRAT) chan[c.chan].baseFreq=chan[c.chan].calcBaseFreq(chan[c.chan].note);
+      // RG: no FamiTracker o slide parte da altura atual (inclusive a do arpejo)
+      if (!chan[c.chan].inPorta && c.value && !parent->song.compatFlags.brokenPortaArp && chan[c.chan].std.arp.will && !NEW_ARP_STRAT && !(parent->song.compatFlags.rgFamiTracker && vrc7)) chan[c.chan].baseFreq=chan[c.chan].calcBaseFreq(chan[c.chan].note);
       chan[c.chan].inPorta=c.value;
       break;
     case DIV_CMD_PRE_NOTE:
@@ -1125,6 +1165,31 @@ void DivPlatformOPLL::reset() {
     OPLL_reset(fm_emu);
     OPLL_setChipType(fm_emu,vrc7?1:0);
     OPLL_resetPatch(fm_emu,vrc7?1:nukedToEmuPatch[patchSet&3]);
+    // RG: VRC7 no modo FamiTracker: timbres fixos do 0CC (vrc7tone.h); a bateria fica a do emu2413
+    if (vrc7 && parent->song.compatFlags.rgFamiTracker) {
+      static const unsigned char rg0ccVRC7[16][8]={
+        {0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00},
+        {0x03,0x21,0x05,0x06,0xb8,0x82,0x42,0x27},
+        {0x13,0x41,0x13,0x0d,0xd8,0xd6,0x23,0x12},
+        {0x31,0x11,0x08,0x08,0xfa,0x9a,0x22,0x02},
+        {0x31,0x61,0x18,0x07,0x78,0x64,0x30,0x27},
+        {0x22,0x21,0x1e,0x06,0xf0,0x76,0x08,0x28},
+        {0x02,0x01,0x06,0x00,0xf0,0xf2,0x03,0xf5},
+        {0x21,0x61,0x1d,0x07,0x82,0x81,0x16,0x07},
+        {0x23,0x21,0x1a,0x17,0xcf,0x72,0x25,0x17},
+        {0x15,0x11,0x25,0x00,0x4f,0x71,0x00,0x11},
+        {0x85,0x01,0x12,0x0f,0x99,0xa2,0x40,0x02},
+        {0x07,0xc1,0x69,0x07,0xf3,0xf5,0xa7,0x12},
+        {0x71,0x23,0x0d,0x06,0x66,0x75,0x23,0x16},
+        {0x01,0x02,0xd3,0x05,0xa3,0x92,0xf7,0x52},
+        {0x61,0x63,0x0c,0x00,0x94,0xaf,0x34,0x06},
+        {0x21,0x62,0x0d,0x00,0xb1,0xa0,0x54,0x17}
+      };
+      unsigned char dump[19*8];
+      for (int j=0; j<19; j++) OPLL_patchToDump(&fm_emu->patch[j*2],&dump[j*8]);
+      for (int j=0; j<16; j++) memcpy(&dump[j*8],rg0ccVRC7[j],8);
+      OPLL_setPatch(fm_emu,dump);
+    }
     OPLL_setMask(fm_emu,
       (isMuted[0]?1:0)|
       (isMuted[1]?2:0)|
@@ -1199,6 +1264,21 @@ void DivPlatformOPLL::notifyInsDeletion(void* ins) {
 
 void DivPlatformOPLL::notifyPitchTable(int sample) {
   pitchTable.init(parent->song.tuning,chipClock,CHIP_FREQBASE,0xffff,false,parent->song.compatFlags.linearPitch);
+  // RG: VRC7 no modo FamiTracker: F-num do 0CC por nota (f*262144/49716+0.5+detune, 12 notas) no bloco = oitava da nota
+  pitchTable.rgExact=false;
+  if (parent->song.compatFlags.rgFamiTracker && vrc7 && !parent->song.compatFlags.linearPitch) {
+    int tab[12];
+    for (int i=0; i<12; i++) {
+      double f=parent->song.tuning*pow(2.0,(double)(i-45)/12.0);
+      tab[i]=(int)(f*262144.0/49716.0+0.5+rgDetune[i]);
+      if (tab[i]<0) tab[i]=0;
+      if (tab[i]>0x1ff) tab[i]=0x1ff;
+    }
+    for (int i=0; i<96; i++) pitchTable.rgExactTab[i+60]=tab[i%12]<<(i/12);
+    for (int i=0; i<60; i++) pitchTable.rgExactTab[i]=pitchTable.rgExactTab[60];
+    for (int i=156; i<192; i++) pitchTable.rgExactTab[i]=pitchTable.rgExactTab[155];
+    pitchTable.rgExact=true;
+  }
 }
 
 unsigned int DivPlatformOPLL::getMaxFreq(int ch) {
@@ -1226,6 +1306,7 @@ float DivPlatformOPLL::getPostAmp() {
 }
 
 void DivPlatformOPLL::setFlags(const DivConfig& flags) {
+  DivPitchTable::rgParseDetune(flags.getString("rgDetune",""),rgDetune);
   int clockSel=flags.getInt("clockSel",0);
   if (clockSel==3) {
     chipClock=COLOR_NTSC/2.0;
@@ -1258,6 +1339,8 @@ int DivPlatformOPLL::init(DivEngine* p, int channels, int sugRate, const DivConf
   skipRegisterWrites=false;
   patchSet=0;
   fm_emu=NULL;
+  // RG: VRC7 no modo FamiTracker: usa o emu2413 (o mesmo núcleo do 0CC) com os timbres do 0CC
+  if (vrc7 && parent->song.compatFlags.rgFamiTracker) selCore=1;
   if (selCore==1) {
     fm_emu=OPLL_new(72,1);
     OPLL_setChipType(fm_emu,vrc7?1:0);

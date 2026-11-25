@@ -21,6 +21,7 @@
 #define _N163_H
 
 #include "../dispatch.h"
+#include "rgFT.h"
 #include "../../fixedQueue.h"
 #include "../waveSynth.h"
 #include "vgsound_emu/src/n163/n163.hpp"
@@ -35,6 +36,8 @@ class DivPlatformN163: public DivDispatch {
     bool volumeChanged;
     bool waveChanged, waveUpdated;
     DivWaveSynth ws;    
+    // RG: regras do FamiTracker
+    DivRGFTChan rg;
     Channel(bool linear=true):
       SharedChannel(15,linear),
       resVol(15),
@@ -50,6 +53,9 @@ class DivPlatformN163: public DivDispatch {
       waveUpdated(false) {}
   };
   Channel chan[8];
+  // RG: modo FamiTracker: tabela de frequências do 0CC (em "unidades de tabela": o registrador é isso x4) e o detune
+  int rgDetune[96];
+  int rgFTFreq(int i);
   DivDispatchOscBuffer* oscBuf[8];
   bool isMuted[8];
   struct QueuedWrite {

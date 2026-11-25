@@ -106,6 +106,13 @@ void DivPlatformMMC5::acquireDirect(blip_buffer_t** bb, size_t len) {
   }
 }
 
+// RG: registrador 0 do pulso (duty, laço, envelope constante, volume); fora do modo FamiTracker é sempre 0x30
+unsigned char DivPlatformMMC5::rgReg0(int i) {
+  unsigned char env=0x30;
+  if (parent->song.compatFlags.rgFamiTracker) env=(chan[i].rgEnvLoop?0x20:0)|(chan[i].rgHwEnv?0:0x10);
+  return env|chan[i].outVol|((chan[i].duty&3)<<6);
+}
+
 void DivPlatformMMC5::tick(bool sysTick) {
   for (int i=0; i<2; i++) {
     chan[i].std.next();
@@ -113,23 +120,30 @@ void DivPlatformMMC5::tick(bool sysTick) {
       // ok, why are the volumes like that?
       chan[i].outVol=VOL_SCALE_LINEAR_BROKEN(chan[i].vol&15,MIN(15,chan[i].std.vol.val),15);
       if (chan[i].outVol<0) chan[i].outVol=0;
-      rWrite(0x5000+i*4,0x30|chan[i].outVol|((chan[i].duty&3)<<6));
+      if (parent->song.compatFlags.rgFamiTracker) {
+        chan[i].rg.macVol=CLAMP(chan[i].std.vol.val,0,15);
+        chan[i].outVol=rgFTVolMul(chan[i].vol&15,chan[i].rg.macVol,chan[i].rg.volNZ);
+      }
+      rWrite(0x5000+i*4,rgReg0(i));
     }
     // TODO: arp macros on NES PCM?
     if (NEW_ARP_STRAT) {
       chan[i].handleArp();
     } else if (chan[i].std.arp.had && !chan[i].rawFreq) {
-      if (!chan[i].inPorta) {
+      // RG: no FamiTracker cada passo da sequência de arpejo redefine o período, mesmo durante portamento
+      if (!chan[i].inPorta || parent->song.compatFlags.rgFamiTracker) {
         chan[i].baseFreq=chan[i].calcBaseFreq(parent->calcArp(chan[i].note,chan[i].std.arp.val));
       }
       chan[i].freqChanged=true;
     }
     if (chan[i].std.duty.had) {
       chan[i].duty=chan[i].std.duty.val;
-      rWrite(0x5000+i*4,0x30|chan[i].outVol|((chan[i].duty&3)<<6));
+      rWrite(0x5000+i*4,rgReg0(i));
     }
     if (chan[i].std.pitch.had) {
-      if (chan[i].std.pitch.mode) {
+      if (rgFTPitchMacro(parent->song.compatFlags.rgFamiTracker,chan[i],0x800)) {
+        // RG: pitch relativo no próprio período
+      } else if (chan[i].std.pitch.mode) {
         chan[i].pitch2+=chan[i].std.pitch.val;
         CLAMP_VAR(chan[i].pitch2,-32768,32767);
       } else {
@@ -159,7 +173,13 @@ void DivPlatformMMC5::tick(bool sysTick) {
         rWrite(0x5000+i*4,0x30);
       }
       rWrite(0x5002+i*4,chan[i].freq&0xff);
-      if ((chan[i].prevFreq>>8)!=(chan[i].freq>>8)) {
+      if (parent->song.compatFlags.rgFamiTracker) {
+        // RG: como o 0CC: byte alto (com a duração) só quando muda ou num Exx/nota com envelope sem laço
+        if ((chan[i].prevFreq>>8)!=(chan[i].freq>>8) || chan[i].rgResetEnv) {
+          rWrite(0x5003+i*4,(chan[i].rgLen<<3)|(chan[i].freq>>8));
+        }
+        chan[i].rgResetEnv=false;
+      } else if ((chan[i].prevFreq>>8)!=(chan[i].freq>>8)) {
         rWrite(0x5003+i*4,0xf8|(chan[i].freq>>8));
       }
       if (chan[i].freq!=65535 && chan[i].freq!=0) {
@@ -232,6 +252,17 @@ int DivPlatformMMC5::dispatch(DivCommand c) {
       if (!parent->song.compatFlags.brokenOutVol && !chan[c.chan].std.vol.will) {
         chan[c.chan].outVol=chan[c.chan].vol;
       }
+      if (parent->song.compatFlags.rgFamiTracker) {
+        // RG: nota nova: volume do instrumento do começo, duty padrão (Vxx) e, com envelope sem laço, recarrega a duração
+        chan[c.chan].rg.macVol=15;
+        chan[c.chan].outVol=rgFTVolMul(chan[c.chan].vol&15,15,chan[c.chan].rg.volNZ);
+        if (c.value!=DIV_NOTE_NULL) {
+          chan[c.chan].duty=chan[c.chan].rg.defDuty;
+          if (!chan[c.chan].rgEnvLoop || chan[c.chan].rgHwEnv) chan[c.chan].rgResetEnv=true;
+        }
+        rWrite(0x5000+c.chan*4,rgReg0(c.chan));
+        break;
+      }
       rWrite(0x5000+c.chan*4,0x30|chan[c.chan].vol|((chan[c.chan].duty&3)<<6));
       break;
     case DIV_CMD_NOTE_OFF:
@@ -253,6 +284,17 @@ int DivPlatformMMC5::dispatch(DivCommand c) {
       }
       break;
     case DIV_CMD_VOLUME:
+      if (parent->song.compatFlags.rgFamiTracker && c.chan<2) {
+        // RG: recalcula a saída com a macro (o FamiTracker refaz isso todo quadro)
+        chan[c.chan].vol=c.value;
+        chan[c.chan].rg.volNZ=(c.value2!=0);
+        int nv=rgFTVolMul(chan[c.chan].vol&15,chan[c.chan].rg.macVol,chan[c.chan].rg.volNZ);
+        if (nv!=chan[c.chan].outVol || !chan[c.chan].active) {
+          chan[c.chan].outVol=nv;
+          if (chan[c.chan].active) rWrite(0x5000+c.chan*4,rgReg0(c.chan));
+        }
+        break;
+      }
       if (chan[c.chan].vol!=c.value) {
         chan[c.chan].vol=c.value;
         if (!chan[c.chan].std.vol.has) {
@@ -272,6 +314,8 @@ int DivPlatformMMC5::dispatch(DivCommand c) {
       break;
     case DIV_CMD_NOTE_PORTA: {
       int destFreq=chan[c.chan].calcBaseFreq(c.value2+chan[c.chan].sampleNoteDelta);
+      // RG: no FamiTracker os slides 1xx/2xx só param no limite do registrador
+      if (c.chan<2) destFreq=rgFTPortaDest(parent->song.compatFlags.rgFamiTracker,c.value2+chan[c.chan].sampleNoteDelta,destFreq,0x800);
       bool return2=false;
       if (destFreq>chan[c.chan].baseFreq) {
         chan[c.chan].baseFreq+=c.value;
@@ -295,7 +339,30 @@ int DivPlatformMMC5::dispatch(DivCommand c) {
     }
     case DIV_CMD_STD_NOISE_MODE:
       chan[c.chan].duty=c.value;
+      chan[c.chan].rg.defDuty=c.value;
+      if (parent->song.compatFlags.rgFamiTracker) {
+        if (chan[c.chan].active) rWrite(0x5000+c.chan*4,rgReg0(c.chan));
+        break;
+      }
       rWrite(0x5000+c.chan*4,0x30|(chan[c.chan].active?chan[c.chan].outVol:0)|((chan[c.chan].duty&3)<<6));
+      break;
+    case DIV_CMD_NES_ENV_MODE:
+      // RG: EE0-EE3 do FamiTracker (bit 0: envelope de hardware; bit 1: sem laço)
+      if (c.chan>=2) break;
+      if (!chan[c.chan].rgEnvLoop || !chan[c.chan].rgHwEnv) chan[c.chan].rgResetEnv=true;
+      chan[c.chan].rgHwEnv=(c.value&1);
+      chan[c.chan].rgEnvLoop=!(c.value&2);
+      chan[c.chan].freqChanged=true;
+      if (chan[c.chan].active) rWrite(0x5000+c.chan*4,rgReg0(c.chan));
+      break;
+    case DIV_CMD_NES_LENGTH:
+      // RG: E00-E1F do FamiTracker: valor da duração e desliga o laço
+      if (c.chan>=2) break;
+      chan[c.chan].rgLen=c.value&0x1f;
+      chan[c.chan].rgEnvLoop=false;
+      chan[c.chan].rgResetEnv=true;
+      chan[c.chan].freqChanged=true;
+      if (chan[c.chan].active) rWrite(0x5000+c.chan*4,rgReg0(c.chan));
       break;
     case DIV_CMD_SAMPLE_POS:
       if (c.chan!=2) break;
@@ -303,6 +370,7 @@ int DivPlatformMMC5::dispatch(DivCommand c) {
       chan[c.chan].setPos=true;
       break;
     case DIV_CMD_LEGATO:
+      if (rgFTLegato(parent->song.compatFlags.rgFamiTracker,chan[c.chan],c)) break;
       chan[c.chan].baseFreq=chan[c.chan].calcBaseFreq(c.value+((HACKY_LEGATO_MESS)?(chan[c.chan].std.arp.val):(0)));
       chan[c.chan].freqChanged=true;
       chan[c.chan].note=c.value;
@@ -310,8 +378,15 @@ int DivPlatformMMC5::dispatch(DivCommand c) {
     case DIV_CMD_PRE_PORTA:
       if (chan[c.chan].active && c.value2) {
         if (parent->song.compatFlags.resetMacroOnPorta) chan[c.chan].macroInit(parent->getIns(chan[c.chan].ins,DIV_INS_STD));
+        // RG: no FamiTracker a nota com portamento também volta ao volume do instrumento e ao duty padrão
+        if (parent->song.compatFlags.rgFamiTracker && c.chan<2) {
+          chan[c.chan].rg.macVol=15;
+          chan[c.chan].outVol=rgFTVolMul(chan[c.chan].vol&15,15,chan[c.chan].rg.volNZ);
+          chan[c.chan].duty=chan[c.chan].rg.defDuty;
+        }
       }
-      if (!chan[c.chan].inPorta && c.value && !parent->song.compatFlags.brokenPortaArp && chan[c.chan].std.arp.will && !NEW_ARP_STRAT) chan[c.chan].baseFreq=chan[c.chan].calcBaseFreq(chan[c.chan].note);
+      // RG: no FamiTracker o slide parte da altura atual (inclusive a do arpejo)
+      if (!chan[c.chan].inPorta && c.value && !parent->song.compatFlags.brokenPortaArp && chan[c.chan].std.arp.will && !NEW_ARP_STRAT && !parent->song.compatFlags.rgFamiTracker) chan[c.chan].baseFreq=chan[c.chan].calcBaseFreq(chan[c.chan].note);
       chan[c.chan].inPorta=c.value;
       break;
     case DIV_CMD_GET_VOLMAX:
@@ -415,6 +490,7 @@ bool DivPlatformMMC5::hasAcquireDirect() {
 }
 
 void DivPlatformMMC5::setFlags(const DivConfig& flags) {
+  DivPitchTable::rgParseDetune(flags.getString("rgDetune",""),rgDetune);
   int clockSel=flags.getInt("clockSel",0);
   if (clockSel==2) { // Dendy
     chipClock=COLOR_PAL*2.0/5.0;
@@ -440,6 +516,9 @@ void DivPlatformMMC5::notifyInsDeletion(void* ins) {
 
 void DivPlatformMMC5::notifyPitchTable(int sample) {
   pitchTable.init(parent->song.tuning,chipClock,CHIP_DIVIDER,0x800,true,parent->song.compatFlags.linearPitch);
+  // RG: modo FamiTracker: tabela de períodos do 0CC nota a nota (com o detune)
+  pitchTable.rgExact=false;
+  if (parent->song.compatFlags.rgFamiTracker) pitchTable.initFT(parent->song.tuning,chipClock,CHIP_DIVIDER,0x7ff,rgDetune);
   samplePitchTable.update<Channel>(chan,3,parent->song.tuning,1,1,32000,false,parent->song.compatFlags.linearPitch,sample);
 }
 

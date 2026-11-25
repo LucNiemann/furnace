@@ -466,9 +466,19 @@ void DivPlatformAY8910::tick(bool sysTick) {
   // PSG
   for (int i=0; i<3; i++) {
     chan[i].std.next();
+    // RG: 5B no modo FamiTracker: uma nota nova volta o ruído ao padrão (Wxx), na ordem dos canais como no 0CC
+    if ((parent->song.compatFlags.rgFamiTracker && sunsoft) && chan[i].rgNoteNoise) {
+      chan[i].rgNoteNoise=false;
+      rgNoise=rgNoiseDef;
+    }
     if (chan[i].std.vol.had) {
       chan[i].outVol=MIN(15,chan[i].std.vol.val)-(15-(chan[i].vol&15));
       if (chan[i].outVol<0) chan[i].outVol=0;
+      if ((parent->song.compatFlags.rgFamiTracker && sunsoft)) {
+        // RG: volume do 0CC no 5B: canal + instrumento - 15, nunca 0 se os dois forem > 0
+        chan[i].rg.macVol=CLAMP(chan[i].std.vol.val,0,15);
+        chan[i].outVol=rgFTVolAdd(chan[i].vol&15,chan[i].rg.macVol,chan[i].rg.volNZ);
+      }
       if (!(chan[i].nextPSGMode.val&8) || !(chan[i].nextPSGMode.val&16)) {
         if (isMuted[i]) {
           rWrite(0x08+i,0);
@@ -482,12 +492,16 @@ void DivPlatformAY8910::tick(bool sysTick) {
     if (NEW_ARP_STRAT) {
       chan[i].handleArp();
     } else if (chan[i].std.arp.had && !chan[i].rawFreq) {
-      if (!chan[i].inPorta) {
+      // RG: no FamiTracker cada passo da sequência de arpejo redefine o período, mesmo durante portamento
+      if (!chan[i].inPorta || (parent->song.compatFlags.rgFamiTracker && sunsoft)) {
         chan[i].baseFreq=chan[i].calcBaseFreq(parent->calcArp(chan[i].note,chan[i].std.arp.val));
       }
       chan[i].freqChanged=true;
     }
-    if (chan[i].std.duty.had) {
+    if (chan[i].std.duty.had && (parent->song.compatFlags.rgFamiTracker && sunsoft)) {
+      // RG: o 0CC escreve o ruído uma vez por quadro com o valor do último canal que mexeu nele
+      rgNoise=chan[i].std.duty.val&31;
+    } else if (chan[i].std.duty.had) {
       rWrite(0x06,31-chan[i].std.duty.val);
     }
     if (chan[i].std.wave.had) {
@@ -507,7 +521,9 @@ void DivPlatformAY8910::tick(bool sysTick) {
       }
     }
     if (chan[i].std.pitch.had) {
-      if (chan[i].std.pitch.mode) {
+      if (rgFTPitchMacro((parent->song.compatFlags.rgFamiTracker && sunsoft),chan[i],0x1000)) {
+        // RG: pitch relativo no próprio período
+      } else if (chan[i].std.pitch.mode) {
         chan[i].pitch2+=chan[i].std.pitch.val;
         CLAMP_VAR(chan[i].pitch2,-32768,32767);
       } else {
@@ -650,6 +666,8 @@ void DivPlatformAY8910::tick(bool sysTick) {
     }
   }
 
+  if ((parent->song.compatFlags.rgFamiTracker && sunsoft)) rWrite(0x06,31-rgNoise);
+
   updateOutSel();
 
   if (ayEnvSlide!=0) {
@@ -745,6 +763,20 @@ int DivPlatformAY8910::dispatch(DivCommand c) {
       if (!parent->song.compatFlags.brokenOutVol && !chan[c.chan].std.vol.will) {
         chan[c.chan].outVol=chan[c.chan].vol;
       }
+      if ((parent->song.compatFlags.rgFamiTracker && sunsoft)) {
+        // RG: nota nova: volume do instrumento do começo e o ruído volta ao padrão
+        chan[c.chan].rg.macVol=15;
+        chan[c.chan].outVol=rgFTVolAdd(chan[c.chan].vol&15,15,chan[c.chan].rg.volNZ);
+        if (c.value!=DIV_NOTE_NULL) chan[c.chan].rgNoteNoise=true;
+        if (!(chan[c.chan].nextPSGMode.val&8)) {
+          if (isMuted[c.chan]) {
+            rWrite(0x08+c.chan,0);
+          } else {
+            rWrite(0x08+c.chan,(chan[c.chan].outVol&15)|((chan[c.chan].nextPSGMode.getEnvelope())<<2));
+          }
+        }
+        break;
+      }
       if (!(chan[c.chan].nextPSGMode.val&8)) {
         if (isMuted[c.chan]) {
           rWrite(0x08+c.chan,0);
@@ -769,6 +801,16 @@ int DivPlatformAY8910::dispatch(DivCommand c) {
       chan[c.chan].std.release();
       break;
     case DIV_CMD_VOLUME: {
+      if ((parent->song.compatFlags.rgFamiTracker && sunsoft)) {
+        // RG: recalcula a saída com a macro (o FamiTracker refaz isso todo quadro)
+        chan[c.chan].vol=c.value;
+        chan[c.chan].rg.volNZ=(c.value2!=0);
+        chan[c.chan].outVol=rgFTVolAdd(chan[c.chan].vol&15,chan[c.chan].rg.macVol,chan[c.chan].rg.volNZ);
+        if (!(chan[c.chan].nextPSGMode.val&8) && chan[c.chan].active) {
+          rWrite(0x08+c.chan,isMuted[c.chan]?0:((chan[c.chan].outVol&15)|((chan[c.chan].nextPSGMode.getEnvelope())<<2)));
+        }
+        break;
+      }
       chan[c.chan].vol=c.value;
       if (!chan[c.chan].std.vol.has) {
         chan[c.chan].outVol=c.value;
@@ -805,6 +847,8 @@ int DivPlatformAY8910::dispatch(DivCommand c) {
     }
     case DIV_CMD_NOTE_PORTA: {
       int destFreq=chan[c.chan].calcBaseFreq(c.value2+chan[c.chan].sampleNoteDelta);
+      // RG: no FamiTracker os slides 1xx/2xx só param no limite do registrador
+      destFreq=rgFTPortaDest((parent->song.compatFlags.rgFamiTracker && sunsoft),c.value2+chan[c.chan].sampleNoteDelta,destFreq,0x1000);
       bool return2=false;
       if (destFreq>chan[c.chan].baseFreq) {
         chan[c.chan].baseFreq+=c.value;
@@ -827,6 +871,7 @@ int DivPlatformAY8910::dispatch(DivCommand c) {
       break;
     }
     case DIV_CMD_LEGATO: {
+      if (rgFTLegato((parent->song.compatFlags.rgFamiTracker && sunsoft),chan[c.chan],c,chan[c.chan].sampleNoteDelta)) break;
       chan[c.chan].baseFreq=chan[c.chan].calcBaseFreq(c.value+chan[c.chan].sampleNoteDelta);
       chan[c.chan].freqChanged=true;
       break;
@@ -854,6 +899,10 @@ int DivPlatformAY8910::dispatch(DivCommand c) {
       }
       break;
     case DIV_CMD_STD_NOISE_FREQ:
+      // RG: Wxx do FamiTracker: vira o ruído padrão das notas seguintes
+      if ((parent->song.compatFlags.rgFamiTracker && sunsoft)) {
+        rgNoiseDef=rgNoise=c.value&31;
+      }
       rWrite(0x06,31-c.value);
       break;
     case DIV_CMD_AY_ENVELOPE_SET:
@@ -950,8 +999,14 @@ int DivPlatformAY8910::dispatch(DivCommand c) {
     case DIV_CMD_PRE_PORTA:
       if (chan[c.chan].active && c.value2) {
         if (parent->song.compatFlags.resetMacroOnPorta) chan[c.chan].macroInit(parent->getIns(chan[c.chan].ins,DIV_INS_AY));
+        // RG: no FamiTracker a nota com portamento também volta ao volume do instrumento
+        if ((parent->song.compatFlags.rgFamiTracker && sunsoft)) {
+          chan[c.chan].rg.macVol=15;
+          chan[c.chan].outVol=rgFTVolAdd(chan[c.chan].vol&15,15,chan[c.chan].rg.volNZ);
+        }
       }
-      if (!chan[c.chan].inPorta && c.value && !parent->song.compatFlags.brokenPortaArp && chan[c.chan].std.arp.will && !NEW_ARP_STRAT) chan[c.chan].baseFreq=chan[c.chan].calcBaseFreq(chan[c.chan].note);
+      // RG: no FamiTracker o slide parte da altura atual (inclusive a do arpejo)
+      if (!chan[c.chan].inPorta && c.value && !parent->song.compatFlags.brokenPortaArp && chan[c.chan].std.arp.will && !NEW_ARP_STRAT && !(parent->song.compatFlags.rgFamiTracker && sunsoft)) chan[c.chan].baseFreq=chan[c.chan].calcBaseFreq(chan[c.chan].note);
       chan[c.chan].inPorta=c.value;
       break;
     case DIV_CMD_PRE_NOTE:
@@ -1053,6 +1108,8 @@ void DivPlatformAY8910::reset() {
     chan[i].std.setEngine(parent);
     chan[i].vol=0x0f;
   }
+  rgNoiseDef=0;
+  rgNoise=0;
   if (dumpWrites) {
     softReset();
   }
@@ -1111,6 +1168,9 @@ void DivPlatformAY8910::notifyPitchTable(int sample) {
   samplePitchTable.update<Channel>(chan,3,parent->song.tuning,chipClock,CHIP_DIVIDER,0xfff,true,parent->song.compatFlags.linearPitch,sample);
   if (sample==-1) {
     pitchTable.init(parent->song.tuning,chipClock,CHIP_DIVIDER,0xfff,true,parent->song.compatFlags.linearPitch);
+    // RG: modo FamiTracker: o 5B usa a tabela NTSC do 0CC +1 (o AY não subtrai 1, então é a mesma tabela guardada com +1)
+    pitchTable.rgExact=false;
+    if (parent->song.compatFlags.rgFamiTracker && sunsoft) pitchTable.initFT(parent->song.tuning,chipClock,CHIP_DIVIDER,0xffe,rgDetune);
   }
 }
 
@@ -1139,6 +1199,7 @@ void DivPlatformAY8910::setCore(unsigned char core) {
 }
 
 void DivPlatformAY8910::setFlags(const DivConfig& flags) {
+  DivPitchTable::rgParseDetune(flags.getString("rgDetune",""),rgDetune);
   if (extMode) {
     chipClock=extClock;
     rate=chipClock/extDiv;
