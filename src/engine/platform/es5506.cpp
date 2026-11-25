@@ -250,7 +250,7 @@ void DivPlatformES5506::acquire(short** buf, size_t len) {
       buf[(o<<1)|1][h]=es5506.rout(o);
     }
     for (int i=chanMax; i>=0; i--) {
-      oscBuf[i]->putSample(h,(es5506.voice_lout(i)+es5506.voice_rout(i))>>5);
+      oscBuf[i]->putSample(h,(es5506.voice_lout(i)+(rgSurround[i]?-es5506.voice_rout(i):es5506.voice_rout(i)))>>5);
     }
   }
   for (int i=0; i<=chanMax; i++) {
@@ -308,6 +308,20 @@ static const short amigaPanTable[128]={
   0xFC0, 0xFC4, 0xFC8, 0xFCC, 0xFD0, 0xFD4, 0xFD8, 0xFDC,
   0xFE0, 0xFE4, 0xFE8, 0xFEC, 0xFF0, 0xFF4, 0xFF8, 0xFFF
 };
+
+// RG: volume de saída (escala log da tabela acima) de um lado, a partir do pan dividido (L/R) do Furnace
+int DivPlatformES5506::amigaPanOut(int l, int r, bool right) {
+  if (panLaw==0) return amigaPanTable[((right?r:l)>>1)&127];
+  // o Furnace manda o pan na lei de balanço (centro = 255/255); volta para a posição 0..1
+  float p=(255.0f-(float)l+(float)r)/510.0f;
+  if (p<0.0f) p=0.0f;
+  if (p>1.0f) p=1.0f;
+  float g=right?p:(1.0f-p);
+  // escala o volume total pelo maior lado (pan dividido com os dois lados abaixo de 255 = volume menor)
+  g*=(float)MAX(l,r)/255.0f;
+  if (panLaw==2) g=sqrtf(g);
+  return amigaPanTable[CLAMP((int)round(g*127.0f),0,127)];
+}
 
 void DivPlatformES5506::updateNoteChangesAsNeeded(int ch) {
   if (chan[ch].noteChanged.changed) { // note value changed or frequency offset is changed
@@ -986,10 +1000,10 @@ int DivPlatformES5506::dispatch(DivCommand c) {
       }
       if (amigaVol) {
         if (!chan[c.chan].std.panL.will) {
-          chan[c.chan].outLVol=amigaPanTable[(chan[c.chan].lVol>>1)&127];
+          chan[c.chan].outLVol=amigaPanOut(chan[c.chan].lVol,chan[c.chan].rVol,false);
         }
         if (!chan[c.chan].std.panR.will) {
-          chan[c.chan].outRVol=amigaPanTable[(chan[c.chan].rVol>>1)&127];
+          chan[c.chan].outRVol=amigaPanOut(chan[c.chan].lVol,chan[c.chan].rVol,true);
         }
       } else {
         if (!chan[c.chan].std.panL.will) {
@@ -1041,7 +1055,21 @@ int DivPlatformES5506::dispatch(DivCommand c) {
         chan[c.chan].ca=0;
         chan[c.chan].volChanged.ca=1;
       }
-      if (amigaVol) {
+      if (amigaVol && panLaw!=0) {
+        // RG: com lei de pan, cada lado depende dos dois valores
+        if (chan[c.chan].lVol!=c.value || chan[c.chan].rVol!=c.value2) {
+          chan[c.chan].lVol=c.value;
+          chan[c.chan].rVol=c.value2;
+          if (!chan[c.chan].std.panL.has) {
+            chan[c.chan].outLVol=amigaPanOut(c.value,c.value2,false);
+            chan[c.chan].volChanged.lVol=1;
+          }
+          if (!chan[c.chan].std.panR.has) {
+            chan[c.chan].outRVol=amigaPanOut(c.value,c.value2,true);
+            chan[c.chan].volChanged.rVol=1;
+          }
+        }
+      } else if (amigaVol) {
         // Left volume
         if (chan[c.chan].lVol!=c.value) {
           chan[c.chan].lVol=c.value;
@@ -1213,6 +1241,10 @@ int DivPlatformES5506::dispatch(DivCommand c) {
       chan[c.chan].envChanged.k2Ramp=1;
       break;
     // controls
+    case DIV_CMD_ES5506_SURROUND:
+      rgSurround[c.chan]=c.value&1;
+      es5506.set_invert_right(c.chan,rgSurround[c.chan]);
+      break;
     case DIV_CMD_ES5506_PAUSE:
       if (chan[c.chan].active) {
         if (chan[c.chan].pcm.pause!=(bool)(c.value&1)) {
@@ -1372,6 +1404,8 @@ void DivPlatformES5506::reset() {
     chan[i].pitchTable=samplePitchTable.get(-1);
     chan[i].vol=amigaVol?64:255;
     chan[i].outVol=amigaVol?64:255;
+    rgSurround[i]=false;
+    es5506.set_invert_right(i,false);
     chan[i].std.setEngine(parent);
   }
   es5506.reset();
@@ -1447,6 +1481,7 @@ void DivPlatformES5506::setFlags(const DivConfig& flags) {
   volScale=4095-flags.getInt("volScale",4095);
   amigaVol=flags.getBool("amigaVol",false);
   amigaPitch=flags.getBool("amigaPitch",false);
+  panLaw=CLAMP(flags.getInt("panLaw",0),0,2);
   chanMax=initChanMax;
   pageWriteMask(0x00,0x60,0x0b,(unsigned int)chanMax);
 
@@ -1596,6 +1631,8 @@ DivPlatformES5506::DivPlatformES5506():
   DivDispatch(),
   es550x_intf(),
   es5506(*this) {
+  panLaw=0;
+  memset(rgSurround,0,sizeof(rgSurround));
   sampleOffES5506=new unsigned int[32768];
   sampleLoaded=new bool[32768];
 }

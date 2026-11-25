@@ -352,6 +352,8 @@ enum DivDispatchCmds {
 
   DIV_CMD_TEST_REG, // (register, value)
 
+  DIV_CMD_ES5506_SURROUND, // (on) RG: inverte a fase do lado direito (surround do IT/S3M/OpenMPT)
+
   DIV_CMD_MAX
 };
 
@@ -383,6 +385,9 @@ struct DivPitchTable {
   // period: whether this table is "periodic" or "frequency".
   // linearity: this should reflect the song's pitch linearity setting.
   bool period, linearity;
+  // RG: tabela exata nota a nota (como o FamiTracker calcula), usada se rgExact
+  bool rgExact;
+  int rgExactTab[192];
 
   /**
    * compute the frequency of a note. used by SharedChannel::calcFreq().
@@ -428,10 +433,18 @@ struct DivPitchTable {
    */
   void init(float tuning, double clock, double divider, int maximum, bool period, bool linear);
 
+  /**
+   * RG: calcula a tabela exata nota a nota (período = round(clock/(f*divider)), limitado a minimum..maximum).
+   * só vale em modo período e pitch não linear; chame depois de init().
+   */
+  void initExact(float tuning, double clock, double divider, int minimum, int maximum);
+
   DivPitchTable():
     maxFreq(0xffffffff),
     period(false),
-    linearity(true) {
+    linearity(true),
+    rgExact(false) {
+    memset(rgExactTab,0,sizeof(rgExactTab));
     memset(pitch,0,sizeof(pitch));
     memset(pitchDiff,0,sizeof(pitchDiff));
   }

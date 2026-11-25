@@ -115,6 +115,7 @@ int DivCS::getCmdLength(unsigned char ext) {
     case DIV_CMD_ES5506_ENVELOPE_LVRAMP:
     case DIV_CMD_ES5506_ENVELOPE_RVRAMP:
     case DIV_CMD_ES5506_PAUSE:
+    case DIV_CMD_ES5506_SURROUND:
     case DIV_CMD_ES5506_FILTER_MODE:
     case DIV_CMD_SNES_GLOBAL_VOL_LEFT:
     case DIV_CMD_SNES_GLOBAL_VOL_RIGHT:
@@ -550,6 +551,7 @@ void writeCommandValues(SafeWriter* w, const DivCommand& c, bool bigEndian) {
     case DIV_CMD_ES5506_ENVELOPE_LVRAMP:
     case DIV_CMD_ES5506_ENVELOPE_RVRAMP:
     case DIV_CMD_ES5506_PAUSE:
+    case DIV_CMD_ES5506_SURROUND:
     case DIV_CMD_ES5506_FILTER_MODE:
     case DIV_CMD_SNES_GLOBAL_VOL_LEFT:
     case DIV_CMD_SNES_GLOBAL_VOL_RIGHT:
@@ -1416,7 +1418,7 @@ SafeWriter* DivEngine::saveCommand(DivCSProgress* progress, DivCSOptions options
     }
     if (loopTick==-1) {
       if (loopOrder==curOrder && loopRow==curRow) {
-        if ((ticks-((tempoAccum+virtualTempoN)/virtualTempoD))<=0) {
+        if (song.compatFlags.rgFamiTracker?(ticks-1<=0):((ticks-((tempoAccum+virtualTempoN)/virtualTempoD))<=0)) {
           logI("loop is on tick %d",tick);
           loopTick=tick;
           // loop marker

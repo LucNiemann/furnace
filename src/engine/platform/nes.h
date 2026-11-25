@@ -31,8 +31,16 @@ class DivPlatformNES: public DivDispatch {
     int prevFreq;
     unsigned char duty, sweep, envMode, len;
     bool sweepChanged, setPos;
+    // RG: modo FamiTracker: volume do canal tem fração (>0 mesmo com parte inteira 0) e último valor da macro de volume
+    bool rgVolNZ;
+    int rgMacVol;
+    // RG: duty padrão (último Vxx); no FamiTracker cada nota nova volta a ele
+    unsigned char rgDefDuty;
     Channel(bool linear=true):
       SharedChannel(15,linear),
+      rgVolNZ(true),
+      rgMacVol(15),
+      rgDefDuty(0),
       prevFreq(65535),
       duty(0),
       sweep(8),
@@ -64,6 +72,10 @@ class DivPlatformNES: public DivDispatch {
   unsigned char apuType;
   unsigned char linearCount;
   signed char nextDPCMFreq;
+  // RG: Wxx do FamiTracker (pitch do DPCM só para a nota da mesma linha)
+  signed char rgDPCMPitch;
+  // RG: offset do DPCM (Yxx) que continua valendo para as notas seguintes, como no FamiTracker
+  unsigned int rgDPCMOff;
   signed char nextDPCMDelta;
   signed char lastDPCMFreq;
   bool dpcmMode;
@@ -85,6 +97,10 @@ class DivPlatformNES: public DivDispatch {
 
   friend void putDispatchChip(void*,int);
   friend void putDispatchChan(void*,int,int);
+  // RG: volume de saída como no FamiTracker: (instrumento*canal)/15, nunca 0 se os dois forem > 0
+  int rgFTVol(int ch);
+  // RG: tabela de detune do 0CC (deslocamento do registrador por nota, notas 0-95 do FamiTracker)
+  int rgDetune[96];
 
   void doWrite(int ts, unsigned short addr, unsigned char data);
   unsigned char calcDPCMRate(int inRate);

@@ -295,6 +295,12 @@ unsigned char DivPlatformNES::calcDPCMRate(int inRate) {
   return 15;
 }
 
+int DivPlatformNES::rgFTVol(int ch) {
+  int v=((chan[ch].vol&15)*chan[ch].rgMacVol)/15;
+  if (v==0 && chan[ch].rgMacVol>0 && ((chan[ch].vol&15)>0 || chan[ch].rgVolNZ)) v=1;
+  return v;
+}
+
 void DivPlatformNES::tick(bool sysTick) {
   for (int i=0; i<4; i++) {
     chan[i].std.next();
@@ -302,6 +308,10 @@ void DivPlatformNES::tick(bool sysTick) {
       // ok, why are the volumes like that?
       chan[i].outVol=VOL_SCALE_LINEAR_BROKEN(chan[i].vol&15,MIN(15,chan[i].std.vol.val),15);
       if (chan[i].outVol<0) chan[i].outVol=0;
+      if (parent->song.compatFlags.rgFamiTracker) {
+        chan[i].rgMacVol=CLAMP(chan[i].std.vol.val,0,15);
+        chan[i].outVol=rgFTVol(i);
+      }
       if (i==2) { // triangle
         rWrite(0x4000+i*4,(chan[i].outVol==0)?0:linearCount);
         chan[i].freqChanged=true;
@@ -318,7 +328,8 @@ void DivPlatformNES::tick(bool sysTick) {
         if (chan[i].baseFreq>255+60) chan[i].baseFreq=255+60;
         if (chan[i].baseFreq<60) chan[i].baseFreq=60;
       } else {
-        if (!chan[i].inPorta) {
+        // RG: no FamiTracker cada passo da sequência de arpejo redefine o período, mesmo durante portamento
+        if (!chan[i].inPorta || parent->song.compatFlags.rgFamiTracker) {
           chan[i].baseFreq=chan[i].calcBaseFreq(parent->calcArp(chan[i].note,chan[i].std.arp.val));
         }
       }
@@ -373,7 +384,9 @@ void DivPlatformNES::tick(bool sysTick) {
               ntPos+=chan[i].arpOff;
             }
           }
-          ntPos+=chan[i].pitch2;
+          // RG: no FamiTracker a sequência de pitch soma direto no índice do ruído (o importador inverte o sinal pensando nos pulsos)
+          if (parent->song.compatFlags.rgFamiTracker) ntPos-=chan[i].pitch2;
+          else ntPos+=chan[i].pitch2;
           if (isE) {
             chan[i].freq=31-(ntPos&31);
           } else if (parent->song.compatFlags.properNoiseLayout) {
@@ -504,6 +517,7 @@ void DivPlatformNES::tick(bool sysTick) {
   }
 
   nextDPCMFreq=-1;
+  rgDPCMPitch=-1;
 }
 
 int DivPlatformNES::dispatch(DivCommand c) {
@@ -526,6 +540,8 @@ int DivPlatformNES::dispatch(DivCommand c) {
           if (ins->amiga.useNoteMap) {
             nextDPCMFreq=ins->amiga.getDPCMFreq(c.value);
             if (nextDPCMFreq<0 || nextDPCMFreq>15) nextDPCMFreq=lastDPCMFreq;
+            // RG: Wxx na mesma linha tem prioridade (FamiTracker)
+            if (rgDPCMPitch>=0) nextDPCMFreq=rgDPCMPitch;
             lastDPCMFreq=nextDPCMFreq;
             nextDPCMDelta=ins->amiga.getDPCMDelta(c.value);
           } else {
@@ -563,7 +579,8 @@ int DivPlatformNES::dispatch(DivCommand c) {
         if (chan[c.chan].setPos) {
           chan[c.chan].setPos=false;
         } else {
-          dacPos=0;
+          // RG: no FamiTracker o offset (Yxx) continua valendo nas notas seguintes
+          dacPos=parent->song.compatFlags.rgFamiTracker?rgDPCMOff:0;
         }
         dacPeriod=0;
         if (c.value!=DIV_NOTE_NULL) {
@@ -596,12 +613,23 @@ int DivPlatformNES::dispatch(DivCommand c) {
       }
       chan[c.chan].active=true;
       chan[c.chan].keyOn=true;
+      // RG: modo FamiTracker: nota nova volta ao duty padrão (a macro de duty, se houver, sobrescreve no tick)
+      if (parent->song.compatFlags.rgFamiTracker && c.value!=DIV_NOTE_NULL && c.chan!=2) {
+        chan[c.chan].duty=chan[c.chan].rgDefDuty;
+        if (c.chan==3) chan[c.chan].freqChanged=true;
+      }
       chan[c.chan].macroInit(parent->getIns(chan[c.chan].ins,DIV_INS_NES));
       if (!parent->song.compatFlags.brokenOutVol && !chan[c.chan].std.vol.will) {
         chan[c.chan].outVol=chan[c.chan].vol;
       }
+      if (parent->song.compatFlags.rgFamiTracker) {
+        chan[c.chan].rgMacVol=15;
+        chan[c.chan].outVol=rgFTVol(c.chan);
+      }
       if (c.chan==2) {
         rWrite(0x4000+c.chan*4,linearCount);
+      } else if (parent->song.compatFlags.rgFamiTracker) {
+        rWrite(0x4000+c.chan*4,(chan[c.chan].envMode<<4)|chan[c.chan].outVol|((chan[c.chan].duty&3)<<6));
       } else if (!parent->song.compatFlags.brokenOutVol2) {
         rWrite(0x4000+c.chan*4,(chan[c.chan].envMode<<4)|chan[c.chan].vol|((chan[c.chan].duty&3)<<6));
       }
@@ -635,6 +663,23 @@ int DivPlatformNES::dispatch(DivCommand c) {
     case DIV_CMD_VOLUME:
       // DPCM lacks volume control
       if (c.chan>3) break;
+      if (parent->song.compatFlags.rgFamiTracker) {
+        // RG: recalcula a saída com a macro (o FamiTracker refaz isso todo quadro)
+        chan[c.chan].vol=c.value;
+        chan[c.chan].rgVolNZ=(c.value2!=0);
+        int nv=rgFTVol(c.chan);
+        if (nv!=chan[c.chan].outVol || !chan[c.chan].active) {
+          chan[c.chan].outVol=nv;
+          if (chan[c.chan].active) {
+            if (c.chan==2) {
+              rWrite(0x4000+c.chan*4,(nv==0)?0:linearCount);
+            } else {
+              rWrite(0x4000+c.chan*4,(chan[c.chan].envMode<<4)|nv|((chan[c.chan].duty&3)<<6));
+            }
+          }
+        }
+        break;
+      }
       if (chan[c.chan].vol!=c.value) {
         chan[c.chan].vol=c.value;
         if (!chan[c.chan].std.vol.has) {
@@ -681,6 +726,7 @@ int DivPlatformNES::dispatch(DivCommand c) {
     }
     case DIV_CMD_STD_NOISE_MODE:
       chan[c.chan].duty=c.value;
+      chan[c.chan].rgDefDuty=c.value;
       if (c.chan==3) { // noise
         chan[c.chan].freqChanged=true;
       } else if (c.chan==2 && isE) {
@@ -746,6 +792,7 @@ int DivPlatformNES::dispatch(DivCommand c) {
       break;
     case DIV_CMD_SAMPLE_FREQ: {
       bool goingToLoop=parent->getSample(dacSample)->isLoopable();
+      if (dpcmMode && parent->song.compatFlags.rgFamiTracker) rgDPCMPitch=c.value&15;
       if (dpcmMode) {
         nextDPCMFreq=c.value&15;
         rWrite(0x4010,(c.value&15)|(goingToLoop?0x40:0));
@@ -754,6 +801,7 @@ int DivPlatformNES::dispatch(DivCommand c) {
     }
     case DIV_CMD_SAMPLE_POS:
       if (c.chan!=4) break;
+      rgDPCMOff=c.value;
       dacPos=c.value;
       dpcmPos=c.value;
       chan[c.chan].setPos=true;
@@ -763,6 +811,14 @@ int DivPlatformNES::dispatch(DivCommand c) {
       break;
     case DIV_CMD_LEGATO:
       if (c.chan==3) break;
+      // RG: modo FamiTracker: arpejo do efeito (value2=1) não mexe na nota base e é ignorado enquanto a sequência de arpejo do instrumento roda
+      if (c.value2==1 && parent->song.compatFlags.rgFamiTracker) {
+        if (!chan[c.chan].std.arp.has) {
+          chan[c.chan].baseFreq=chan[c.chan].calcBaseFreq(c.value+chan[c.chan].sampleNoteDelta);
+          chan[c.chan].freqChanged=true;
+        }
+        break;
+      }
       chan[c.chan].baseFreq=chan[c.chan].calcBaseFreq(c.value+chan[c.chan].sampleNoteDelta+((HACKY_LEGATO_MESS)?(chan[c.chan].std.arp.val):(0)));
       chan[c.chan].freqChanged=true;
       chan[c.chan].note=c.value;
@@ -770,8 +826,16 @@ int DivPlatformNES::dispatch(DivCommand c) {
     case DIV_CMD_PRE_PORTA:
       if (chan[c.chan].active && c.value2) {
         if (parent->song.compatFlags.resetMacroOnPorta) chan[c.chan].macroInit(parent->getIns(chan[c.chan].ins,DIV_INS_NES));
+        // RG: no FamiTracker a nota com portamento também volta ao volume do instrumento e ao duty padrão
+        if (parent->song.compatFlags.rgFamiTracker && c.chan<4) {
+          chan[c.chan].rgMacVol=15;
+          chan[c.chan].outVol=rgFTVol(c.chan);
+          if (c.chan!=2) chan[c.chan].duty=chan[c.chan].rgDefDuty;
+          if (c.chan==3) chan[c.chan].freqChanged=true;
+        }
       }
-      if (!chan[c.chan].inPorta && c.value && !parent->song.compatFlags.brokenPortaArp && chan[c.chan].std.arp.will && !NEW_ARP_STRAT) chan[c.chan].baseFreq=chan[c.chan].calcBaseFreq(chan[c.chan].note);
+      // RG: no FamiTracker o slide parte da altura atual (inclusive a do arpejo)
+      if (!chan[c.chan].inPorta && c.value && !parent->song.compatFlags.brokenPortaArp && chan[c.chan].std.arp.will && !NEW_ARP_STRAT && !parent->song.compatFlags.rgFamiTracker) chan[c.chan].baseFreq=chan[c.chan].calcBaseFreq(chan[c.chan].note);
       chan[c.chan].inPorta=c.value;
       break;
     case DIV_CMD_GET_VOLMAX:
@@ -876,6 +940,8 @@ void DivPlatformNES::reset() {
   goingToLoop=false;
   countMode=false;
   nextDPCMFreq=-1;
+  rgDPCMPitch=-1;
+  rgDPCMOff=0;
   nextDPCMDelta=-1;
   lastDPCMFreq=15;
   linearCount=255;
@@ -899,7 +965,8 @@ void DivPlatformNES::reset() {
   }
   memset(regPool,0,128);
 
-  rWrite(0x4015,0x1f);
+  // RG: no FamiTracker o DPCM só é habilitado quando um sample toca
+  rWrite(0x4015,parent->song.compatFlags.rgFamiTracker?0x0f:0x1f);
   rWrite(0x4001,chan[0].sweep);
   rWrite(0x4005,chan[1].sweep);
 
@@ -926,6 +993,18 @@ bool DivPlatformNES::hasAcquireDirect() {
 }
 
 void DivPlatformNES::setFlags(const DivConfig& flags) {
+  // RG: tabela de detune do 0CC (lista de 96 inteiros)
+  memset(rgDetune,0,sizeof(rgDetune));
+  {
+    String rgDet=flags.getString("rgDetune","");
+    int idx=0;
+    const char* p=rgDet.c_str();
+    while (*p && idx<96) {
+      rgDetune[idx++]=strtol(p,(char**)&p,10);
+      if (*p==',') p++;
+      else if (*p) break;
+    }
+  }
   int clockSel=flags.getInt("clockSel",0);
   if (clockSel==2) { // Dendy
     chipClock=COLOR_PAL*2.0/5.0;
@@ -977,6 +1056,18 @@ void DivPlatformNES::notifyInsDeletion(void* ins) {
 
 void DivPlatformNES::notifyPitchTable(int sample) {
   pitchTable.init(parent->song.tuning,chipClock,CHIP_DIVIDER,0x800,true,parent->song.compatFlags.linearPitch);
+  // RG: modo FamiTracker: tabela de períodos exata nota a nota (como o FamiTracker/0CC)
+  pitchTable.rgExact=false;
+  if (parent->song.compatFlags.rgFamiTracker) {
+    pitchTable.initExact(parent->song.tuning,chipClock,CHIP_DIVIDER,0,0x7ff);
+    // RG: detune do 0CC: soma no registrador (o +1 do Furnace já está na tabela)
+    for (int i=0; i<96; i++) {
+      if (!rgDetune[i]) continue;
+      int n=i+60;
+      if (n<0 || n>=192) continue;
+      pitchTable.rgExactTab[n]=CLAMP(pitchTable.rgExactTab[n]-1-rgDetune[i],0,0x7ff)+1;
+    }
+  }
   samplePitchTable.update<Channel>(chan,5,parent->song.tuning,1,1,32000,false,parent->song.compatFlags.linearPitch,sample);
 }
 
@@ -1146,6 +1237,8 @@ void DivPlatformNES::quit() {
 
 // initialization of important arrays
 DivPlatformNES::DivPlatformNES() {
+  memset(rgDetune,0,sizeof(rgDetune));
+  rgDPCMOff=0;
   sampleOffDPCM=new unsigned int[32768];
   sampleLoaded=new bool[32768];
 }

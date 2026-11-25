@@ -52,7 +52,34 @@ DivSongTimestamps::~DivSongTimestamps() {
   }
 }
 
-void DivSubSong::calcTimestamps(int chans, std::vector<DivGroovePattern>& grooves, int jumpTreatment, int ignoreJumpAtEnd, int brokenSpeedSel, int delayBehavior, int firstPat) {
+int rgFTRowLen(int& accum, int tempoN, int tempoD, double hz, int speed) {
+  if (speed<1) speed=1;
+  int rate=(int)round(hz);
+  if (rate<1) rate=1;
+  int tempo=(tempoN==tempoD)?0:(int)round((double)tempoN*2.5*hz/(double)MAX(1,tempoD));
+  int inc, dec, rem;
+  if (tempo>0) {
+    inc=60*rate;
+    dec=(tempo*24)/speed;
+    rem=(tempo*24)%speed;
+  } else {
+    inc=speed;
+    dec=1;
+    rem=0;
+  }
+  if (dec<1) dec=1;
+  // quadro da linha: o acumulador está <= 0, então soma e subtrai
+  int a=accum+inc-rem-dec;
+  int len=1;
+  while (a>0 && len<4096) {
+    a-=dec;
+    len++;
+  }
+  accum=a;
+  return len;
+}
+
+void DivSubSong::calcTimestamps(int chans, std::vector<DivGroovePattern>& grooves, int jumpTreatment, int ignoreJumpAtEnd, int brokenSpeedSel, int delayBehavior, int firstPat, bool rgFT) {
   // reduced version of the playback routine for calculation.
   std::chrono::high_resolution_clock::time_point timeStart=std::chrono::high_resolution_clock::now();
 
@@ -90,6 +117,7 @@ void DivSubSong::calcTimestamps(int chans, std::vector<DivGroovePattern>& groove
   double totalMicrosOff=0.0;
   int ticks=speeds.val[0];
   int tempoAccum=0;
+  int rgFTAccum=0;
   int curSpeed=0;
   int changeOrd=-1;
   int changePos=0;
@@ -133,6 +161,8 @@ void DivSubSong::calcTimestamps(int chans, std::vector<DivGroovePattern>& groove
       // cache the next speed for future operations
       nextSpeed=curSpeeds.val[curSpeed];
     }
+    // RG: modo FamiTracker: a linha dura o que o acumulador de tempo do FamiTracker mandar (em quadros reais)
+    if (rgFT) ticks=rgFTRowLen(rgFTAccum,curVirtualTempoN,curVirtualTempoD,hz,ticks);
   };
 
   // get the tick counters rolling
@@ -364,8 +394,11 @@ void DivSubSong::calcTimestamps(int chans, std::vector<DivGroovePattern>& groove
       break;
     }
 
+    // RG: no modo FamiTracker um tick do Furnace é um quadro real
+    const int rgVN=rgFT?1:curVirtualTempoN;
+    const int rgVD=rgFT?1:curVirtualTempoD;
     // heuristic
-    int advance=(curVirtualTempoD*ticks)/curVirtualTempoN;
+    int advance=(rgVD*ticks)/rgVN;
     for (int i=0; i<chans; i++) {
       if (rowDelay[i]>0) {
         if (rowDelay[i]<advance) advance=rowDelay[i];
@@ -387,15 +420,15 @@ void DivSubSong::calcTimestamps(int chans, std::vector<DivGroovePattern>& groove
     }
 
     // run virtual tempo
-    tempoAccum+=curVirtualTempoN*advance;
-    while (tempoAccum>=curVirtualTempoD) {
-      int ticksToRun=tempoAccum/MAX(1,curVirtualTempoD);
-      tempoAccum%=MAX(1,curVirtualTempoD);
+    tempoAccum+=rgVN*advance;
+    while (tempoAccum>=rgVD) {
+      int ticksToRun=tempoAccum/MAX(1,rgVD);
+      tempoAccum%=MAX(1,rgVD);
       // tick counter
       ticks-=ticksToRun;
       if (ticks<0) {
         // if ticks is negative, we must call ticks back
-        tempoAccum+=-ticks*MAX(1,curVirtualTempoD);
+        tempoAccum+=-ticks*MAX(1,rgVD);
       }
       if (ticks<=0) {
         if (shallStopSched) {
@@ -851,7 +884,7 @@ void DivSong::findSubSongs() {
     // find possible subsongs
     logD("finding subsongs...");
     while (++curStart<i->ordersLen) {
-      i->calcTimestamps(chans,grooves,compatFlags.jumpTreatment,compatFlags.ignoreJumpAtEnd,compatFlags.brokenSpeedSel,compatFlags.delayBehavior,curStart);
+      i->calcTimestamps(chans,grooves,compatFlags.jumpTreatment,compatFlags.ignoreJumpAtEnd,compatFlags.brokenSpeedSel,compatFlags.delayBehavior,curStart,compatFlags.rgFamiTracker);
       if (!i->ts.isLoopable) break;
       
       // make sure we don't pick the same range twice
@@ -1182,6 +1215,8 @@ void DivCompatFlags::setDefaults() {
   oldCenterRate=false;
   noVolSlideReset=false;
   arpSpeedGlobal=false;
+  rgFamiTracker=false;
+  rgFTVibUp=false;
 }
 
 bool DivCompatFlags::areDefaults() {
@@ -1269,6 +1304,8 @@ bool DivCompatFlags::readData(SafeReader& reader) {
   CHECK_AND_LOAD_BOOL(oldCenterRate);
   CHECK_AND_LOAD_BOOL(noVolSlideReset);
   CHECK_AND_LOAD_BOOL(arpSpeedGlobal);
+  CHECK_AND_LOAD_BOOL(rgFamiTracker);
+  CHECK_AND_LOAD_BOOL(rgFTVibUp);
 
   return true;
 }
@@ -1345,6 +1382,8 @@ void DivCompatFlags::putData(SafeWriter* w) {
   CHECK_AND_STORE_BOOL(oldCenterRate);
   CHECK_AND_STORE_BOOL(noVolSlideReset);
   CHECK_AND_STORE_BOOL(arpSpeedGlobal);
+  CHECK_AND_STORE_BOOL(rgFamiTracker);
+  CHECK_AND_STORE_BOOL(rgFTVibUp);
 
   String data=c.toString();
   w->write("CFLG",4);

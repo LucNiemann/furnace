@@ -131,7 +131,7 @@ struct DivSubSong {
   /**
    * calculate timestamps (loop position, song length and more).
    */
-  void calcTimestamps(int chans, std::vector<DivGroovePattern>& grooves, int jumpTreatment, int ignoreJumpAtEnd, int brokenSpeedSel, int delayBehavior, int firstPat=0);
+  void calcTimestamps(int chans, std::vector<DivGroovePattern>& grooves, int jumpTreatment, int ignoreJumpAtEnd, int brokenSpeedSel, int delayBehavior, int firstPat=0, bool rgFT=false);
 
   /**
    * read sub-song data.
@@ -183,6 +183,12 @@ struct DivEffectStorage {
     storage(NULL),
     storageLen(0) {}
 };
+
+/**
+ * RG: duração (em ticks reais) da próxima linha no modo FamiTracker, com o acumulador de tempo do FamiTracker/0CC.
+ * accum: estado do acumulador (começa em 0); tempoN/tempoD: tempo virtual do Furnace (tempo FT = N*2.5*hz/D, 0 se N==D).
+ */
+int rgFTRowLen(int& accum, int tempoN, int tempoD, double hz, int speed);
 
 struct DivCompatFlags {
   bool limitSlides;
@@ -257,6 +263,10 @@ struct DivCompatFlags {
   bool oldCenterRate;
   bool noVolSlideReset;
   bool arpSpeedGlobal;
+  // RG: comportamento do FamiTracker/0CC (slides Qxy/Rxy com velocidade 2x+1, etc.)
+  bool rgFamiTracker;
+  // RG: vibrato no estilo antigo do FamiTracker (só para cima)
+  bool rgFTVibUp;
 
   void setDefaults();
   bool areDefaults();

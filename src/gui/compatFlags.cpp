@@ -471,6 +471,12 @@ void FurnaceGUI::drawCompatFlags() {
         if (ImGui::IsItemHovered()) {
           ImGui::SetTooltip(_("when enabled, the arp speed is shared among all channels."));
         }
+        if (ImGui::Checkbox(_("FamiTracker effect behavior"),&e->song.compatFlags.rgFamiTracker)) {
+          MARK_MODIFIED;
+        }
+        if (ImGui::IsItemHovered()) {
+          ImGui::SetTooltip(_("when enabled, effects behave like in FamiTracker/0CC-FamiTracker:\n- E1xy/E2xy (Qxy/Rxy) slide speed is 2x+1."));
+        }
         ImGui::EndTabItem();
       }
       ImGui::EndTabBar();

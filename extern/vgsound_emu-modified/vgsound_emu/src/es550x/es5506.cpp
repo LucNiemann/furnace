@@ -104,6 +104,7 @@ void es5506_core::voice_t::tick(u8 voice)
 		// Send to output
 		m_output[0] = m_mute ? 0 : volume_calc(m_lvol, m_filter.o4_1() >> 1);
 		m_output[1] = m_mute ? 0 : volume_calc(m_rvol, m_filter.o4_1() >> 1);
+		if (m_invr) m_output[1] = -m_output[1]; // RG: surround
 
 		m_ch.set_left(m_output[0]);
 		m_ch.set_right(m_output[1]);

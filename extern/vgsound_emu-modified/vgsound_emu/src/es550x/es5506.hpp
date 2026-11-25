@@ -187,6 +187,7 @@ class es5506_core : public es550x_shared_core
 
 				// for debug/preview only
 				inline void set_mute(bool mute) { m_mute = mute; }
+				inline void set_invert_right(bool inv) { m_invr = inv; }
 
 				inline s32 left_out() { return m_mute ? 0 : m_output[0]; }
 
@@ -212,6 +213,7 @@ class es5506_core : public es550x_shared_core
 				u8 m_filtcount = 0;			  // Internal counter for slow mode
 				output_t m_ch;				  // channel output
 				bool m_mute = false;		  // mute flag (for debug purpose)
+				bool m_invr = false;		  // RG: inverte a fase do lado direito (surround)
 				s32 m_output[2];  // output preview (for debug purpose)
 		};
 
@@ -341,6 +343,7 @@ class es5506_core : public es550x_shared_core
 		}
 
 		inline void set_mute(u8 ch, bool mute) { m_voice[ch & 0x1f].set_mute(mute); }
+		inline void set_invert_right(u8 ch, bool inv) { m_voice[ch & 0x1f].set_invert_right(inv); }
 
 		// per-voice outputs
 		inline s32 voice_lout(u8 voice) { return (voice < 32) ? m_voice[voice].left_out() : 0; }

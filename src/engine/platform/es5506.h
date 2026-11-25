@@ -274,6 +274,10 @@ class DivPlatformES5506: public DivDispatch, public es550x_intf {
   unsigned int irqv;
   bool isReaded;
   bool irqTrigger, amigaVol, amigaPitch;
+  // RG: lei de pan no modo amigaVol (0 = balanço, padrão do Furnace; 1 = linear, IT/S3M/MOD; 2 = raiz quadrada, Fasttracker 2)
+  int panLaw;
+  bool rgSurround[32];
+  int amigaPanOut(int l, int r, bool right);
   unsigned int curCR;
 
   unsigned char initChanMax, chanMax;

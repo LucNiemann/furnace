@@ -135,6 +135,8 @@ int DivPitchTable::get(int base, int pitch1, int pitch2) {
 }
 
 int DivPitchTable::getBase(int note) {
+  // RG: tabela exata
+  if (!linearity && rgExact && note>=0 && note<192) return rgExactTab[note];
   // non-linear pitch
   if (!linearity) {
     int index=note%12;
@@ -214,6 +216,18 @@ void DivPitchTable::init(float tuning, double clock, double divider, int maximum
   for (int i=0; i<12; i++) {
     pitchDiff[i]=pitch[i+1]-pitch[i];
     logV("- %d: %x (%x)",i,pitch[i],pitchDiff[i]);
+  }
+}
+
+void DivPitchTable::initExact(float tuning, double clock, double divider, int minimum, int maximum) {
+  rgExact=(period && !linearity);
+  for (int i=0; i<192; i++) {
+    double f=(tuning*0.0625)*pow(2.0,(double)(i-60+3)/12.0);
+    // o Furnace ainda subtrai 1 ao escrever o registrador: guarda round(x-1)+1 como o FamiTracker arredonda
+    int v=(int)floor((clock/f)/divider-1.0+0.5);
+    if (v<minimum) v=minimum;
+    if (v>maximum) v=maximum;
+    rgExactTab[i]=v+1;
   }
 }
 
