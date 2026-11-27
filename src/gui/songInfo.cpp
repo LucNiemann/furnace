@@ -110,6 +110,17 @@ void FurnaceGUI::drawSongInfo(bool asChild) {
       }
       ImGui::EndTable();
     }
+    // RG: música convertida do VGM Music Maker/BambooTracker: escolher quem toca
+    if (e->rgHasOriginal()) {
+      bool orig=e->song.compatFlags.rgVGMMM || e->song.compatFlags.rgBT;
+      if (ImGui::Checkbox(_("Tocar com o programa original"),&orig)) {
+        e->rgSetOriginalPlayer(orig);
+        MARK_MODIFIED;
+      }
+      if (ImGui::IsItemHovered()) {
+        ImGui::SetTooltip(_("desligado: a música toca no Furnace (padrões, instrumentos e efeitos convertidos, editáveis).\nligado: toca o arquivo original guardado, com o tocador do VGM Music Maker / BambooTracker (som idêntico, mas as edições não valem)."));
+      }
+    }
   }
   if (!asChild && ImGui::IsWindowFocused(ImGuiFocusedFlags_ChildWindows)) curWindow=GUI_WINDOW_SONG_INFO;
   if (asChild) {

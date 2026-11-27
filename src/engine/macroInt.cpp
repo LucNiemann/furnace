@@ -32,11 +32,12 @@
 #define ADSR_SR source.val[7]
 #define ADSR_RR source.val[8]
 
-#define ADSR_BOTTOM (source.val[0]<<8)
-#define ADSR_TOP ((source.val[1]<<8)|0xff)
+#define ADSR_BOTTOM ((source.val[0]<<8)|((source.open&16)?(source.val[11]&0xff):0))
+// RG: o bit 16 de open liga o ADSR fino (fração do topo, do sustain e do fundo em val[9], val[10] e val[11])
+#define ADSR_TOP ((source.val[1]<<8)|((source.open&16)?(source.val[9]&0xff):0xff))
 #define ADSR_BOTTOM_INV ((source.val[0]<<8)|0xff)
 #define ADSR_TOP_INV (source.val[1]<<8)
-#define ADSR_SUS ((source.val[5]<<8)|0xff)
+#define ADSR_SUS ((source.val[5]<<8)|((source.open&16)?(source.val[10]&0xff):0xff))
 #define ADSR_SUS_INV (source.val[5]<<8)
 
 #define LFO_SPEED source.val[11]
