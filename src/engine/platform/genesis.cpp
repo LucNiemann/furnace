@@ -124,7 +124,8 @@ void DivPlatformGenesis::processDAC(int iRate) {
             chan[5].dacPos=s->loopStart;
           } else if (chan[5].dacPos>=s->samples) {
             chan[5].dacSample=-1;
-            if (parent->song.compatFlags.brokenDACMode) {
+            // RG: o VGM Music Maker desliga o DAC no fim da amostra
+            if (parent->song.compatFlags.brokenDACMode || rgVge) {
               rWrite(0x2b,0);
             }
             chan[5].dacPeriod=0;
@@ -978,7 +979,52 @@ void DivPlatformGenesis::tick(bool sysTick) {
   }
 }
 
+// RG: escrita do tocador do VGM Music Maker; o pan (B4-B6) leva o mudo do canal
+void DivPlatformGenesis::rgVgeWrite(unsigned short addr, unsigned char val) {
+  addr&=0x1ff;
+  rgVgeReg[addr]=val;
+  unsigned char r=addr&0xff;
+  if (r>=0xb4 && r<=0xb6) {
+    int ch=((addr>>8)?3:0)+(r-0xb4);
+    if (isMuted[ch]) val&=0x3f;
+  }
+  immWrite(addr,val);
+}
+
+// RG: DAC do VGM Music Maker: amostra já convertida na taxa da música (sample<0 = para)
+void DivPlatformGenesis::rgVgeDac(int sample, int rate) {
+  if (sample<0 || sample>=parent->song.sampleLen || parent->getSample(sample)->samples<1) {
+    chan[5].dacSample=-1;
+    chan[5].dacPeriod=0;
+    // exportação para VGM: parar o stream do DAC
+    if (dumpWrites) addWrite(0xffff0002,0);
+    return;
+  }
+  // exportação para VGM: taxa, amostra e sentido do stream do DAC (como no DIV_CMD_NOTE_ON)
+  if (dumpWrites && !isMuted[5]) {
+    addWrite(0xffff0001,MAX(1,rate));
+    addWrite(0xffff0000,sample);
+    addWrite(0xffff0003,0);
+  }
+  chan[5].dacMode=true;
+  chan[5].dacSample=sample;
+  chan[5].dacPos=0;
+  chan[5].dacPeriod=0;
+  chan[5].dacRate=MAX(1,rate);
+  chan[5].dacDirection=false;
+  chan[5].outVol=127;
+  immWrite(0x2b,0x80);
+}
+
 void DivPlatformGenesis::muteChannel(int ch, bool mute) {
+  if (rgVge) {
+    isMuted[ch]=mute;
+    if (ch<6) {
+      unsigned short a=((ch>=3)?0x100:0)|(0xb4+(ch%3));
+      immWrite(a,mute?(rgVgeReg[a]&0x3f):rgVgeReg[a]);
+    }
+    return;
+  }
   isMuted[ch]=mute;
   if (ch>6) return;
   if (ch<6) {
@@ -1745,6 +1791,11 @@ void DivPlatformGenesis::softReset() {
 void DivPlatformGenesis::reset() {
   writes.clear();
   memset(regPool,0,512);
+  memset(rgVgeReg,0,512);
+  for (int i=0; i<3; i++) {
+    rgVgeReg[0xb4+i]=0xc0;
+    rgVgeReg[0x1b4+i]=0xc0;
+  }
   if (useYMFM==2) {
     dacShifter=0;
     o_bco=0;

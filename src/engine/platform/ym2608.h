@@ -115,6 +115,17 @@ class DivPlatformYM2608: public DivPlatformOPN {
     void setSkipRegisterWrites(bool val);
     void poke(unsigned int addr, unsigned short val);
     void poke(std::vector<DivRegWrite>& wlist);
+    // RG: modo BambooTracker: o tocador do BambooTracker escreve direto nos registradores (rgBT.cpp)
+    bool rgBT=false;
+    unsigned char rgBTReg[512];
+    bool rgBTOpMute[4]={false,false,false,false};
+    std::vector<unsigned char> rgBTMem;
+    void rgBTWrite(unsigned short addr, unsigned char val);
+    // aplica o mudo de um canal (numeração sem o FM3 estendido: FM 0-5, SSG 6-8, ritmo 9-14, ADPCM 15)
+    void rgBTMute(int ch);
+    // mudo de um operador do FM3 estendido
+    void rgBTOpMuted(int op, bool mute);
+    void rgBTSetMem(const unsigned char* data, size_t len);
     const char** getRegisterSheet();
     const void* getSampleMem(int index);
     size_t getSampleMemCapacity(int index);

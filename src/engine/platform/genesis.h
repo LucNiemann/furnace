@@ -131,9 +131,15 @@ class DivPlatformGenesis: public DivPlatformOPN {
     int getPortaFloor(int ch);
     void poke(unsigned int addr, unsigned short val);
     void poke(std::vector<DivRegWrite>& wlist);
+    // RG: modo VGM Music Maker: o tocador do VGMMM escreve direto nos registradores (rgVge.cpp)
+    bool rgVge;
+    unsigned char rgVgeReg[512];
+    void rgVgeWrite(unsigned short addr, unsigned char val);
+    void rgVgeDac(int sample, int rate);
     int init(DivEngine* parent, int channels, int sugRate, const DivConfig& flags);
     void quit();
     DivPlatformGenesis():
+      rgVge(false),
       DivPlatformOPN(2, 6, 6, 6, 6, 9437184.0, 72, 32, false, 7) {}
     ~DivPlatformGenesis();
 };

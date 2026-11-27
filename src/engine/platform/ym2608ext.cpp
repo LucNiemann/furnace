@@ -715,6 +715,18 @@ void DivPlatformYM2608Ext::tick(bool sysTick) {
 }
 
 void DivPlatformYM2608Ext::muteChannel(int ch, bool mute) {
+  // RG: modo BambooTracker: canais do FM3 estendido = operadores (nível 127 quando mudo)
+  if (rgBT) {
+    if (ch<2) {
+      DivPlatformYM2608::muteChannel(ch,mute);
+    } else if (ch>5) {
+      DivPlatformYM2608::muteChannel(ch-3,mute);
+    } else {
+      isOpMuted[ch-2]=mute;
+      rgBTOpMuted(ch-2,mute);
+    }
+    return;
+  }
   if (ch<2) {
     DivPlatformYM2608::muteChannel(ch,mute);
     return;

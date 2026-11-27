@@ -98,6 +98,11 @@ class DivPlatformSMS: public DivDispatch {
     bool hasAcquireDirect();
     bool getLegacyAlwaysSetVolume();
     float getPostAmp();
+    // RG: modo VGM Music Maker: bytes do SN76489 vindos do tocador do VGMMM (rgVge.cpp)
+    bool rgVge=false;
+    unsigned char rgVgeVol[4]={15,15,15,15};
+    int rgVgeLatch=0;
+    void rgVgeWrite(unsigned char val);
     int getPortaFloor(int ch);
     void setFlags(const DivConfig& flags);
     void notifyInsDeletion(void* ins);

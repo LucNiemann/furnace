@@ -479,7 +479,30 @@ int DivPlatformSMS::dispatch(DivCommand c) {
   return 1;
 }
 
+// RG: byte do tocador do VGM Music Maker; o volume do canal mudo vira 15 (silêncio)
+void DivPlatformSMS::rgVgeWrite(unsigned char val) {
+  if (val&0x80) {
+    rgVgeLatch=(val>>4)&7;
+    if (rgVgeLatch&1) {
+      int ch=rgVgeLatch>>1;
+      rgVgeVol[ch]=val&15;
+      if (isMuted[ch]) val|=15;
+    }
+  } else if (rgVgeLatch&1) {
+    int ch=rgVgeLatch>>1;
+    rgVgeVol[ch]=val&15;
+    if (isMuted[ch]) val|=15;
+  }
+  rWrite(0,val);
+}
+
 void DivPlatformSMS::muteChannel(int ch, bool mute) {
+  if (rgVge) {
+    isMuted[ch]=mute;
+    rWrite(0,0x90|(ch<<5)|(mute?15:(rgVgeVol[ch]&15)));
+    rgVgeLatch=(ch<<1)|1;
+    return;
+  }
   isMuted[ch]=mute;
   if (chan[ch].active) chan[ch].writeVol=true;
 }
