@@ -373,11 +373,15 @@ void FurnaceGUI::drawRgPianoRoll() {
     if (ImGui::BeginCombo("##prSnap",lbl)) {
       for (int i=0; i<5; i++) {
         snprintf(lbl,32,"%d",snaps[i]);
-        if (ImGui::Selectable(lbl,pr.snap==snaps[i])) pr.snap=snaps[i];
+        if (ImGui::Selectable(lbl,pr.snap==snaps[i])) {
+          pr.snap=snaps[i];
+          // nota nova passa a ter o tamanho de um passo da grade
+          if (snaps[i]>1) pr.lastLen=snaps[i];
+        }
       }
       ImGui::EndCombo();
     }
-    if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s",_("rows per grid step"));
+    if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s",_("grid step (in rows): new notes start on the step and are one step long;\nmoving and stretching also stick to it. 1 = free"));
   }
   ImGui::SameLine();
   ImGui::Text("|");
@@ -560,9 +564,19 @@ void FurnaceGUI::drawRgPianoRoll() {
   }
   // linhas das colunas (linhas do padrão), destaque de tempo e compasso
   int hA=e->curSubSong->hilightA, hB=e->curSubSong->hilightB;
+  // grade: faixas alternadas a cada passo, para ver onde as notas vão "grudar"
+  if (pr.snap>1) {
+    ImU32 colStep=ImGui::GetColorU32(ImVec4(1.0f,1.0f,1.0f,0.045f));
+    for (int r=(r0/pr.snap)*pr.snap; r<=r1; r+=pr.snap) {
+      if ((r/pr.snap)&1) dl->AddRectFilled(ImVec2(xOf(r),gy),ImVec2(xOf(MIN(r+pr.snap,len)),gy+rh*PR_NOTES),colStep);
+    }
+  }
+  ImU32 colLineDim=ImGui::GetColorU32(ImGuiCol_Separator,0.12f);
+  ImU32 colStepLine=ImGui::GetColorU32(ImGuiCol_Separator,0.75f);
   for (int r=r0; r<=r1; r++) {
     ImU32 c=colLine;
     float th=1.0f;
+    if (pr.snap>1) c=(r%pr.snap==0)?colStepLine:colLineDim;
     if (hB>0 && r%hB==0) { c=colBar; th=2.0f; } else if (hA>0 && r%hA==0) { c=colBeat; }
     dl->AddLine(ImVec2(xOf(r),gy),ImVec2(xOf(r),gy+rh*PR_NOTES),c,th);
   }
@@ -1037,6 +1051,17 @@ void FurnaceGUI::drawRgPianoRoll() {
   }
   if (pr.drag==PR_DRAG_NONE && pr.preview>=0 && !ImGui::IsMouseDown(ImGuiMouseButton_Left)) startPreview(-1);
 
+  // lápis num lugar vazio: mostra onde a nota nova vai entrar (já no passo da grade) e o tamanho dela
+  if (inGrid && pr.drag==PR_DRAG_NONE && pr.tool==PR_PENCIL && hitIdx<0) {
+    int gr=snapRow(mRow);
+    int gl=pr.lastLen>0?pr.lastLen:(hA>0?hA:4);
+    float ga=MAX(xOf(gr)+1.0f,winPos.x+keysW), gb=xOf(MIN(gr+gl,len))-1.0f;
+    float gyy=yOf(mNote)+1.0f;
+    if (gb>ga) {
+      dl->AddRectFilled(ImVec2(ga,gyy),ImVec2(gb,gyy+rh-2.0f),ImGui::GetColorU32(ImVec4(noteV.x,noteV.y,noteV.z,0.25f)),3.0f*dpiScale);
+      dl->AddRect(ImVec2(ga,gyy),ImVec2(gb,gyy+rh-2.0f),ImGui::GetColorU32(ImVec4(noteV.x,noteV.y,noteV.z,0.8f)),3.0f*dpiScale);
+    }
+  }
   // dica da nota debaixo do mouse
   if (inGrid && pr.drag==PR_DRAG_NONE && !pr.fxTipShown) {
     ImGui::SetTooltip("%s · %.2X",noteNameNormal(mNote),mRow);

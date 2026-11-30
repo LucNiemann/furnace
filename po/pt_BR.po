@@ -24268,3 +24268,6 @@ msgstr "todos os efeitos da linha (à mão)"
 
 msgid "+ effect column##pr"
 msgstr "+ coluna de efeito##pr"
+
+msgid "grid step (in rows): new notes start on the step and are one step long;\nmoving and stretching also stick to it. 1 = free"
+msgstr "passo da grade (em linhas): nota nova começa no passo e tem um passo de tamanho;\nmover e esticar também grudam nele. 1 = livre"
