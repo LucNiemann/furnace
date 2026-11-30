@@ -5760,6 +5760,7 @@ bool FurnaceGUI::loop() {
           if (ImGui::MenuItem(_("chip manager"),BIND_FOR(GUI_ACTION_WINDOW_SYS_MANAGER),sysManagerOpen)) sysManagerOpen=!sysManagerOpen;
           if (ImGui::MenuItem(_("orders"),BIND_FOR(GUI_ACTION_WINDOW_ORDERS),ordersOpen)) ordersOpen=!ordersOpen;
           if (ImGui::MenuItem(_("pattern"),BIND_FOR(GUI_ACTION_WINDOW_PATTERN),patternOpen)) patternOpen=!patternOpen;
+          if (ImGui::MenuItem(_("piano roll"),NULL,rgPianoRollOpen)) rgPianoRollOpen=!rgPianoRollOpen;
           if (ImGui::MenuItem(_("pattern manager"),BIND_FOR(GUI_ACTION_WINDOW_PAT_MANAGER),patManagerOpen)) patManagerOpen=!patManagerOpen;
           if (ImGui::MenuItem(_("mixer"),BIND_FOR(GUI_ACTION_WINDOW_MIXER),mixerOpen)) mixerOpen=!mixerOpen;
           if (ImGui::MenuItem(_("compatibility flags"),BIND_FOR(GUI_ACTION_WINDOW_COMPAT_FLAGS),compatFlagsOpen)) compatFlagsOpen=!compatFlagsOpen;
@@ -5996,6 +5997,7 @@ bool FurnaceGUI::loop() {
       MEASURE(findReplace,drawFindReplace());
       MEASURE(spoiler,drawSpoiler());
       MEASURE(pattern,drawPattern());
+      drawRgPianoRoll();
       MEASURE(editControls,drawEditControls());
       MEASURE(speed,drawSpeed());
       MEASURE(grooves,drawGrooves());

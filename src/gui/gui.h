@@ -3357,6 +3357,9 @@ class FurnaceGUI {
   void drawSpectrum();
   void drawChannels();
   void drawPatManager();
+  // Registro Gamer: piano roll (rgPianoRoll.cpp)
+  bool rgPianoRollOpen=false;
+  void drawRgPianoRoll();
   void drawSysManager();
   void drawRegView();
   void drawAbout();
@@ -3556,6 +3559,7 @@ class FurnaceGUI {
     const char* rgSkinName(int i);
     String rgCurrentSkin();
     void rgRequestSkin(const String& id);
+    void rgTogglePianoRoll() { rgPianoRollOpen=!rgPianoRollOpen; }
     bool rgApplySkin(const String& id);
     void editStr(String* which);
     void showError(String what);

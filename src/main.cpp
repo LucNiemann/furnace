@@ -732,6 +732,9 @@ extern "C" EMSCRIPTEN_KEEPALIVE int rg_web_modified() {
 extern "C" EMSCRIPTEN_KEEPALIVE void rg_web_skin(const char* id) {
   g.rgRequestSkin(id);
 }
+extern "C" EMSCRIPTEN_KEEPALIVE void rg_web_piano_roll() {
+  g.rgTogglePianoRoll();
+}
 // Registro Gamer: a página manda um arquivo (vindo do computador) como se fosse "arrastar e soltar"
 extern "C" EMSCRIPTEN_KEEPALIVE void rg_web_drop(const char* path) {
   SDL_Event ev;

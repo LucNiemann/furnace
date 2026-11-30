@@ -24067,3 +24067,42 @@ msgstr "esta música não tem chip de Nintendo DS"
 
 msgid "the song does not fit in the 4MB of the Nintendo DS's RAM (%d KB)"
 msgstr "a música não cabe nos 4 MB de RAM do Nintendo DS (%d KB)"
+
+msgid "Piano Roll"
+msgstr "Piano Roll"
+
+msgid "piano roll"
+msgstr "piano roll"
+
+msgid "no channel selected"
+msgstr "nenhum canal selecionado"
+
+msgid "pencil"
+msgstr "lápis"
+
+msgid "eraser"
+msgstr "borracha"
+
+msgid "grid"
+msgstr "grade"
+
+msgid "rows per grid step"
+msgstr "linhas por passo da grade"
+
+msgid "instrument"
+msgstr "instrumento"
+
+msgid "volume"
+msgstr "volume"
+
+msgid "got it"
+msgstr "entendi"
+
+msgid "click: new note (or change the note that starts there)\ndrag a note: move it\ndrag its right edge: change the length\nright click: delete"
+msgstr "clique: nota nova (ou troca a nota que começa ali)\narrastar uma nota: move\narrastar a borda direita: muda o tamanho\nbotão direito: apaga"
+
+msgid "zoom: Ctrl + wheel (Ctrl+Shift: height)\nscroll sideways: Shift + wheel\nthe piano roll edits the pattern of the channel under the cursor;\nchange the channel or the order in the pattern and orders windows"
+msgstr "zoom: Ctrl + roda (Ctrl+Shift: altura)\nrolar para os lados: Shift + roda\no piano roll edita o padrão do canal onde está o cursor;\ntroque o canal ou a ordem nas janelas de padrão e de ordens"
+
+msgid "each chip channel plays one note at a time: a new note cuts the one that was playing, and clicking where a note starts changes its pitch (it does not stack notes like FL Studio). for chords, use more than one channel."
+msgstr "cada canal do chip toca uma nota por vez: uma nota nova corta a que estava tocando, e clicar onde uma nota começa troca a altura dela (não empilha notas como no FL Studio). para acordes, use mais de um canal."
