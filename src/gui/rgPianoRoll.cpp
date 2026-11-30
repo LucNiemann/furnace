@@ -27,9 +27,13 @@
 // Fim da nota = OFF no padrão (ou a próxima nota).
 
 #include "gui.h"
+#include "guiConst.h"
+#include <fmt/printf.h>
 #include "imgui_internal.h"
 #include <math.h>
 #include <vector>
+#include <set>
+#include <algorithm>
 
 #define PR_ROWS DIV_MAX_ROWS
 #define PR_NOTES 180
@@ -121,9 +125,25 @@ static void prInsert(RGPRCols& c, int start, int len, int note, int ins, int vol
   if (endRow<c.len && c.v[endRow][0]==-1) c.v[endRow][0]=DIV_NOTE_OFF;
 }
 
+// move (ou copia) um grupo de notas: tira todas e põe de novo deslocadas; devolve onde ficaram
+static void prGroup(RGPRCols& c, std::vector<RGPRNote> g, int dr, int dn, bool copy, std::set<int>* newSel) {
+  std::sort(g.begin(),g.end(),[](const RGPRNote& a, const RGPRNote& b) { return a.start<b.start; });
+  if (!copy) {
+    for (int i=(int)g.size()-1; i>=0; i--) prRemove(c,g[i]);
+  }
+  if (newSel!=NULL) newSel->clear();
+  for (RGPRNote& n: g) {
+    int s=n.start+dr;
+    if (s<0 || s>=c.len) continue;
+    int nn=CLAMP(n.note+dn,0,PR_NOTES-1);
+    prInsert(c,s,n.end-n.start,nn,n.ins,n.vol);
+    if (newSel!=NULL) newSel->insert(s);
+  }
+}
+
 // ---------------------------------------------------------------- estado da janela
-enum RGPRTool { PR_PENCIL=0, PR_ERASER };
-enum RGPRDrag { PR_DRAG_NONE=0, PR_DRAG_MOVE, PR_DRAG_SIZE, PR_DRAG_ERASE, PR_DRAG_VOL };
+enum RGPRTool { PR_PENCIL=0, PR_ERASER, PR_SELECT };
+enum RGPRDrag { PR_DRAG_NONE=0, PR_DRAG_MOVE, PR_DRAG_SIZE, PR_DRAG_ERASE, PR_DRAG_VOL, PR_DRAG_BOX, PR_DRAG_GROUP };
 
 static struct {
   int tool=PR_PENCIL;
@@ -143,6 +163,16 @@ static struct {
   int dragChan=-1, dragOrder=-1;
   int preview=-1, previewChan=-1;
   float scrollX=0.0f;
+  // seleção (pelas linhas onde as notas começam; um canal tem uma nota por linha)
+  std::set<int> sel;
+  int selChan=-1, selOrder=-1;
+  float boxR0=0, boxN0=0;
+  std::vector<RGPRNote> grp;
+  bool grpCopy=false;
+  int grpDr=0, grpDn=0;
+  // notas fantasma de outro canal
+  int ghost=-1;
+  bool fxTipShown=false;
 } pr;
 
 void FurnaceGUI::drawRgPianoRoll() {
@@ -176,6 +206,9 @@ void FurnaceGUI::drawRgPianoRoll() {
   if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s",_("click: new note (or change the note that starts there)\ndrag a note: move it\ndrag its right edge: change the length\nright click: delete"));
   ImGui::SameLine();
   if (ImGui::RadioButton(_("eraser"),pr.tool==PR_ERASER)) pr.tool=PR_ERASER;
+  ImGui::SameLine();
+  if (ImGui::RadioButton(_("select"),pr.tool==PR_SELECT)) pr.tool=PR_SELECT;
+  if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s",_("drag on an empty area: select notes in a box (Shift: add)\ndrag selected notes: move them (Ctrl: copy)\nDelete: delete · Up/Down: transpose (Shift: octave)\nCtrl+A: select all · Ctrl+D: duplicate · Esc: clear the selection"));
   ImGui::SameLine();
   ImGui::Text("|");
   ImGui::SameLine();
@@ -215,6 +248,46 @@ void FurnaceGUI::drawRgPianoRoll() {
   ImGui::TextDisabled("(?)");
   if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s",_("zoom: Ctrl + wheel (Ctrl+Shift: height)\nscroll sideways: Shift + wheel\nthe piano roll edits the pattern of the channel under the cursor;\nchange the channel or the order in the pattern and orders windows"));
 
+  // ações sobre a seleção (ou todas as notas, se nada estiver selecionado)
+  int prAction=0, prArg=0;
+  if (ImGui::SmallButton("-12")) { prAction=1; prArg=-12; }
+  if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s",_("transpose the selection (or all notes) one octave down"));
+  ImGui::SameLine();
+  if (ImGui::SmallButton("-1")) { prAction=1; prArg=-1; }
+  if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s",_("transpose the selection (or all notes) one semitone down"));
+  ImGui::SameLine();
+  if (ImGui::SmallButton("+1")) { prAction=1; prArg=1; }
+  if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s",_("transpose the selection (or all notes) one semitone up"));
+  ImGui::SameLine();
+  if (ImGui::SmallButton("+12")) { prAction=1; prArg=12; }
+  if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s",_("transpose the selection (or all notes) one octave up"));
+  ImGui::SameLine();
+  if (ImGui::SmallButton(_("quantize"))) prAction=2;
+  if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s",_("move the start of the selected notes (or all) to the nearest grid step"));
+  ImGui::SameLine();
+  if (ImGui::SmallButton(_("duplicate##pr"))) prAction=3;
+  if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s",_("copy the selected notes right after themselves (Ctrl+D)"));
+  ImGui::SameLine();
+  if (ImGui::SmallButton(_("delete##pr"))) prAction=4;
+  if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s",_("delete the selected notes (Delete)"));
+  ImGui::SameLine();
+  ImGui::Text("|");
+  ImGui::SameLine();
+  ImGui::AlignTextToFramePadding();
+  ImGui::TextUnformatted(_("ghost"));
+  ImGui::SameLine();
+  ImGui::SetNextItemWidth(140.0f*dpiScale);
+  if (pr.ghost>=chans || pr.ghost==ch) pr.ghost=-1;
+  if (ImGui::BeginCombo("##prGhost",(pr.ghost>=0)?e->getChannelName(pr.ghost):_("none"))) {
+    if (ImGui::Selectable(_("none"),pr.ghost<0)) pr.ghost=-1;
+    for (int i=0; i<chans; i++) {
+      if (i==ch) continue;
+      if (ImGui::Selectable(e->getChannelName(i),pr.ghost==i)) pr.ghost=i;
+    }
+    ImGui::EndCombo();
+  }
+  if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s",_("shows the notes of another channel behind, for reference"));
+
   // aviso para quem vem de programas que empilham notas
   if (!e->getConfBool("rgPianoRollHintSeen",false)) {
     if (ImGui::SmallButton(_("got it"))) e->setConf("rgPianoRollHintSeen",true);
@@ -230,6 +303,17 @@ void FurnaceGUI::drawRgPianoRoll() {
   std::vector<RGPRNote> notes;
   prCollect(cols,notes);
 
+  if (pr.selChan!=ch || pr.selOrder!=ord) {
+    pr.sel.clear();
+    pr.selChan=ch;
+    pr.selOrder=ord;
+  }
+  // a seleção só vale para notas que ainda existem
+  {
+    std::set<int> ok;
+    for (RGPRNote& n: notes) if (pr.sel.count(n.start)) ok.insert(n.start);
+    pr.sel.swap(ok);
+  }
   if (pr.lastChan!=ch || pr.lastOrder!=ord) {
     if (pr.lastChan!=ch) pr.centered=false;
     pr.lastChan=ch;
@@ -398,9 +482,97 @@ void FurnaceGUI::drawRgPianoRoll() {
     // a lista mudou: o índice achado antes não vale mais neste quadro
     hitIdx=-1;
   };
+  // notas selecionadas (ou todas, se pedido e nada estiver selecionado)
+  auto selectedNotes=[&](bool allIfEmpty) -> std::vector<RGPRNote> {
+    std::vector<RGPRNote> g;
+    for (RGPRNote& n: notes) if (pr.sel.count(n.start) || (allIfEmpty && pr.sel.empty())) g.push_back(n);
+    return g;
+  };
+
+  // ---- teclado (com a janela em foco)
+  if (pr.drag==PR_DRAG_NONE && ImGui::IsWindowFocused(ImGuiFocusedFlags_RootAndChildWindows) && !io.WantTextInput) {
+    bool ctrl=io.KeyCtrl, shift=io.KeyShift;
+    if (!pr.sel.empty()) {
+      if (ImGui::IsKeyPressed(ImGuiKey_Delete) || ImGui::IsKeyPressed(ImGuiKey_Backspace)) prAction=4;
+      if (ImGui::IsKeyPressed(ImGuiKey_UpArrow)) { prAction=1; prArg=shift?12:1; }
+      if (ImGui::IsKeyPressed(ImGuiKey_DownArrow)) { prAction=1; prArg=shift?-12:-1; }
+      if (ctrl && ImGui::IsKeyPressed(ImGuiKey_D)) prAction=3;
+      if (ImGui::IsKeyPressed(ImGuiKey_Escape)) pr.sel.clear();
+    }
+    if (ctrl && ImGui::IsKeyPressed(ImGuiKey_A)) {
+      pr.sel.clear();
+      for (RGPRNote& n: notes) pr.sel.insert(n.start);
+    }
+  }
+
+  // ---- ações (barra ou teclado)
+  if (prAction!=0 && pr.drag==PR_DRAG_NONE) {
+    std::vector<RGPRNote> g=selectedNotes(prAction==1 || prAction==2);
+    if (!g.empty()) {
+      beginEdit();
+      std::set<int> ns;
+      if (prAction==1) {
+        // transpor
+        for (RGPRNote& n: g) cols.v[n.start][0]=CLAMP(n.note+prArg,0,PR_NOTES-1);
+        if (g.size()==1) startPreview(CLAMP(g[0].note+prArg,0,PR_NOTES-1));
+      } else if (prAction==2) {
+        // quantizar: começo de cada nota no passo da grade mais perto
+        std::sort(g.begin(),g.end(),[](const RGPRNote& a, const RGPRNote& b) { return a.start<b.start; });
+        for (int i=(int)g.size()-1; i>=0; i--) prRemove(cols,g[i]);
+        int q=MAX(1,pr.snap);
+        for (RGPRNote& n: g) {
+          int st=((n.start+q/2)/q)*q;
+          if (st>=len) st=(len-1)/q*q;
+          prInsert(cols,st,n.end-n.start,n.note,n.ins,n.vol);
+          ns.insert(st);
+        }
+        if (!pr.sel.empty()) pr.sel=ns;
+      } else if (prAction==3) {
+        // duplicar logo depois
+        int lo=len, hi=0;
+        for (RGPRNote& n: g) { lo=MIN(lo,n.start); hi=MAX(hi,n.end); }
+        prGroup(cols,g,hi-lo,0,true,&ns);
+        pr.sel=ns;
+      } else if (prAction==4) {
+        std::sort(g.begin(),g.end(),[](const RGPRNote& a, const RGPRNote& b) { return a.start<b.start; });
+        for (int i=(int)g.size()-1; i>=0; i--) prRemove(cols,g[i]);
+        pr.sel.clear();
+      }
+      prWrite(pat,cols);
+      pr.changed=true;
+      prCollect(cols,notes);
+      hitIdx=-1;
+      endEdit();
+    }
+  }
 
   if (pr.drag==PR_DRAG_NONE && inGrid) {
-    if (ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
+    bool onSelGroup=(hitIdx>=0 && !hitEdge && pr.sel.count(notes[hitIdx].start) && pr.sel.size()>1);
+    if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) && pr.tool==PR_SELECT && hitIdx<0) {
+      // caixa de seleção
+      if (!io.KeyShift) pr.sel.clear();
+      pr.boxR0=(mouse.x-gx)/cw;
+      pr.boxN0=(mouse.y-gy)/rh;
+      pr.drag=PR_DRAG_BOX;
+    } else if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) && hitIdx>=0 && !hitEdge && (pr.tool==PR_SELECT || onSelGroup)) {
+      // arrastar a seleção (Ctrl: copiar)
+      int st=notes[hitIdx].start;
+      if (!pr.sel.count(st)) {
+        if (!io.KeyShift) pr.sel.clear();
+        pr.sel.insert(st);
+      }
+      beginEdit();
+      pr.grp=selectedNotes(false);
+      pr.grpCopy=io.KeyCtrl;
+      pr.grabRow=mRow;
+      pr.grabNote=mNote;
+      pr.grpDr=0;
+      pr.grpDn=0;
+      pr.dn=notes[hitIdx];
+      pr.drag=PR_DRAG_GROUP;
+      startPreview(pr.dn.note);
+    } else if (ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
+      if (hitIdx<0 || !pr.sel.count(notes[hitIdx].start)) pr.sel.clear();
       if (pr.tool==PR_ERASER) {
         beginEdit();
         pr.drag=PR_DRAG_ERASE;
@@ -491,11 +663,68 @@ void FurnaceGUI::drawRgPianoRoll() {
       if (pr.drag==PR_DRAG_SIZE || pr.changed) pr.lastLen=pr.curLen;
       endEdit();
     }
+  } else if (pr.drag==PR_DRAG_GROUP) {
+    if (pr.dragChan!=ch || pr.dragOrder!=ord) {
+      endEdit();
+    } else if (ImGui::IsMouseDown(ImGuiMouseButton_Left)) {
+      int dr=rowAt(mouse.x)-pr.grabRow;
+      if (pr.snap>1) dr=(int)roundf((float)dr/pr.snap)*pr.snap;
+      int dn=noteAt(mouse.y)-pr.grabNote;
+      int lo=len, hi=0, nlo=PR_NOTES, nhi=0;
+      for (RGPRNote& n: pr.grp) { lo=MIN(lo,n.start); hi=MAX(hi,n.start); nlo=MIN(nlo,n.note); nhi=MAX(nhi,n.note); }
+      dr=CLAMP(dr,-lo,len-1-hi);
+      dn=CLAMP(dn,-nlo,PR_NOTES-1-nhi);
+      if (dr!=pr.grpDr || dn!=pr.grpDn) {
+        RGPRCols w=pr.orig;
+        std::set<int> ns;
+        prGroup(w,pr.grp,dr,dn,pr.grpCopy,&ns);
+        prWrite(pat,w);
+        cols=w;
+        prCollect(cols,notes);
+        pr.sel=ns;
+        pr.grpDr=dr;
+        pr.grpDn=dn;
+        pr.changed=(dr!=0 || dn!=0);
+        startPreview(CLAMP(pr.dn.note+dn,0,PR_NOTES-1));
+      }
+    } else {
+      endEdit();
+    }
+  } else if (pr.drag==PR_DRAG_BOX) {
+    float r1f=(mouse.x-gx)/cw, n1f=(mouse.y-gy)/rh;
+    float ra=MIN(pr.boxR0,r1f), rb=MAX(pr.boxR0,r1f);
+    float na=MIN(pr.boxN0,n1f), nb=MAX(pr.boxN0,n1f);
+    if (ImGui::IsMouseDown(ImGuiMouseButton_Left)) {
+      dl->AddRectFilled(ImVec2(gx+ra*cw,gy+na*rh),ImVec2(gx+rb*cw,gy+nb*rh),ImGui::GetColorU32(ImGuiCol_Text,0.08f));
+      dl->AddRect(ImVec2(gx+ra*cw,gy+na*rh),ImVec2(gx+rb*cw,gy+nb*rh),ImGui::GetColorU32(ImGuiCol_Text,0.6f));
+    } else {
+      for (RGPRNote& n: notes) {
+        float top=(float)(PR_NOTES-1-n.note), bot=top+1.0f;
+        if ((float)n.end>ra && (float)n.start<rb && bot>na && top<nb) pr.sel.insert(n.start);
+      }
+      pr.drag=PR_DRAG_NONE;
+    }
   } else if (pr.drag==PR_DRAG_ERASE) {
     if (ImGui::IsMouseDown(ImGuiMouseButton_Left) || ImGui::IsMouseDown(ImGuiMouseButton_Right)) {
       if (inGrid && hitIdx>=0) eraseAt(hitIdx);
     } else {
       endEdit();
+    }
+  }
+
+  // ---- notas fantasma (outro canal, só de referência)
+  if (pr.ghost>=0 && pr.ghost<chans) {
+    DivPattern* gp=e->curPat[pr.ghost].getPattern(e->curOrders->ord[pr.ghost][ord],false);
+    RGPRCols gc;
+    prRead(gp,len,gc);
+    std::vector<RGPRNote> gn;
+    prCollect(gc,gn);
+    ImU32 gFill=ImGui::GetColorU32(ImGuiCol_TextDisabled,0.18f), gLine=ImGui::GetColorU32(ImGuiCol_TextDisabled,0.7f);
+    for (RGPRNote& n: gn) {
+      if (n.note<nBot-1 || n.note>nTop+1 || n.end<r0 || n.start>r1) continue;
+      float x0=xOf(n.start)+1.0f, x1=xOf(n.end)-1.0f, y0=yOf(n.note)+2.0f, y1=y0+rh-4.0f;
+      dl->AddRectFilled(ImVec2(x0,y0),ImVec2(x1,y1),gFill,3.0f*dpiScale);
+      dl->AddRect(ImVec2(x0,y0),ImVec2(x1,y1),gLine,3.0f*dpiScale);
     }
   }
 
@@ -513,7 +742,7 @@ void FurnaceGUI::drawRgPianoRoll() {
     bool sounding=playing && playOrd==ord && playRow>=n.start && playRow<n.end;
     ImVec4 fill=ImVec4(noteV.x,noteV.y,noteV.z,a);
     if (sounding) fill=ImVec4(MIN(1.0f,noteV.x+0.35f),MIN(1.0f,noteV.y+0.35f),MIN(1.0f,noteV.z+0.35f),1.0f);
-    bool grabbed=(pr.drag==PR_DRAG_MOVE || pr.drag==PR_DRAG_SIZE) && n.start==pr.curStart && n.note==pr.curNote;
+    bool grabbed=((pr.drag==PR_DRAG_MOVE || pr.drag==PR_DRAG_SIZE) && n.start==pr.curStart && n.note==pr.curNote) || pr.sel.count(n.start);
     dl->AddRectFilled(ImVec2(x0,y0),ImVec2(x1,y1),ImGui::GetColorU32(fill),3.0f*dpiScale);
     dl->AddRect(ImVec2(x0,y0),ImVec2(x1,y1),grabbed?colText:colNoteBorder,3.0f*dpiScale,0,grabbed?2.0f:1.0f);
     // borda de esticar
@@ -522,6 +751,86 @@ void FurnaceGUI::drawRgPianoRoll() {
       dl->PushClipRect(ImVec2(x0,y0),ImVec2(x1-4.0f,y1),true);
       dl->AddText(ImVec2(x0+3.0f,y0+(rh-2.0f-ImGui::GetFontSize())*0.5f),colTextDark,noteNameNormal(n.note));
       dl->PopClipRect();
+    }
+  }
+
+  // ---- efeitos do padrão, em cima da nota que está soando naquela linha
+  {
+    int fxCols=e->curPat[ch].effectCols;
+    float fs=ImGui::GetFontSize();
+    float bh=fs+2.0f*dpiScale;
+    const RGPRNote* prevNote=NULL;
+    String fxTip;
+    for (int r=0; r<len && r<=r1; r++) {
+      const RGPRNote* sn=NULL;
+      for (RGPRNote& n: notes) if (r>=n.start && r<n.end) { sn=&n; break; }
+      if (sn==NULL) {
+        // sem nota soando: usa a altura da última nota antes desta linha
+        for (RGPRNote& n: notes) if (n.start<=r) prevNote=&n;
+      }
+      const RGPRNote* at=sn?sn:prevNote;
+      int k=0;
+      for (int j=0; j<fxCols && j<DIV_MAX_EFFECTS; j++) {
+        short fx=pat->newData[r][DIV_PAT_FX(j)];
+        if (fx<0 || fx>0xff) continue;
+        short fv=pat->newData[r][DIV_PAT_FXVAL(j)];
+        if (at==NULL || r<r0) { k++; continue; }
+        ImU32 fc=ImGui::GetColorU32(uiColors[fxColors[fx]]);
+        float ny=yOf(at->note);
+        // portamento: linha da nota anterior até esta
+        if (fx==0x03 && sn!=NULL && r==sn->start && fv!=0) {
+          const RGPRNote* pn=NULL;
+          for (RGPRNote& n: notes) if (n.start<sn->start) pn=&n;
+          if (pn!=NULL) {
+            float slideW=MAX(cw*2.0f,8.0f*dpiScale);
+            dl->AddBezierCubic(ImVec2(xOf(r),yOf(pn->note)+rh*0.5f),ImVec2(xOf(r)+slideW*0.5f,yOf(pn->note)+rh*0.5f),ImVec2(xOf(r)+slideW*0.5f,ny+rh*0.5f),ImVec2(xOf(r)+slideW,ny+rh*0.5f),fc,2.0f*dpiScale);
+          }
+        }
+        // vibrato: ondinha em cima das notas até o próximo 04 (como no Tracker, ele continua nas notas seguintes)
+        if (fx==0x04 && fv>0) {
+          int endR=len;
+          for (int q=r+1; q<len && endR==len; q++) {
+            for (int jj=0; jj<fxCols; jj++) if (pat->newData[q][DIV_PAT_FX(jj)]==0x04) { endR=q; break; }
+          }
+          float depth=MAX(1.5f,MIN(rh*0.35f,(float)(fv&15)*0.5f*dpiScale+1.0f));
+          float step=MAX(3.0f,cw*0.25f);
+          for (RGPRNote& n: notes) {
+            int a0=MAX(n.start,r), a1=MIN(n.end,endR);
+            if (a0>=a1 || a1<r0 || a0>r1) continue;
+            float xa=xOf(a0)+2.0f, xb=xOf(a1)-2.0f, yc=yOf(n.note)-2.0f*dpiScale;
+            ImVec2 last(xa,yc);
+            int i=0;
+            for (float x=xa+step; x<=xb; x+=step, i++) {
+              ImVec2 p2(x,yc+((i&1)?depth:-depth));
+              dl->AddLine(last,p2,fc,1.5f*dpiScale);
+              last=p2;
+            }
+          }
+        }
+        // etiqueta com o código (empilhadas para cima)
+        char lbl[8];
+        snprintf(lbl,8,"%.2X",fx);
+        float tw=ImGui::CalcTextSize(lbl).x+4.0f*dpiScale;
+        ImVec2 b0(xOf(r)+1.0f,ny-bh*(k+1)-3.0f*dpiScale);
+        ImVec2 b1(b0.x+tw,b0.y+bh);
+        dl->AddRectFilled(b0,b1,ImGui::GetColorU32(ImGuiCol_PopupBg,0.9f),3.0f*dpiScale);
+        dl->AddRect(b0,b1,fc,3.0f*dpiScale);
+        dl->AddText(ImVec2(b0.x+2.0f*dpiScale,b0.y+1.0f*dpiScale),fc,lbl);
+        if (hovered && pr.drag==PR_DRAG_NONE && mouse.x>=b0.x && mouse.x<b1.x && mouse.y>=b0.y && mouse.y<b1.y) {
+          const char* desc=e->getEffectDesc((unsigned char)fx,ch,true);
+          if (fv>=0) fxTip+=fmt::sprintf("%.2X%.2X  %s\n",fx,fv,desc?desc:"");
+          else fxTip+=fmt::sprintf("%.2X..  %s\n",fx,desc?desc:"");
+        }
+        k++;
+      }
+      if (sn!=NULL) prevNote=sn;
+    }
+    if (!fxTip.empty()) {
+      fxTip.pop_back();
+      ImGui::SetTooltip("%s",fxTip.c_str());
+      pr.fxTipShown=true;
+    } else {
+      pr.fxTipShown=false;
     }
   }
 
@@ -558,7 +867,7 @@ void FurnaceGUI::drawRgPianoRoll() {
   if (pr.drag==PR_DRAG_NONE && pr.preview>=0 && !ImGui::IsMouseDown(ImGuiMouseButton_Left)) startPreview(-1);
 
   // dica da nota debaixo do mouse
-  if (inGrid && pr.drag==PR_DRAG_NONE) {
+  if (inGrid && pr.drag==PR_DRAG_NONE && !pr.fxTipShown) {
     ImGui::SetTooltip("%s · %.2X",noteNameNormal(mNote),mRow);
   }
   pr.scrollX=scrollX;

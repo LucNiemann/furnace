@@ -24106,3 +24106,45 @@ msgstr "zoom: Ctrl + roda (Ctrl+Shift: altura)\nrolar para os lados: Shift + rod
 
 msgid "each chip channel plays one note at a time: a new note cuts the one that was playing, and clicking where a note starts changes its pitch (notes are not stacked). for chords, use more than one channel."
 msgstr "cada canal do chip toca uma nota por vez: uma nota nova corta a que estava tocando, e clicar onde uma nota começa troca a altura dela (as notas não se empilham). para acordes, use mais de um canal."
+
+msgid "select"
+msgstr "selecionar"
+
+msgid "quantize"
+msgstr "quantizar"
+
+msgid "ghost"
+msgstr "fantasma"
+
+msgid "drag on an empty area: select notes in a box (Shift: add)\ndrag selected notes: move them (Ctrl: copy)\nDelete: delete · Up/Down: transpose (Shift: octave)\nCtrl+A: select all · Ctrl+D: duplicate · Esc: clear the selection"
+msgstr "arrastar num espaço vazio: seleciona as notas na caixa (Shift: soma)\narrastar notas selecionadas: move (Ctrl: copia)\nDelete: apaga · setas cima/baixo: transpõe (Shift: oitava)\nCtrl+A: seleciona tudo · Ctrl+D: duplica · Esc: limpa a seleção"
+
+msgid "transpose the selection (or all notes) one octave down"
+msgstr "transpõe a seleção (ou todas as notas) uma oitava para baixo"
+
+msgid "transpose the selection (or all notes) one semitone down"
+msgstr "transpõe a seleção (ou todas as notas) um semitom para baixo"
+
+msgid "transpose the selection (or all notes) one semitone up"
+msgstr "transpõe a seleção (ou todas as notas) um semitom para cima"
+
+msgid "transpose the selection (or all notes) one octave up"
+msgstr "transpõe a seleção (ou todas as notas) uma oitava para cima"
+
+msgid "move the start of the selected notes (or all) to the nearest grid step"
+msgstr "leva o começo das notas selecionadas (ou de todas) para o passo da grade mais perto"
+
+msgid "copy the selected notes right after themselves (Ctrl+D)"
+msgstr "copia as notas selecionadas logo depois delas mesmas (Ctrl+D)"
+
+msgid "delete the selected notes (Delete)"
+msgstr "apaga as notas selecionadas (Delete)"
+
+msgid "shows the notes of another channel behind, for reference"
+msgstr "mostra as notas de outro canal por trás, só de referência"
+
+msgid "duplicate##pr"
+msgstr "duplicar##pr"
+
+msgid "delete##pr"
+msgstr "apagar##pr"
