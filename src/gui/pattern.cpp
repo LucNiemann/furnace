@@ -2542,6 +2542,9 @@ void FurnaceGUI::drawPattern() {
     if (!inhibitMenu && ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows) && ImGui::IsMouseClicked(ImGuiMouseButton_Right)) ImGui::OpenPopup("patternActionMenu");
     if (openEditMenu) ImGui::OpenPopup("patternActionMenu");
     if (ImGui::BeginPopup("patternActionMenu",ImGuiWindowFlags_NoMove|ImGuiWindowFlags_AlwaysAutoResize|ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoSavedSettings)) {
+      // RG: abrir/fechar o piano roll (rgPianoRoll.cpp)
+      if (ImGui::MenuItem(ICON_FA_MUSIC "  " "Piano Roll",NULL,rgPianoRollOpen)) rgPianoRollOpen=!rgPianoRollOpen;
+      ImGui::Separator();
       editOptions(false);
       ImGui::EndPopup();
     }

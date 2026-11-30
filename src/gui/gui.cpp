@@ -5883,6 +5883,17 @@ bool FurnaceGUI::loop() {
       if (modified) {
         ImGui::Text(_("| modified"));
       }
+      // RG: piano roll, no lado direito da barra do menu (antes do número da versão)
+      {
+        String prLbl=String(ICON_FA_MUSIC " ")+_("Piano Roll");
+        float prW=ImGui::CalcTextSize(prLbl.c_str()).x+ImGui::GetStyle().FramePadding.x*2.0f;
+        float prX=ImGui::GetWindowWidth()-ImGui::CalcTextSize(DIV_VERSION).x-16.0f*dpiScale-prW;
+        ImGui::SameLine();
+        if (prX>ImGui::GetCursorPosX()) ImGui::SetCursorPosX(prX);
+        if (rgPianoRollOpen) ImGui::PushStyleColor(ImGuiCol_Button,ImGui::GetStyleColorVec4(ImGuiCol_ButtonActive));
+        if (ImGui::SmallButton(prLbl.c_str())) rgPianoRollOpen=!rgPianoRollOpen;
+        if (rgPianoRollOpen) ImGui::PopStyleColor();
+      }
       ImGui::EndMainMenuBar();
     }
 

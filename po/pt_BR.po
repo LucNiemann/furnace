@@ -24104,5 +24104,5 @@ msgstr "clique: nota nova (ou troca a nota que começa ali)\narrastar uma nota: 
 msgid "zoom: Ctrl + wheel (Ctrl+Shift: height)\nscroll sideways: Shift + wheel\nthe piano roll edits the pattern of the channel under the cursor;\nchange the channel or the order in the pattern and orders windows"
 msgstr "zoom: Ctrl + roda (Ctrl+Shift: altura)\nrolar para os lados: Shift + roda\no piano roll edita o padrão do canal onde está o cursor;\ntroque o canal ou a ordem nas janelas de padrão e de ordens"
 
-msgid "each chip channel plays one note at a time: a new note cuts the one that was playing, and clicking where a note starts changes its pitch (it does not stack notes like FL Studio). for chords, use more than one channel."
-msgstr "cada canal do chip toca uma nota por vez: uma nota nova corta a que estava tocando, e clicar onde uma nota começa troca a altura dela (não empilha notas como no FL Studio). para acordes, use mais de um canal."
+msgid "each chip channel plays one note at a time: a new note cuts the one that was playing, and clicking where a note starts changes its pitch (notes are not stacked). for chords, use more than one channel."
+msgstr "cada canal do chip toca uma nota por vez: uma nota nova corta a que estava tocando, e clicar onde uma nota começa troca a altura dela (as notas não se empilham). para acordes, use mais de um canal."

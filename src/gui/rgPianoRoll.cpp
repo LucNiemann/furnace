@@ -17,13 +17,13 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
-// Registro Gamer: piano roll (estilo FL Studio) para o padrão do canal do cursor.
+// Registro Gamer: piano roll para o padrão do canal do cursor.
 // Peça separada: só lê e escreve as colunas de nota, instrumento e volume do padrão, sempre com o
 // desfazer normal do Tracker. Nada fica guardado aqui; fechar a janela (ou tirar este arquivo)
 // deixa o Tracker como era.
 //
 // Canal de chip = uma nota por vez (monofônico): uma nota nova numa linha que outra nota ocupa
-// corta a anterior, e clicar no começo de uma nota troca a altura dela (não empilha como no FL).
+// corta a anterior, e clicar no começo de uma nota troca a altura dela (não empilha notas).
 // Fim da nota = OFF no padrão (ou a próxima nota).
 
 #include "gui.h"
@@ -215,12 +215,12 @@ void FurnaceGUI::drawRgPianoRoll() {
   ImGui::TextDisabled("(?)");
   if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s",_("zoom: Ctrl + wheel (Ctrl+Shift: height)\nscroll sideways: Shift + wheel\nthe piano roll edits the pattern of the channel under the cursor;\nchange the channel or the order in the pattern and orders windows"));
 
-  // aviso para quem vem do FL Studio
+  // aviso para quem vem de programas que empilham notas
   if (!e->getConfBool("rgPianoRollHintSeen",false)) {
     if (ImGui::SmallButton(_("got it"))) e->setConf("rgPianoRollHintSeen",true);
     ImGui::SameLine();
     ImGui::PushStyleColor(ImGuiCol_Text,uiColors[GUI_COLOR_WARNING]);
-    ImGui::TextWrapped("%s",_("each chip channel plays one note at a time: a new note cuts the one that was playing, and clicking where a note starts changes its pitch (it does not stack notes like FL Studio). for chords, use more than one channel."));
+    ImGui::TextWrapped("%s",_("each chip channel plays one note at a time: a new note cuts the one that was playing, and clicking where a note starts changes its pitch (notes are not stacked). for chords, use more than one channel."));
     ImGui::PopStyleColor();
   }
 

@@ -163,8 +163,8 @@ struct RGSkin {
 };
 
 static const RGSkin rgSkins[]={
-  {"registro","Registro Gamer (verde)",1,{NULL,NULL,NULL},false,true,false,6,"/fonts/Oxanium-Medium.ttf",16,0,"",18},
-  {"studio","Chiptune Studio (azul-roxo)",0,{skinStudio,NULL,NULL},false,true,false,6,"/fonts/Oxanium-Medium.ttf",16,0,"",18},
+  {"registro","Chiptune Player",1,{NULL,NULL,NULL},false,true,false,6,"/fonts/Oxanium-Medium.ttf",16,0,"",18},
+  {"studio","Chiptune Studio",0,{skinStudio,NULL,NULL},false,true,false,6,"/fonts/Oxanium-Medium.ttf",16,0,"",18},
   {"furnace","Furnace (original)",0,{NULL,NULL,NULL},false,true,false,0,"",18,0,"",18},
   {"famitracker","FamiTracker",0,{skinWindowsChrome,skinFamiTracker,NULL},true,false,true,1,"",14,6,"/fonts/DejaVuSansMono-Bold.ttf",14},
   {"openmpt","OpenMPT",0,{skinWindowsChrome,skinOpenMPT,NULL},true,false,true,1,"",14,3,"",14},
