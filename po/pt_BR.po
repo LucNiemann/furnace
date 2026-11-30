@@ -24148,3 +24148,123 @@ msgstr "duplicar##pr"
 
 msgid "delete##pr"
 msgstr "apagar##pr"
+
+msgid "effects...##pr"
+msgstr "efeitos...##pr"
+
+msgid "note, instrument, volume and effects of the selected notes\n(or double-click a note)"
+msgstr "nota, instrumento, volume e efeitos das notas selecionadas\n(ou dê dois cliques numa nota)"
+
+msgid "the note is gone"
+msgstr "a nota não existe mais"
+
+msgid "close##pr"
+msgstr "fechar##pr"
+
+msgid "(changes go to the %d selected notes)"
+msgstr "(as mudanças vão para as %d notas selecionadas)"
+
+msgid "note##pr"
+msgstr "nota##pr"
+
+msgid "(unchanged)##pr"
+msgstr "(sem trocar)##pr"
+
+msgid "instrument##pr"
+msgstr "instrumento##pr"
+
+msgid "default##prvol"
+msgstr "padrão##prvol"
+
+msgid "volume##pr"
+msgstr "volume##pr"
+
+msgid "effects of this note"
+msgstr "efeitos desta nota"
+
+msgid "arpeggio##pr"
+msgstr "arpejo##pr"
+
+msgid "1st note +##pr"
+msgstr "1ª nota +##pr"
+
+msgid "2nd note +##pr"
+msgstr "2ª nota +##pr"
+
+msgid "vibrato##pr"
+msgstr "vibrato##pr"
+
+msgid "speed##pr"
+msgstr "velocidade##pr"
+
+msgid "depth##pr"
+msgstr "profundidade##pr"
+
+msgid "pitch slide up##pr"
+msgstr "deslizar para cima##pr"
+
+msgid "pitch slide down##pr"
+msgstr "deslizar para baixo##pr"
+
+msgid "glide from the previous note##pr"
+msgstr "escorregar da nota anterior##pr"
+
+msgid "slide up to a note##pr"
+msgstr "subir até uma nota##pr"
+
+msgid "slide down to a note##pr"
+msgstr "descer até uma nota##pr"
+
+msgid "semitones##pr"
+msgstr "semitons##pr"
+
+msgid "fine pitch##pr"
+msgstr "afinação fina##pr"
+
+msgid "pitch##pr"
+msgstr "altura##pr"
+
+msgid "volume slide##pr"
+msgstr "volume subindo/descendo##pr"
+
+msgid "up##pr"
+msgstr "sobe##pr"
+
+msgid "down##pr"
+msgstr "desce##pr"
+
+msgid "note cut##pr"
+msgstr "cortar a nota##pr"
+
+msgid "note delay##pr"
+msgstr "atrasar a nota##pr"
+
+msgid "tick##pr"
+msgstr "tick##pr"
+
+msgid "maj##pr"
+msgstr "maior##pr"
+
+msgid "min##pr"
+msgstr "menor##pr"
+
+msgid "oct##pr"
+msgstr "oitava##pr"
+
+msgid "5th##pr"
+msgstr "quinta##pr"
+
+msgid "sus4##pr"
+msgstr "sus4##pr"
+
+msgid "dim##pr"
+msgstr "dim##pr"
+
+msgid "effects that keep going (arpeggio, vibrato, slides) get an \"off\" where the note ends."
+msgstr "efeitos que continuam (arpejo, vibrato, slides) ganham um \"desliga\" onde a nota acaba."
+
+msgid "all effects of this row (by hand)"
+msgstr "todos os efeitos da linha (à mão)"
+
+msgid "+ effect column##pr"
+msgstr "+ coluna de efeito##pr"

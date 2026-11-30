@@ -141,6 +141,125 @@ static void prGroup(RGPRCols& c, std::vector<RGPRNote> g, int dr, int dn, bool c
   }
 }
 
+// ---------------------------------------------------------------- altura de verdade (efeitos)
+// Simula, tick a tick, o que os efeitos de altura fazem com cada nota do padrão: arpejo (00xy, E0xx),
+// slides (01xx/02xx), portamento (03xx), vibrato (04xy), slide de nota (E1xy/E2xy), afinação (E5xx),
+// corte (ECxx) e atraso (EDxx). É só para desenhar (aproximado: o padrão começa sem efeitos ligados).
+// pts[i] = (posição em linhas, semitons acima/abaixo da nota i); endPos[i] = onde a nota parou.
+struct RGPRBend {
+  std::vector<std::vector<ImVec2>> pts;
+  std::vector<float> endPos;
+  std::vector<bool> bent;
+};
+
+static void prSimPitch(DivEngine* e, DivPattern* p, int fxCols, const RGPRCols& c, const std::vector<RGPRNote>& notes, RGPRBend& out) {
+  int nn=(int)notes.size();
+  out.pts.assign(nn,std::vector<ImVec2>());
+  out.endPos.assign(nn,0.0f);
+  out.bent.assign(nn,false);
+  for (int i=0; i<nn; i++) out.endPos[i]=(float)notes[i].end;
+  if (nn==0) return;
+  std::vector<int> idxAt(c.len,-1);
+  for (int i=0; i<nn; i++) idxAt[notes[i].start]=i;
+
+  DivGroovePattern sp=e->curSubSong->speeds;
+  if (sp.len<1) { sp.len=1; sp.val[0]=6; }
+  int spPos=0;
+  int cur=-1;           // nota que está soando (índice)
+  float pitch=0.0f;     // altura atual (semitons, absoluta)
+  bool havePitch=false;
+  int slide=0;          // 1 sobe, 2 desce, 3 portamento até alvo, 4 slide de nota até alvo
+  float slideSpd=0.0f, target=0.0f;
+  bool portaOn=false;
+  float portaSpd=0.0f;
+  int arpX=0, arpY=0, arpSpd=1, arpTicks=1, arpStage=0;
+  int vibD=0, vibR=0, vibPos=0;
+  float fine=0.0f;
+  for (int r=0; r<c.len; r++) {
+    int tpr=sp.val[spPos%sp.len];
+    if (tpr<1) tpr=1;
+    int noteTick=0, cutTick=-1;
+    bool stopRow=prIsStop(c.v[r][0]);
+    int ni=idxAt[r];
+    // efeitos da linha
+    int e1=-1, e2=-1;
+    for (int j=0; j<fxCols && j<DIV_MAX_EFFECTS; j++) {
+      short fx=p->newData[r][DIV_PAT_FX(j)];
+      short fv=p->newData[r][DIV_PAT_FXVAL(j)];
+      if (fx<0) continue;
+      if (fv<0) fv=0;
+      switch (fx) {
+        case 0x00: arpX=fv>>4; arpY=fv&15; if (fv==0) arpStage=0; break;
+        case 0x01: if (fv>0) { slide=1; slideSpd=(float)fv/32.0f; } else if (slide==1) slide=0; break;
+        case 0x02: if (fv>0) { slide=2; slideSpd=(float)fv/32.0f; } else if (slide==2) slide=0; break;
+        case 0x03: portaOn=(fv>0); portaSpd=(float)fv/32.0f; if (!portaOn && slide==3) slide=0; break;
+        case 0x04: vibR=fv>>4; vibD=fv&15; break;
+        case 0x09: if (fv>0) { sp.val[0]=fv; } break;
+        case 0x0f: if (fv>0) { if (sp.len>1) sp.val[1]=fv; else sp.val[0]=fv; } break;
+        case 0xe0: if (fv>0) arpSpd=fv; break;
+        case 0xe1: e1=fv; break;
+        case 0xe2: e2=fv; break;
+        case 0xe5: fine=(float)(fv-0x80)/128.0f; break;
+        case 0xec: cutTick=fv; break;
+        case 0xed: if (ni>=0) noteTick=MIN(fv,tpr-1); break;
+      }
+    }
+    for (int t=0; t<tpr; t++) {
+      if (t==0 && stopRow) cur=-1;
+      if (t==noteTick && ni>=0) {
+        int nt=notes[ni].note;
+        if (portaOn && havePitch && cur>=0) {
+          slide=3; slideSpd=portaSpd; target=(float)nt;
+        } else {
+          pitch=(float)nt;
+          if (slide>=3) slide=0;
+        }
+        havePitch=true;
+        cur=ni;
+        vibPos=0;
+        arpStage=0;
+        arpTicks=arpSpd;
+        if (noteTick>0 && ni>=0) out.pts[ni].clear();
+      }
+      if (t==0 && (e1>=0 || e2>=0) && cur>=0) {
+        int v=(e1>=0)?e1:e2;
+        if ((v>>4)>0) {
+          slide=4;
+          slideSpd=(float)(v>>4)/8.0f;
+          target=pitch+(float)((e1>=0)?(v&15):-(v&15));
+        }
+      }
+      if (t==cutTick && cur>=0) {
+        out.endPos[cur]=(float)r+(float)t/(float)tpr;
+        cur=-1;
+      }
+      if (cur>=0) {
+        float arpOff=0.0f;
+        if (arpX!=0 || arpY!=0) arpOff=(float)((arpStage==1)?arpX:(arpStage==2)?arpY:0);
+        float vib=(vibD>0 && vibR>0)?((float)vibD/16.0f)*(127.0f/128.0f)*sinf((float)vibPos/64.0f*2.0f*(float)M_PI):0.0f;
+        float off=pitch+arpOff+vib+fine-(float)notes[cur].note;
+        if (fabsf(off)>0.01f) out.bent[cur]=true;
+        out.pts[cur].push_back(ImVec2((float)r+(float)t/(float)tpr,off));
+      }
+      // o que muda até o próximo tick
+      if (slide==1) pitch+=slideSpd;
+      else if (slide==2) pitch-=slideSpd;
+      else if (slide==3 || slide==4) {
+        if (pitch<target) { pitch+=slideSpd; if (pitch>=target) { pitch=target; slide=0; } }
+        else if (pitch>target) { pitch-=slideSpd; if (pitch<=target) { pitch=target; slide=0; } }
+        else slide=0;
+      }
+      if (pitch<0.0f) pitch=0.0f;
+      if (pitch>(float)(PR_NOTES-1)) pitch=(float)(PR_NOTES-1);
+      if (arpX!=0 || arpY!=0) {
+        if (--arpTicks<1) { arpTicks=arpSpd; arpStage=(arpStage+1)%3; }
+      }
+      vibPos=(vibPos+vibR)&63;
+    }
+    spPos++;
+  }
+}
+
 // ---------------------------------------------------------------- estado da janela
 enum RGPRTool { PR_PENCIL=0, PR_ERASER, PR_SELECT };
 enum RGPRDrag { PR_DRAG_NONE=0, PR_DRAG_MOVE, PR_DRAG_SIZE, PR_DRAG_ERASE, PR_DRAG_VOL, PR_DRAG_BOX, PR_DRAG_GROUP };
@@ -173,7 +292,38 @@ static struct {
   // notas fantasma de outro canal
   int ghost=-1;
   bool fxTipShown=false;
+  // janela de propriedades da nota (duplo clique)
+  bool propReq=false, propOpen=false, propChanged=false;
+  int propStart=-1, propChan=-1, propOrder=-1;
+  char rawBuf[DIV_MAX_EFFECTS][2][4];
+  int rawRow=-1;
 } pr;
+
+// efeitos que dá para ligar na janela da nota
+struct RGPRFxDef {
+  unsigned char code;
+  const char* name;
+  int kind;            // 0: xy (dois números), 1: xx, 2: com sinal (centro 80)
+  const char* xName;
+  const char* yName;
+  int xMax, yMax;
+  short def;           // valor ao ligar
+  short stop;          // valor que desliga onde a nota acaba (-1: não precisa)
+};
+static const RGPRFxDef prFxDefs[]={
+  {0x00, "arpeggio##pr", 0, "1st note +##pr", "2nd note +##pr", 15, 15, 0x47, 0x00},
+  {0x04, "vibrato##pr", 0, "speed##pr", "depth##pr", 15, 15, 0x44, 0x00},
+  {0x01, "pitch slide up##pr", 1, "speed##pr", NULL, 255, 0, 0x08, 0x00},
+  {0x02, "pitch slide down##pr", 1, "speed##pr", NULL, 255, 0, 0x08, 0x00},
+  {0x03, "glide from the previous note##pr", 1, "speed##pr", NULL, 255, 0, 0x10, 0x00},
+  {0xe1, "slide up to a note##pr", 0, "speed##pr", "semitones##pr", 15, 15, 0x34, -1},
+  {0xe2, "slide down to a note##pr", 0, "speed##pr", "semitones##pr", 15, 15, 0x34, -1},
+  {0xe5, "fine pitch##pr", 2, "pitch##pr", NULL, 0, 0, 0x90, 0x80},
+  {0x0a, "volume slide##pr", 0, "up##pr", "down##pr", 15, 15, 0x01, 0x00},
+  {0xec, "note cut##pr", 1, "tick##pr", NULL, 63, 0, 0x03, -1},
+  {0xed, "note delay##pr", 1, "tick##pr", NULL, 63, 0, 0x02, -1},
+};
+#define PR_FXDEFS (int)(sizeof(prFxDefs)/sizeof(prFxDefs[0]))
 
 void FurnaceGUI::drawRgPianoRoll() {
   if (!rgPianoRollOpen) return;
@@ -270,6 +420,9 @@ void FurnaceGUI::drawRgPianoRoll() {
   ImGui::SameLine();
   if (ImGui::SmallButton(_("delete##pr"))) prAction=4;
   if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s",_("delete the selected notes (Delete)"));
+  ImGui::SameLine();
+  if (ImGui::SmallButton(_("effects...##pr"))) prAction=5;
+  if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s",_("note, instrument, volume and effects of the selected notes\n(or double-click a note)"));
   ImGui::SameLine();
   ImGui::Text("|");
   ImGui::SameLine();
@@ -506,6 +659,17 @@ void FurnaceGUI::drawRgPianoRoll() {
   }
 
   // ---- ações (barra ou teclado)
+  if (prAction==5) {
+    // janela de efeitos: a primeira nota selecionada (ou a do cursor, ou a primeira do padrão)
+    prAction=0;
+    int st=-1;
+    if (!pr.sel.empty()) st=*pr.sel.begin();
+    else {
+      for (RGPRNote& n: notes) if (cursor.y>=n.start && cursor.y<n.end) st=n.start;
+      if (st<0 && !notes.empty()) st=notes[0].start;
+    }
+    if (st>=0) { pr.propReq=true; pr.propStart=st; }
+  }
   if (prAction!=0 && pr.drag==PR_DRAG_NONE) {
     std::vector<RGPRNote> g=selectedNotes(prAction==1 || prAction==2);
     if (!g.empty()) {
@@ -548,7 +712,11 @@ void FurnaceGUI::drawRgPianoRoll() {
 
   if (pr.drag==PR_DRAG_NONE && inGrid) {
     bool onSelGroup=(hitIdx>=0 && !hitEdge && pr.sel.count(notes[hitIdx].start) && pr.sel.size()>1);
-    if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) && pr.tool==PR_SELECT && hitIdx<0) {
+    if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left) && hitIdx>=0 && pr.tool!=PR_ERASER) {
+      // duplo clique numa nota: propriedades e efeitos dela
+      pr.propReq=true;
+      pr.propStart=notes[hitIdx].start;
+    } else if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) && pr.tool==PR_SELECT && hitIdx<0) {
       // caixa de seleção
       if (!io.KeyShift) pr.sel.clear();
       pr.boxR0=(mouse.x-gx)/cw;
@@ -732,9 +900,12 @@ void FurnaceGUI::drawRgPianoRoll() {
   int playOrd=-1, playRow=-1;
   bool playing=e->isPlaying();
   if (playing) e->getPlayPos(playOrd,playRow);
+  RGPRBend bend;
+  prSimPitch(e,pat,e->curPat[ch].effectCols,cols,notes,bend);
   for (size_t i=0; i<notes.size(); i++) {
     RGPRNote& n=notes[i];
-    if (n.note<nBot-1 || n.note>nTop+1) continue;
+    bool bent=(i<bend.bent.size() && bend.bent[i]);
+    if ((n.note<nBot-1 || n.note>nTop+1) && !bent) continue;
     if (n.end<r0 || n.start>r1) continue;
     float x0=xOf(n.start)+1.0f, x1=xOf(n.end)-1.0f;
     float y0=yOf(n.note)+1.0f, y1=y0+rh-2.0f;
@@ -743,8 +914,37 @@ void FurnaceGUI::drawRgPianoRoll() {
     ImVec4 fill=ImVec4(noteV.x,noteV.y,noteV.z,a);
     if (sounding) fill=ImVec4(MIN(1.0f,noteV.x+0.35f),MIN(1.0f,noteV.y+0.35f),MIN(1.0f,noteV.z+0.35f),1.0f);
     bool grabbed=((pr.drag==PR_DRAG_MOVE || pr.drag==PR_DRAG_SIZE) && n.start==pr.curStart && n.note==pr.curNote) || pr.sel.count(n.start);
-    dl->AddRectFilled(ImVec2(x0,y0),ImVec2(x1,y1),ImGui::GetColorU32(fill),3.0f*dpiScale);
-    dl->AddRect(ImVec2(x0,y0),ImVec2(x1,y1),grabbed?colText:colNoteBorder,3.0f*dpiScale,0,grabbed?2.0f:1.0f);
+    if (bent) {
+      // nota com efeito: a nota escrita fica apagada, e por cima vai a altura de verdade, tick a tick
+      // (vibrato ondula, slide sobe/desce, arpejo pula, portamento escorrega)
+      ImVec4 faint=fill;
+      faint.w*=0.28f;
+      dl->AddRectFilled(ImVec2(x0,y0),ImVec2(x1,y1),ImGui::GetColorU32(faint),3.0f*dpiScale);
+      dl->AddRect(ImVec2(x0,y0),ImVec2(x1,y1),grabbed?colText:ImGui::GetColorU32(ImVec4(noteV.x,noteV.y,noteV.z,0.6f)),3.0f*dpiScale,0,grabbed?2.0f:1.0f);
+      const std::vector<ImVec2>& pts=bend.pts[i];
+      float endP=bend.endPos[i];
+      float bh=MAX(2.0f,rh-2.0f);
+      ImU32 bandC=ImGui::GetColorU32(fill);
+      std::vector<ImVec2> line;
+      for (size_t k=0; k<pts.size(); k++) {
+        float pa=pts[k].x, pb=(k+1<pts.size())?pts[k+1].x:endP;
+        if (pb<=pa) continue;
+        float xa=gx+pa*cw, xb=gx+pb*cw;
+        if (xb<xOf(r0) || xa>xOf(r1)) continue;
+        float ya=gy+((float)(PR_NOTES-1-n.note)-pts[k].y)*rh;
+        dl->AddRectFilled(ImVec2(xa,ya+1.0f),ImVec2(xb+0.7f,ya+1.0f+bh),bandC);
+        line.push_back(ImVec2(xa,ya+rh*0.5f));
+        line.push_back(ImVec2(xb,ya+rh*0.5f));
+      }
+      // linha no meio da faixa: deixa o desenho do efeito fácil de ver
+      if (line.size()>=2) {
+        ImU32 lc=sounding?IM_COL32(255,255,255,255):ImGui::GetColorU32(ImVec4(1.0f,1.0f,1.0f,0.7f));
+        dl->AddPolyline(line.data(),(int)line.size(),lc,0,(sounding?1.6f:1.0f)*dpiScale);
+      }
+    } else {
+      dl->AddRectFilled(ImVec2(x0,y0),ImVec2(x1,y1),ImGui::GetColorU32(fill),3.0f*dpiScale);
+      dl->AddRect(ImVec2(x0,y0),ImVec2(x1,y1),grabbed?colText:colNoteBorder,3.0f*dpiScale,0,grabbed?2.0f:1.0f);
+    }
     // borda de esticar
     dl->AddRectFilled(ImVec2(MAX(x0,x1-4.0f*dpiScale),y0+2.0f),ImVec2(x1-1.0f,y1-2.0f),IM_COL32(0,0,0,70),2.0f);
     if (x1-x0>28.0f*dpiScale && rh>=ImGui::GetFontSize()-2.0f) {
@@ -777,36 +977,7 @@ void FurnaceGUI::drawRgPianoRoll() {
         if (at==NULL || r<r0) { k++; continue; }
         ImU32 fc=ImGui::GetColorU32(uiColors[fxColors[fx]]);
         float ny=yOf(at->note);
-        // portamento: linha da nota anterior até esta
-        if (fx==0x03 && sn!=NULL && r==sn->start && fv!=0) {
-          const RGPRNote* pn=NULL;
-          for (RGPRNote& n: notes) if (n.start<sn->start) pn=&n;
-          if (pn!=NULL) {
-            float slideW=MAX(cw*2.0f,8.0f*dpiScale);
-            dl->AddBezierCubic(ImVec2(xOf(r),yOf(pn->note)+rh*0.5f),ImVec2(xOf(r)+slideW*0.5f,yOf(pn->note)+rh*0.5f),ImVec2(xOf(r)+slideW*0.5f,ny+rh*0.5f),ImVec2(xOf(r)+slideW,ny+rh*0.5f),fc,2.0f*dpiScale);
-          }
-        }
-        // vibrato: ondinha em cima das notas até o próximo 04 (como no Tracker, ele continua nas notas seguintes)
-        if (fx==0x04 && fv>0) {
-          int endR=len;
-          for (int q=r+1; q<len && endR==len; q++) {
-            for (int jj=0; jj<fxCols; jj++) if (pat->newData[q][DIV_PAT_FX(jj)]==0x04) { endR=q; break; }
-          }
-          float depth=MAX(1.5f,MIN(rh*0.35f,(float)(fv&15)*0.5f*dpiScale+1.0f));
-          float step=MAX(3.0f,cw*0.25f);
-          for (RGPRNote& n: notes) {
-            int a0=MAX(n.start,r), a1=MIN(n.end,endR);
-            if (a0>=a1 || a1<r0 || a0>r1) continue;
-            float xa=xOf(a0)+2.0f, xb=xOf(a1)-2.0f, yc=yOf(n.note)-2.0f*dpiScale;
-            ImVec2 last(xa,yc);
-            int i=0;
-            for (float x=xa+step; x<=xb; x+=step, i++) {
-              ImVec2 p2(x,yc+((i&1)?depth:-depth));
-              dl->AddLine(last,p2,fc,1.5f*dpiScale);
-              last=p2;
-            }
-          }
-        }
+        // (o desenho do efeito em si — slide, vibrato, arpejo — vai na própria nota, pela simulação acima)
         // etiqueta com o código (empilhadas para cima)
         char lbl[8];
         snprintf(lbl,8,"%.2X",fx);
@@ -934,6 +1105,247 @@ void FurnaceGUI::drawRgPianoRoll() {
     if (vh && pr.drag==PR_DRAG_NONE) ImGui::SetMouseCursor(ImGuiMouseCursor_ResizeNS);
   }
   ImGui::EndChild();
+
+  // ---- propriedades da nota (duplo clique ou botão "efeitos..."): nota, instrumento, volume e efeitos
+  if (pr.propReq) {
+    pr.propReq=false;
+    if (!pr.propOpen) {
+      prepareUndo(GUI_UNDO_PATTERN_EDIT,UndoRegion(ord,ch,0,ord,ch,len-1));
+      pr.propChanged=false;
+      pr.propChan=ch;
+      pr.propOrder=ord;
+    }
+    pr.rawRow=-1;
+    ImGui::OpenPopup("##prNoteProps");
+  }
+  bool propVisible=ImGui::BeginPopup("##prNoteProps");
+  if (propVisible && pr.propOpen && (pr.propChan!=ch || pr.propOrder!=ord)) {
+    ImGui::CloseCurrentPopup();
+  } else if (propVisible) {
+    pr.propOpen=true;
+    // a nota (e as outras selecionadas, se ela fizer parte da seleção)
+    prRead(pat,len,cols);
+    prCollect(cols,notes);
+    int pi=-1;
+    for (size_t i=0; i<notes.size(); i++) if (notes[i].start==pr.propStart) pi=(int)i;
+    if (pi<0) {
+      ImGui::TextUnformatted(_("the note is gone"));
+      if (ImGui::Button(_("close##pr"))) ImGui::CloseCurrentPopup();
+    } else {
+      RGPRNote pn=notes[pi];
+      std::vector<RGPRNote> tg;
+      if (pr.sel.count(pn.start) && pr.sel.size()>1) {
+        for (RGPRNote& n: notes) if (pr.sel.count(n.start)) tg.push_back(n);
+      } else {
+        tg.push_back(pn);
+      }
+      unsigned char& efc=e->curPat[ch].effectCols;
+      // coluna de efeito para um código numa linha: a que já tem o código, uma vazia, ou uma nova
+      auto fxCol=[&](int row, int code, bool create) -> int {
+        for (int j=0; j<efc && j<DIV_MAX_EFFECTS; j++) if (pat->newData[row][DIV_PAT_FX(j)]==code) return j;
+        if (!create) return -1;
+        for (int j=0; j<efc && j<DIV_MAX_EFFECTS; j++) if (pat->newData[row][DIV_PAT_FX(j)]==-1) return j;
+        while (efc<DIV_MAX_EFFECTS) {
+          efc++;
+          int j=efc-1;
+          if (pat->newData[row][DIV_PAT_FX(j)]==-1) return j;
+        }
+        return -1;
+      };
+      auto setFx=[&](int row, int code, int val) -> bool {
+        if (row<0 || row>=len) return false;
+        int j=fxCol(row,code,true);
+        if (j<0) return false;
+        pat->newData[row][DIV_PAT_FX(j)]=code;
+        pat->newData[row][DIV_PAT_FXVAL(j)]=val;
+        return true;
+      };
+      auto clearFx=[&](int row, int code, int onlyVal) {
+        if (row<0 || row>=len) return;
+        for (int j=0; j<efc && j<DIV_MAX_EFFECTS; j++) {
+          if (pat->newData[row][DIV_PAT_FX(j)]!=code) continue;
+          if (onlyVal>=0 && pat->newData[row][DIV_PAT_FXVAL(j)]!=onlyVal) continue;
+          pat->newData[row][DIV_PAT_FX(j)]=-1;
+          pat->newData[row][DIV_PAT_FXVAL(j)]=-1;
+        }
+      };
+      auto changed=[&]() {
+        pr.propChanged=true;
+        MARK_MODIFIED;
+      };
+
+      ImGui::Text("%s · %s %.2X",noteNameNormal(pn.note),_("row"),pn.start);
+      if (tg.size()>1) {
+        ImGui::SameLine();
+        ImGui::TextColored(uiColors[GUI_COLOR_ACCENT_PRIMARY],_("(changes go to the %d selected notes)"),(int)tg.size());
+      }
+      ImGui::Separator();
+      // nota (só uma de cada vez), instrumento e volume
+      if (tg.size()==1) {
+        int nv=pn.note;
+        ImGui::SetNextItemWidth(220.0f*dpiScale);
+        if (ImGui::SliderInt(_("note##pr"),&nv,0,PR_NOTES-1,noteNameNormal(nv))) {
+          pat->newData[pn.start][DIV_PAT_NOTE]=nv;
+          changed();
+          startPreview(nv);
+        }
+        if (ImGui::IsItemDeactivated()) startPreview(-1);
+      }
+      {
+        int iv=pn.ins;
+        String insLbl=(iv>=0)?fmt::sprintf("%.2X %s",iv,(iv<(int)e->song.ins.size() && e->song.ins[iv]!=NULL)?e->song.ins[iv]->name:String("?")):String(_("(unchanged)##pr"));
+        ImGui::SetNextItemWidth(220.0f*dpiScale);
+        if (ImGui::BeginCombo(_("instrument##pr"),insLbl.c_str())) {
+          if (ImGui::Selectable(_("(unchanged)##pr"),iv<0)) {
+            for (RGPRNote& n: tg) pat->newData[n.start][DIV_PAT_INS]=-1;
+            changed();
+          }
+          for (int k=0; k<(int)e->song.ins.size(); k++) {
+            String l=fmt::sprintf("%.2X %s",k,e->song.ins[k]->name);
+            if (ImGui::Selectable(l.c_str(),iv==k)) {
+              for (RGPRNote& n: tg) pat->newData[n.start][DIV_PAT_INS]=k;
+              changed();
+            }
+          }
+          ImGui::EndCombo();
+        }
+      }
+      {
+        int vv=pn.vol;
+        ImGui::SetNextItemWidth(220.0f*dpiScale);
+        String vl=(vv>=0)?fmt::sprintf("%.2X",vv):String(_("default##prvol"));
+        if (ImGui::SliderInt(_("volume##pr"),&vv,-1,maxVol,vl.c_str())) {
+          for (RGPRNote& n: tg) pat->newData[n.start][DIV_PAT_VOL]=vv;
+          changed();
+        }
+      }
+
+      ImGui::Separator();
+      ImGui::TextUnformatted(_("effects of this note"));
+      if (ImGui::BeginTable("##prFxTab",2,ImGuiTableFlags_SizingFixedFit)) {
+        for (int d=0; d<PR_FXDEFS; d++) {
+          const RGPRFxDef& fd=prFxDefs[d];
+          ImGui::PushID(d);
+          ImGui::TableNextRow();
+          ImGui::TableNextColumn();
+          int j=fxCol(pn.start,fd.code,false);
+          int val=(j>=0)?pat->newData[pn.start][DIV_PAT_FXVAL(j)]:-1;
+          if (val<0 && j>=0) val=0;
+          bool on=(j>=0);
+          ImGui::PushStyleColor(ImGuiCol_CheckMark,uiColors[fxColors[fd.code]]);
+          if (ImGui::Checkbox(_(fd.name),&on)) {
+            for (RGPRNote& n: tg) {
+              if (on) {
+                int cv=(n.start==pn.start || val<0)?fd.def:val;
+                if (setFx(n.start,fd.code,cv) && fd.stop>=0 && n.end<len && fxCol(n.end,fd.code,false)<0) setFx(n.end,fd.code,fd.stop);
+              } else {
+                clearFx(n.start,fd.code,-1);
+                if (fd.stop>=0 && n.end<len) clearFx(n.end,fd.code,fd.stop);
+              }
+            }
+            changed();
+          }
+          ImGui::PopStyleColor();
+          if (ImGui::IsItemHovered()) {
+            const char* desc=e->getEffectDesc(fd.code,ch,true);
+            if (desc) ImGui::SetTooltip("%s",desc);
+          }
+          ImGui::TableNextColumn();
+          if (on) {
+            int nv=val;
+            bool edited=false;
+            if (fd.kind==0) {
+              int x=val>>4, y=val&15;
+              ImGui::SetNextItemWidth(110.0f*dpiScale);
+              if (ImGui::SliderInt(_(fd.xName),&x,0,fd.xMax)) edited=true;
+              ImGui::SameLine();
+              ImGui::SetNextItemWidth(110.0f*dpiScale);
+              if (ImGui::SliderInt(_(fd.yName),&y,0,fd.yMax)) edited=true;
+              nv=((x&15)<<4)|(y&15);
+              if (fd.code==0x00) {
+                // acordes prontos
+                static const struct { const char* n; int v; } chords[]={
+                  {"maj##pr",0x47},{"min##pr",0x37},{"oct##pr",0xc0},{"5th##pr",0x7c},{"sus4##pr",0x57},{"dim##pr",0x36}
+                };
+                for (int q=0; q<6; q++) {
+                  ImGui::SameLine();
+                  if (ImGui::SmallButton(_(chords[q].n))) { nv=chords[q].v; edited=true; }
+                }
+              }
+            } else if (fd.kind==1) {
+              ImGui::SetNextItemWidth(230.0f*dpiScale);
+              if (ImGui::SliderInt(_(fd.xName),&nv,0,fd.xMax,"%.2X")) edited=true;
+            } else {
+              int sv=val-0x80;
+              ImGui::SetNextItemWidth(230.0f*dpiScale);
+              if (ImGui::SliderInt(_(fd.xName),&sv,-128,127,"%+d")) { nv=sv+0x80; edited=true; }
+            }
+            if (edited) {
+              for (RGPRNote& n: tg) setFx(n.start,fd.code,nv);
+              changed();
+            }
+          }
+          ImGui::PopID();
+        }
+        ImGui::EndTable();
+      }
+      ImGui::TextDisabled("%s",_("effects that keep going (arpeggio, vibrato, slides) get an \"off\" where the note ends."));
+
+      // todas as colunas de efeito da linha, à mão (qualquer efeito do chip)
+      if (ImGui::TreeNode(_("all effects of this row (by hand)"))) {
+        if (pr.rawRow!=pn.start) {
+          pr.rawRow=pn.start;
+          for (int j=0; j<DIV_MAX_EFFECTS; j++) {
+            short fx=pat->newData[pn.start][DIV_PAT_FX(j)], fv=pat->newData[pn.start][DIV_PAT_FXVAL(j)];
+            if (fx>=0) snprintf(pr.rawBuf[j][0],4,"%.2X",fx); else pr.rawBuf[j][0][0]=0;
+            if (fv>=0) snprintf(pr.rawBuf[j][1],4,"%.2X",fv); else pr.rawBuf[j][1][0]=0;
+          }
+        }
+        for (int j=0; j<efc && j<DIV_MAX_EFFECTS; j++) {
+          ImGui::PushID(1000+j);
+          ImGui::AlignTextToFramePadding();
+          ImGui::Text("%d:",j+1);
+          ImGui::SameLine();
+          bool ed=false;
+          ImGui::SetNextItemWidth(32.0f*dpiScale);
+          ed|=ImGui::InputText("##c",pr.rawBuf[j][0],3,ImGuiInputTextFlags_CharsHexadecimal|ImGuiInputTextFlags_CharsUppercase);
+          ImGui::SameLine();
+          ImGui::SetNextItemWidth(32.0f*dpiScale);
+          ed|=ImGui::InputText("##v",pr.rawBuf[j][1],3,ImGuiInputTextFlags_CharsHexadecimal|ImGuiInputTextFlags_CharsUppercase);
+          if (ed) {
+            short fx=pr.rawBuf[j][0][0]?(short)strtol(pr.rawBuf[j][0],NULL,16):-1;
+            short fv=pr.rawBuf[j][1][0]?(short)strtol(pr.rawBuf[j][1],NULL,16):-1;
+            pat->newData[pn.start][DIV_PAT_FX(j)]=fx;
+            pat->newData[pn.start][DIV_PAT_FXVAL(j)]=fv;
+            changed();
+          }
+          short fx=pat->newData[pn.start][DIV_PAT_FX(j)];
+          if (fx>=0 && fx<=0xff) {
+            ImGui::SameLine();
+            const char* desc=e->getEffectDesc((unsigned char)fx,ch,true);
+            ImGui::TextColored(uiColors[fxColors[fx]],"%s",desc?desc:"");
+          }
+          ImGui::PopID();
+        }
+        if (efc<DIV_MAX_EFFECTS && ImGui::SmallButton(_("+ effect column##pr"))) {
+          efc++;
+          pr.rawRow=-1;
+        }
+        ImGui::TreePop();
+      }
+      if (ImGui::Button(_("close##pr"))) ImGui::CloseCurrentPopup();
+    }
+    ImGui::EndPopup();
+  }
+  if (!propVisible && pr.propOpen) {
+    // fechou: um desfazer só para tudo o que mudou na janela
+    pr.propOpen=false;
+    if (pr.propChanged) {
+      makeUndo(GUI_UNDO_PATTERN_EDIT,UndoRegion(pr.propOrder,pr.propChan,0,pr.propOrder,pr.propChan,len-1));
+      MARK_MODIFIED;
+    }
+    startPreview(-1);
+  }
 
   if (ImGui::IsWindowFocused(ImGuiFocusedFlags_ChildWindows)) curWindow=GUI_WINDOW_NOTHING;
   ImGui::End();
