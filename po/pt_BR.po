@@ -23819,8 +23819,8 @@ msgstr "esta música não tem chips do NES"
 msgid "no PlayStation SPU in this song"
 msgstr "esta música não tem o chip do PlayStation"
 
-msgid "the song does not fit in the SNES sound RAM: the log needs %d bytes but only %d are free after the samples and the echo buffer.\nexport it as SNSF instead (ROM export, \"SNES SNSF\"): there the song stays in the ROM and only the samples need to fit."
-msgstr "a música não cabe na RAM de som do SNES: o registro precisa de %d bytes, mas só há %d livres depois das samples e do eco.\nexporte em SNSF (exportar ROM, \"SNES SNSF\"): nele a música fica na ROM e só as samples precisam caber."
+msgid "the song does not fit in the SNES sound RAM: the log needs %d bytes but only %d are free after the samples and the echo buffer.\nexport it as SNSF instead (Chip tab, format \"SNES SNSF\"): there the song stays in the ROM and only the samples need to fit."
+msgstr "a música não cabe na RAM de som do SNES: o registro precisa de %d bytes, mas só há %d livres depois dos samples e do eco.\nexporte em SNSF (aba Chip, formato \"SNES SNSF\"): nele a música fica na ROM e só os samples precisam caber."
 
 msgid "the song is too big for an NSF (%d KB of the 1024 KB limit)"
 msgstr "a música é grande demais para um NSF (%d KB do limite de 1024 KB)"
@@ -24308,3 +24308,11 @@ msgstr "Video Game Music: gravação de tudo o que os chips fazem, tocada pelos 
 #: src/gui/exportOptions.cpp
 msgid "S98: a recording of the chips in the format of Japanese computers (PC-88, PC-98, X68000...)."
 msgstr "S98: gravação dos chips no formato dos computadores japoneses (PC-88, PC-98, X68000...)."
+
+#: src/engine/export/spc.cpp src/engine/export/snsf.cpp
+msgid "\n... and %d more"
+msgstr "\n... e mais %d"
+
+#: src/engine/export/spc.cpp src/engine/export/snsf.cpp
+msgid "the samples do not fit in the 64KB of SNES sound RAM: they need about %d bytes, but only %d are free (with this echo size). %d sample(s) would play silent:%s\n\nthis limit is the same for SPC and SNSF (the SNES only plays samples that are in its sound RAM). to fit: remove unused samples, shorten or lower the rate of the big ones, or reduce the echo delay."
+msgstr "os samples não cabem nos 64 KB de memória de som do SNES: precisam de uns %d bytes, mas só há %d livres (com este tamanho de eco). %d sample(s) tocariam mudos:%s\n\nesse limite é o mesmo no SPC e no SNSF (o SNES só toca samples que estão na memória de som). para caber: apague os samples que não são usados, encurte ou baixe a taxa dos grandes, ou diminua o atraso do eco."

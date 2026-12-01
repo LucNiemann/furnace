@@ -83,6 +83,30 @@ void DivExportSPC::run() {
     fail(_("no SNES chip in this song"));
     return;
   }
+
+  // RG: samples que não couberam nos 64 KB de som (o Furnace já os deixou de fora ao carregar: tocariam mudos).
+  // antes passava calado; agora a exportação para e diz quais faltam e quanto passa
+  {
+    DivDispatch* dsp=dispatchOf(sysSNES);
+    String missing;
+    int nMiss=0;
+    size_t need=0;
+    for (int i=0; i<e->song.sampleLen; i++) {
+      DivSample* s=e->song.sample[i];
+      if (!s->renderOn[0][sysSNES]) continue;
+      need+=s->lengthBRR+((s->loop && s->depth!=DIV_SAMPLE_DEPTH_BRR)?9:0);
+      if (dsp!=NULL && !dsp->isSampleLoaded(0,i)) {
+        if (nMiss<8) missing+=fmt::sprintf("\n- %d: %s",i,s->name);
+        nMiss++;
+      }
+    }
+    if (nMiss>0) {
+      size_t cap=(dsp!=NULL)?dsp->getSampleMemCapacity(0):0;
+      if (nMiss>8) missing+=fmt::sprintf(_("\n... and %d more"),nMiss-8);
+      fail(fmt::sprintf(_("the samples do not fit in the 64KB of SNES sound RAM: they need about %d bytes, but only %d are free (with this echo size). %d sample(s) would play silent:%s\n\nthis limit is the same for SPC and SNSF (the SNES only plays samples that are in its sound RAM). to fit: remove unused samples, shorten or lower the rate of the big ones, or reduce the echo delay."),(int)need,(int)cap,nMiss,missing));
+      return;
+    }
+  }
   std::vector<int> sys;
   sys.push_back(sysSNES);
   if (!capture(sys)) {
@@ -294,7 +318,7 @@ void DivExportSPC::run() {
       }
     }
     if (!placed) {
-      fail(fmt::sprintf(_("the song does not fit in the SNES sound RAM: the log needs %d bytes but only %d are free after the samples and the echo buffer.\nexport it as SNSF instead (ROM export, \"SNES SNSF\"): there the song stays in the ROM and only the samples need to fit."),(int)total,(int)cap));
+      fail(fmt::sprintf(_("the song does not fit in the SNES sound RAM: the log needs %d bytes but only %d are free after the samples and the echo buffer.\nexport it as SNSF instead (Chip tab, format \"SNES SNSF\"): there the song stays in the ROM and only the samples need to fit."),(int)total,(int)cap));
       return;
     }
   }

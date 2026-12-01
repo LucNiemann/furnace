@@ -1224,7 +1224,14 @@ int main(int argc, char** argv) {
                 }
               }
             } else {
-              reportError(fmt::sprintf(_("ROM export failed! (%s)"),e.getLastError()));
+              // RG: o motivo real fica no registro da exportação (o último erro do motor pode ser de outra coisa)
+              String why;
+              {
+                std::lock_guard<std::mutex> lk(pendingExport->logLock);
+                size_t n=pendingExport->exportLog.size();
+                for (size_t k=(n>4)?n-4:0; k<n; k++) why+="\n"+pendingExport->exportLog[k];
+              }
+              reportError(fmt::sprintf(_("ROM export failed! (%s)"),why.empty()?e.getLastError():why));
             }
           } else {
             reportError(_("could not begin exporting process! TODO: elaborate"));
