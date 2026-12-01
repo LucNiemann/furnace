@@ -323,6 +323,14 @@ void DivPlatformPSX::tick(bool sysTick) {
       chan[i].panL=chan[i].std.panL.val&255;
       writeOutVol(i);
     }
+    if (chan[i].std.ex1.had) {
+      chan[i].adsr1=chan[i].std.ex1.val&0xffff;
+      if (!chan[i].keyOn) vWrite(i,8,chan[i].adsr1);
+    }
+    if (chan[i].std.ex2.had) {
+      chan[i].adsr2=chan[i].std.ex2.val&0xffff;
+      if (!chan[i].keyOn) vWrite(i,10,chan[i].adsr2);
+    }
     if (chan[i].std.panR.had) {
       chan[i].panR=chan[i].std.panR.val&255;
       writeOutVol(i);
@@ -337,9 +345,9 @@ void DivPlatformPSX::tick(bool sysTick) {
           start=sampleOff[chan[i].sample];
         }
         vWrite(i,6,start>>3);
-        // instant attack, full sustain, short release (Furnace's macros shape the volume)
-        vWrite(i,8,0x000f);
-        vWrite(i,10,0x1fc8);
+        // envelope: o do instrumento (macros EX1/EX2) ou o padrão (ataque instantâneo, sustentação cheia, soltura curta)
+        vWrite(i,8,chan[i].adsr1);
+        vWrite(i,10,chan[i].adsr2);
         writeOutVol(i);
         konMask|=1<<i;
         chan[i].keyOn=false;
@@ -382,6 +390,8 @@ int DivPlatformPSX::dispatch(DivCommand c) {
       }
       chan[c.chan].active=true;
       chan[c.chan].keyOn=true;
+      if (!ins->std.ex1Macro.len) chan[c.chan].adsr1=0x000f;
+      if (!ins->std.ex2Macro.len) chan[c.chan].adsr2=0x1fc8;
       chan[c.chan].macroInit(ins);
       if (!parent->song.compatFlags.brokenOutVol && !chan[c.chan].std.vol.will) {
         chan[c.chan].outVol=chan[c.chan].vol;

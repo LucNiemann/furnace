@@ -58,12 +58,17 @@ class DivPlatformPSX: public DivDispatch {
     int sample;
     int panL, panR;
     int macroVolMul;
+    // envelope ADSR da voz (registradores +8/+A); macros EX1/EX2 do instrumento trocam (padrão: ataque instantâneo,
+    // sustentação cheia, soltura curta). veio do PSF: cada nota com o envelope original do jogo
+    unsigned short adsr1, adsr2;
     Channel(bool linear=true):
       SharedChannel(127,linear),
       sample(-1),
       panL(255),
       panR(255),
-      macroVolMul(64) {}
+      macroVolMul(64),
+      adsr1(0x000f),
+      adsr2(0x1fc8) {}
   };
   Channel chan[24];
   DivDispatchOscBuffer* oscBuf[24];
