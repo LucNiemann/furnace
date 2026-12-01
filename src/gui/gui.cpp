@@ -5521,19 +5521,9 @@ bool FurnaceGUI::loop() {
             drawExportAudio();
             ImGui::EndMenu();
           }
-          if (ImGui::BeginMenu(_("export VGM..."))) {
-            drawExportVGM();
+          if (ImGui::BeginMenu(_("export chip..."))) {
+            drawExportChip();
             ImGui::EndMenu();
-          }
-          if (ImGui::BeginMenu(_("export S98..."))) {
-            drawExportS98();
-            ImGui::EndMenu();
-          }
-          if (romExportExists) {
-            if (ImGui::BeginMenu(_("export ROM..."))) {
-              drawExportROM();
-              ImGui::EndMenu();
-            }
           }
           if (ImGui::BeginMenu(_("export text..."))) {
             drawExportText();
@@ -5558,19 +5548,9 @@ bool FurnaceGUI::loop() {
             curExportType=GUI_EXPORT_AUDIO;
             displayExport=true;
           }
-          if (ImGui::MenuItem(_("export VGM..."))) {
-            curExportType=GUI_EXPORT_VGM;
+          if (ImGui::MenuItem(_("export chip..."))) {
+            curExportType=GUI_EXPORT_ROM;
             displayExport=true;
-          }
-          if (ImGui::MenuItem(_("export S98..."))) {
-            curExportType=GUI_EXPORT_S98;
-            displayExport=true;
-          }
-          if (romExportExists) {
-            if (ImGui::MenuItem(_("export ROM..."))) {
-              curExportType=GUI_EXPORT_ROM;
-              displayExport=true;
-            }
           }
           if (ImGui::MenuItem(_("export text..."))) {
             curExportType=GUI_EXPORT_TEXT;

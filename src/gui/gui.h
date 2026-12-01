@@ -3126,7 +3126,10 @@ class FurnaceGUI {
   void drawExportAudio(bool onWindow=false);
   void drawExportVGM(bool onWindow=false);
   void drawExportS98(bool onWindow=false);
-  void drawExportROM(bool onWindow=false);
+  void drawExportROM(bool onWindow=false, bool showTarget=true);
+  // Registro Gamer: aba única "Chip" (VGM, S98 e as exportações de ROM/formato de chip, só as que os chips da música aceitam)
+  void drawExportChip(bool onWindow=false);
+  int rgChipFmt=-3;
   void drawExportText(bool onWindow=false);
 #ifdef WITH_JSON
   void drawExportJSON(bool onWindow=false);

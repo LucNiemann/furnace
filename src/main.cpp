@@ -1082,8 +1082,9 @@ int main(int argc, char** argv) {
   }
 #ifndef __EMSCRIPTEN__
   // RG: debugging aid for the exporters: RG_CHANGE_SYS=index:fileID swaps a chip after loading
-  // (for example "0:214" turns the first chip into a Nintendo DS)
-  if (getenv("RG_CHANGE_SYS")!=NULL) {
+  // (for example "0:214" turns the first chip into a Nintendo DS). RG_CHANGE_SYS_LATE=1 does it after
+  // the engine starts, like "manage chips" in the GUI.
+  if (getenv("RG_CHANGE_SYS")!=NULL && getenv("RG_CHANGE_SYS_LATE")==NULL) {
     int idx=0, fid=0;
     if (sscanf(getenv("RG_CHANGE_SYS"),"%d:%d",&idx,&fid)==2) {
       e.changeSystem(idx,e.systemFromFileFur(fid),true);
@@ -1110,6 +1111,20 @@ int main(int argc, char** argv) {
   if (subsong!=-1) {
     e.changeSongP(subsong);
   }
+#ifndef __EMSCRIPTEN__
+  if (getenv("RG_BRR")!=NULL) {
+    // RG: teste: RG_BRR=EF (E: ênfase 0/1, F: sem filtros 0/1) em todas as samples
+    const char* b=getenv("RG_BRR");
+    for (DivSample* sm: e.song.sample) { sm->brrEmphasis=(b[0]=='1'); sm->brrNoFilter=(b[1]=='1'); }
+    e.renderSamplesP();
+  }
+  if (getenv("RG_CHANGE_SYS")!=NULL && getenv("RG_CHANGE_SYS_LATE")!=NULL) {
+    int idx=0, fid=0;
+    if (sscanf(getenv("RG_CHANGE_SYS"),"%d:%d",&idx,&fid)==2) {
+      e.changeSystem(idx,e.systemFromFileFur(fid),true);
+    }
+  }
+#endif
 
   if (benchMode) {
     logI("starting benchmark!");

@@ -454,13 +454,13 @@ void FurnaceGUI::drawExportS98(bool onWindow) {
   }
 }
 
-void FurnaceGUI::drawExportROM(bool onWindow) {
+void FurnaceGUI::drawExportROM(bool onWindow, bool showTarget) {
   exitDisabledTimer=1;
 
   const DivROMExportDef* def=e->getROMExportDef(romTarget);
 
-  ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
-  if (ImGui::BeginCombo("##ROMTarget",def==NULL?"<select one>":def->name)) {
+  if (showTarget) ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+  if (showTarget && ImGui::BeginCombo("##ROMTarget",def==NULL?"<select one>":def->name)) {
     for (int i=0; i<DIV_ROM_MAX; i++) {
       const DivROMExportDef* newDef=e->getROMExportDef((DivROMExportOptions)i);
       if (newDef!=NULL) {
@@ -614,6 +614,103 @@ void FurnaceGUI::drawExportROM(bool onWindow) {
   }
 }
 
+// Registro Gamer: aba "Chip". VGM, S98 e ROM eram três abas para a mesma ideia (gravar a música no formato de um chip ou
+// plataforma); agora é uma lista só, que mostra apenas os formatos que aceitam os chips desta música.
+// rgChipFmt: -2 = VGM, -1 = S98, 0 em diante = exportação de ROM/formato (DivROMExportOptions); -3 = ainda não escolhido.
+
+void FurnaceGUI::drawExportChip(bool onWindow) {
+  exitDisabledTimer=1;
+
+  // o que os chips da música permitem
+  bool vgmOK=false, s98OK=false;
+  for (int i=0; i<e->song.systemLen; i++) {
+    if (e->minVGMVersion(e->song.system[i])>0) vgmOK=true;
+    if (e->supportedByS98(e->song.system[i])) s98OK=true;
+  }
+  std::vector<int> avail;
+  if (vgmOK) avail.push_back(-2);
+  if (s98OK) avail.push_back(-1);
+  for (int i=0; i<DIV_ROM_MAX; i++) {
+    if (!romExportAvail[i]) continue;
+    if (e->getROMExportDef((DivROMExportOptions)i)==NULL) continue;
+    avail.push_back(i);
+  }
+
+  if (avail.empty()) {
+    ImGui::TextWrapped("%s",_("no chip format can record the chips of this song."));
+    if (onWindow) {
+      ImGui::Separator();
+      if (ImGui::Button(_("Cancel"),ImVec2(400.0f*dpiScale,0))) ImGui::CloseCurrentPopup();
+    }
+    return;
+  }
+
+  auto pickROM=[this](int i) {
+    const DivROMExportDef* newDef=e->getROMExportDef((DivROMExportOptions)i);
+    if (newDef==NULL) return;
+    if (romTarget!=(DivROMExportOptions)i) {
+      romTarget=(DivROMExportOptions)i;
+      romMultiFile=newDef->multiOutput;
+      romConfig=DivConfig();
+      if (newDef->fileExt==NULL) {
+        romFilterName="";
+        romFilterExt="";
+      } else {
+        romFilterName=newDef->fileType;
+        romFilterExt=newDef->fileExt;
+      }
+    }
+  };
+
+  // escolha atual válida? (primeira vez: o formato de ROM que já estava escolhido, senão o primeiro da lista)
+  bool valid=false;
+  for (int a: avail) if (a==rgChipFmt) valid=true;
+  if (!valid) {
+    // o primeiro da lista: o formato do próprio chip (VGM/S98) vem antes dos genéricos (MIDI, módulos)
+    rgChipFmt=avail[0];
+  }
+  if (rgChipFmt>=0) pickROM(rgChipFmt);
+
+  auto fmtName=[this](int f) -> String {
+    if (f==-2) return "VGM (.vgm)";
+    if (f==-1) return "S98 (.s98)";
+    const DivROMExportDef* d=e->getROMExportDef((DivROMExportOptions)f);
+    if (d==NULL) return "?";
+    String n=d->name;
+    if (d->fileExt!=NULL && d->fileExt[0]) n+=fmt::sprintf(" (%s)",d->fileExt);
+    return n;
+  };
+
+  ImGui::AlignTextToFramePadding();
+  ImGui::TextUnformatted(_("format"));
+  ImGui::SameLine();
+  ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+  if (ImGui::BeginCombo("##RGChipFmt",fmtName(rgChipFmt).c_str())) {
+    for (int a: avail) {
+      if (ImGui::Selectable(fmtName(a).c_str(),rgChipFmt==a)) {
+        rgChipFmt=a;
+        if (a>=0) pickROM(a);
+      }
+    }
+    ImGui::EndCombo();
+  }
+  if (ImGui::IsItemHovered()) {
+    ImGui::SetTooltip("%s",_("only the formats that support the chips of this song are listed."));
+  }
+
+  if (rgChipFmt==-2) {
+    ImGui::TextWrapped("%s",_("Video Game Music: a recording of everything the chips do, played by VGM players (VGMPlay, foobar2000, the Chiptune Player...)."));
+    ImGui::Separator();
+    drawExportVGM(onWindow);
+  } else if (rgChipFmt==-1) {
+    ImGui::TextWrapped("%s",_("S98: a recording of the chips in the format of Japanese computers (PC-88, PC-98, X68000...)."));
+    ImGui::Separator();
+    drawExportS98(onWindow);
+  } else {
+    drawExportROM(onWindow,false);
+  }
+}
+
 void FurnaceGUI::drawExportText(bool onWindow) {
   exitDisabledTimer=1;
 
@@ -743,19 +840,10 @@ void FurnaceGUI::drawExport() {
         drawExportAudio(true);
         ImGui::EndTabItem();
       }
-      if (ImGui::BeginTabItem(_("VGM"))) {
-        drawExportVGM(true);
+      // Registro Gamer: VGM + S98 + ROM numa aba só
+      if (ImGui::BeginTabItem(_("Chip"))) {
+        drawExportChip(true);
         ImGui::EndTabItem();
-      }
-      if (ImGui::BeginTabItem(_("S98"))) {
-        drawExportS98(true);
-        ImGui::EndTabItem();
-      }
-      if (romExportExists) {
-        if (ImGui::BeginTabItem(_("ROM"))) {
-          drawExportROM(true);
-          ImGui::EndTabItem();
-        }
       }
       if (ImGui::BeginTabItem(_("Text"))) {
         drawExportText(true);
@@ -782,13 +870,9 @@ void FurnaceGUI::drawExport() {
       drawExportAudio(true);
       break;
     case GUI_EXPORT_VGM:
-      drawExportVGM(true);
-      break;
     case GUI_EXPORT_S98:
-      drawExportS98(true);
-      break;
     case GUI_EXPORT_ROM:
-      drawExportROM(true);
+      drawExportChip(true);
       break;
     case GUI_EXPORT_TEXT:
       drawExportText(true);

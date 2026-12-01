@@ -24280,3 +24280,31 @@ msgstr "arquivos MIDI"
 
 msgid "the song has no notes to export"
 msgstr "a música não tem notas para exportar"
+
+#: src/gui/exportOptions.cpp
+msgid "Chip"
+msgstr "Chip"
+
+#: src/gui/exportOptions.cpp
+msgid "export chip..."
+msgstr "exportar chip..."
+
+#: src/gui/exportOptions.cpp
+msgid "format"
+msgstr "formato"
+
+#: src/gui/exportOptions.cpp
+msgid "no chip format can record the chips of this song."
+msgstr "nenhum formato de chip aceita os chips desta música."
+
+#: src/gui/exportOptions.cpp
+msgid "only the formats that support the chips of this song are listed."
+msgstr "só aparecem os formatos que aceitam os chips desta música."
+
+#: src/gui/exportOptions.cpp
+msgid "Video Game Music: a recording of everything the chips do, played by VGM players (VGMPlay, foobar2000, the Chiptune Player...)."
+msgstr "Video Game Music: gravação de tudo o que os chips fazem, tocada pelos players de VGM (VGMPlay, foobar2000, o Chiptune Player...)."
+
+#: src/gui/exportOptions.cpp
+msgid "S98: a recording of the chips in the format of Japanese computers (PC-88, PC-98, X68000...)."
+msgstr "S98: gravação dos chips no formato dos computadores japoneses (PC-88, PC-98, X68000...)."
