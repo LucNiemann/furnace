@@ -1026,10 +1026,16 @@ void DivPlatformSNES::renderSamples(int sysID) {
 
   memCompo.entries.push_back(DivMemoryEntry(DIV_MEMORY_RESERVED,"State",-1,0,sampleTableBase));
   memCompo.entries.push_back(DivMemoryEntry(DIV_MEMORY_RESERVED,"Channel Sample Pointers",-1,sampleTableBase,sampleTableBase+8*4));
-  memCompo.entries.push_back(DivMemoryEntry(DIV_MEMORY_WAVE_RAM,"Wave RAM",-1,sampleTableBase+8*4,sampleTableBase+8*4+8*9*16));
+  // RG: a área das wavetables (1152 bytes) só é reservada se algum instrumento usa wavetable; música só de samples
+  // (ex.: importada de SPC) ganha esse espaço para os samples e, no SPC exportado, para a música
+  bool rgUsesWave=false;
+  for (int i=0; i<parent->song.insLen; i++) {
+    if (parent->song.ins[i]!=NULL && parent->song.ins[i]->amiga.useWave) rgUsesWave=true;
+  }
+  if (rgUsesWave) memCompo.entries.push_back(DivMemoryEntry(DIV_MEMORY_WAVE_RAM,"Wave RAM",-1,sampleTableBase+8*4,sampleTableBase+8*4+8*9*16));
 
   // skip past sample table and wavetable buffer
-  size_t memPos=sampleTableBase+8*4+8*9*16;
+  size_t memPos=sampleTableBase+8*4+(rgUsesWave?8*9*16:0);
   size_t sampleTablePos=memPos;
   
   // allocate sample table

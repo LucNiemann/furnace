@@ -46,6 +46,8 @@
 
 #define SPC_DRV 0x200
 #define SPC_TAB 0x400
+// RG: mais tentativas na compressão do registro (32 -> 128: ~2% menor; a música do Torchkas passou a caber)
+#define SPC_PACK_TRIES 128
 
 typedef std::vector<unsigned char> Tok;
 
@@ -297,7 +299,7 @@ void DivExportSPC::run() {
   size_t nCmds=0, total=0;
   for (int k=0; k<SPC_STREAMS; k++) {
     int lo=-1;
-    sSize[k]=pack(tok[k],loopTok[k],0,3,lo).size();
+    sSize[k]=pack(tok[k],loopTok[k],0,3,lo,2,false,NULL,SPC_PACK_TRIES).size();
     nCmds+=tok[k].size();
     total+=sSize[k];
   }
@@ -324,7 +326,7 @@ void DivExportSPC::run() {
   }
   for (int k=0; k<SPC_STREAMS; k++) {
     int lo=-1;
-    std::vector<unsigned char> o=pack(tok[k],loopTok[k],sStart[k],3,lo);
+    std::vector<unsigned char> o=pack(tok[k],loopTok[k],sStart[k],3,lo,2,false,NULL,SPC_PACK_TRIES);
     if (lo>=0 && loopTick>=0) sLoop[k]=sStart[k]+lo;
     memcpy(&ram[sStart[k]],o.data(),o.size());
   }
