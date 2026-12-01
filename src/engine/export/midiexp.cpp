@@ -21,6 +21,9 @@
 // the song is played once and the note commands of every channel are recorded tick by tick
 // (note on/off, legato, instrument, volume, panning). one MIDI tick = one Furnace tick, and the
 // tempo is set so that a beat (rows per beat x speed) is a quarter note.
+// chip effects become their closest MIDI counterpart: vibrato, slides, portamento, arpeggio (effect and
+// macro) and fine pitch become pitch bend (range +-24 semitones, set by RPN); the volume macro, volume
+// slides and volume changes during a note become expression (CC 11); panning becomes CC 10.
 // each Furnace channel becomes a track. instruments named after General MIDI programs or drums
 // (as the MIDI import names them) go back to that program or drum key, so a MIDI file imported
 // into Furnace comes back out close to the original; other instruments use Lead 1 (square).
@@ -33,6 +36,7 @@
 #include <vector>
 #include <algorithm>
 #include <string.h>
+#include <math.h>
 
 #define RGM_DRUM_FIRST 35
 #define RGM_DRUM_LAST 81
@@ -152,6 +156,51 @@ void DivExportMIDI::run() {
     curVel[c]=127;
   }
 
+  // RG: efeitos -> MIDI. altura em 1/128 de semitom (como o "linear pitch" do Furnace)
+  bool linear=e->song.compatFlags.linearPitch!=0;
+  double unitsPerSemi=linear?128.0:16.0; // sem linear pitch os slides são em período; aproximação
+  struct MacroRun {
+    const DivInstrumentMacro* m;
+    int pos, delay, spd;
+    bool on;
+    MacroRun(): m(NULL), pos(0), delay(0), spd(1), on(false) {}
+    void start(const DivInstrumentMacro* mm) {
+      m=mm;
+      on=(mm!=NULL && mm->len>0);
+      pos=0;
+      if (on) { delay=mm->delay; spd=MAX(1,(int)mm->speed); }
+    }
+    int value() const { return on?m->val[MIN(pos,(int)m->len-1)]:0; }
+    void step(bool released) {
+      if (!on) return;
+      if (delay>0) { delay--; return; }
+      if (--spd>0) return;
+      spd=MAX(1,(int)m->speed);
+      int len=m->len, loop=m->loop, rel=m->rel;
+      pos++;
+      if (!released && rel<len && pos>rel) {
+        pos=(loop<len && loop<rel)?loop:rel;
+      } else if (pos>=len) {
+        pos=(loop<len && (released?(rel>=len || loop>rel):true))?loop:len-1;
+      }
+    }
+  };
+  std::vector<double> pitchAbs(chans,0.0);   // altura atual da nota (com slides/portamento/legato)
+  std::vector<double> pitchCmd(chans,0.0);   // vibrato e afinação (comando PITCH)
+  std::vector<int> baseNote(chans,-1);       // nota do Furnace que está tocando no MIDI
+  std::vector<int> lastBend(chans,8192);
+  std::vector<int> lastExpr(chans,127);
+  std::vector<int> volNow(chans,-1);         // volume do canal agora
+  std::vector<int> volAtOn(chans,-1);        // volume quando a nota começou (vai na velocidade)
+  std::vector<bool> released(chans,false);
+  std::vector<MacroRun> volMac(chans), arpMac(chans);
+  std::vector<bool> rpnSent(16,false);
+  auto chOf=[&](int c) -> int {
+    int ins=curIns[c];
+    if (ins>=0 && ins<(int)insMap.size() && insMap[ins].drum) return 9;
+    return melCh[c];
+  };
+
   auto add=[&](int ch, int tick, unsigned char st, unsigned char d1, unsigned char d2, int len) {
     MEv v;
     v.tick=tick;
@@ -181,13 +230,28 @@ void DivExportMIDI::run() {
       add(c,tick,0xc0|mch,m.program,0,2);
       progOf[mch]=m.program;
     }
+    if (mch!=9 && !rpnSent[mch]) {
+      // faixa do pitch bend: +-24 semitons
+      add(c,tick,0xb0|mch,101,0,3); add(c,tick,0xb0|mch,100,0,3);
+      add(c,tick,0xb0|mch,6,24,3); add(c,tick,0xb0|mch,38,0,3);
+      add(c,tick,0xb0|mch,101,127,3); add(c,tick,0xb0|mch,100,127,3);
+      rpnSent[mch]=true;
+    }
+    if (mch!=9 && lastBend[c]!=8192) {
+      add(c,tick,0xe0|mch,0,64,3);
+      lastBend[c]=8192;
+    }
     int vel=MAX(1,MIN(127,curVel[c]));
     add(c,tick,0x90|mch,key,vel,3);
     playing[c]=key;
     playingCh[c]=mch;
+    baseNote[c]=key+RGM_NOTE_BIAS;
+    volAtOn[c]=volNow[c];
   };
 
   std::vector<int> lastNote(chans,-1);
+
+
   e->rgCmdHook=[&](const DivCommand& cmd) {
     int c=cmd.chan;
     if (c<0 || c>=chans) return;
@@ -198,26 +262,51 @@ void DivExportMIDI::run() {
         if (note==DIV_NOTE_NULL) note=lastNote[c];
         if (note<0 || (note&DIV_NOTE_RAW_FLAG)) break;
         lastNote[c]=note;
+        pitchAbs[c]=note*unitsPerSemi;
+        released[c]=false;
+        {
+          int ins=curIns[c];
+          DivInstrument* in=(ins>=0 && ins<e->song.insLen)?e->song.ins[ins]:NULL;
+          volMac[c].start(in?&in->std.volMacro:NULL);
+          arpMac[c].start(in?&in->std.arpMacro:NULL);
+        }
         noteOn(c,tick,note);
         break;
       }
       case DIV_CMD_LEGATO: {
+        // troca a altura sem tocar a nota de novo (arpejo, legato): vira pitch bend
         int note=cmd.value;
         if (note<0 || note==DIV_NOTE_NULL || (note&DIV_NOTE_RAW_FLAG)) break;
         lastNote[c]=note;
-        if (playing[c]>=0) noteOn(c,tick,note);
+        pitchAbs[c]=note*unitsPerSemi;
         break;
       }
+      case DIV_CMD_NOTE_PORTA: {
+        // slide/portamento: anda "value" unidades por tique até a nota alvo
+        double target=(cmd.value2==DIV_NOTE_NULL)?pitchAbs[c]:(double)cmd.value2*unitsPerSemi;
+        double sp=(double)MAX(0,cmd.value);
+        if (pitchAbs[c]<target) pitchAbs[c]=MIN(target,pitchAbs[c]+sp);
+        else if (pitchAbs[c]>target) pitchAbs[c]=MAX(target,pitchAbs[c]-sp);
+        break;
+      }
+      case DIV_CMD_PITCH:
+        pitchCmd[c]=(double)cmd.value*(linear?1.0:unitsPerSemi/128.0);
+        break;
       case DIV_CMD_NOTE_OFF:
+        noteOff(c,tick);
+        break;
       case DIV_CMD_NOTE_OFF_ENV:
       case DIV_CMD_ENV_RELEASE:
-        noteOff(c,tick);
+        // soltar: a nota acaba, mas antes o macro de volume vai para a parte de soltar (se tiver)
+        released[c]=true;
+        if (!volMac[c].on || volMac[c].m->rel>=volMac[c].m->len) noteOff(c,tick);
         break;
       case DIV_CMD_INSTRUMENT:
         curIns[c]=cmd.value;
         break;
       case DIV_CMD_VOLUME:
         if (c<DIV_MAX_CHANS) curVel[c]=(127*MAX(0,cmd.value)+maxVolOf[c]/2)/maxVolOf[c];
+        volNow[c]=cmd.value;
         break;
       case DIV_CMD_PANNING: {
         int l=cmd.value, r=cmd.value2;
@@ -234,8 +323,58 @@ void DivExportMIDI::run() {
         break;
     }
   };
+  // a cada tique: pitch bend (altura atual - nota tocando) e expressão (macro de volume e mudanças de volume)
+  tickHook=[&](int t) {
+    for (int c=0; c<chans && c<DIV_MAX_CHANS; c++) {
+      if (playing[c]<0) {
+        volMac[c].step(released[c]);
+        arpMac[c].step(released[c]);
+        continue;
+      }
+      int mch=playingCh[c];
+      if (mch!=9) {
+        double semis=(pitchAbs[c]+pitchCmd[c])/unitsPerSemi-(double)baseNote[c];
+        if (semis>23.9 || semis<-23.9) {
+          // slide/legato saiu da faixa do bend: toca a nota nova
+          int nn=(int)floor((pitchAbs[c]+pitchCmd[c])/unitsPerSemi+0.5);
+          noteOn(c,t+1,nn);
+          semis=(pitchAbs[c]+pitchCmd[c])/unitsPerSemi-(double)baseNote[c];
+        }
+        if (arpMac[c].on) {
+          int av=arpMac[c].value();
+          // nota fixa: valor absoluto (0 = C-0, que é a nota 60 do Furnace); senão, semitons a mais
+          if (av&(1<<30)) semis=(double)((av&~(1<<30))+60-baseNote[c]);
+          else semis+=(double)av;
+        }
+        if (semis>24.0) semis=24.0;
+        if (semis<-24.0) semis=-24.0;
+        int bend=8192+(int)round(semis/24.0*8192.0);
+        if (bend<0) bend=0;
+        if (bend>16383) bend=16383;
+        if (bend!=lastBend[c]) {
+          add(c,t,0xe0|mch,bend&127,bend>>7,3);
+          lastBend[c]=bend;
+        }
+      }
+      // expressão: macro de volume x (volume agora / volume quando a nota começou)
+      double ex=1.0;
+      if (volMac[c].on) ex*=(double)MAX(0,volMac[c].value())/(double)maxVolOf[c];
+      if (volNow[c]>=0 && volAtOn[c]>0) ex*=(double)volNow[c]/(double)volAtOn[c];
+      else if (volNow[c]==0) ex=0.0;
+      int expr=(int)round(MIN(1.0,MAX(0.0,ex))*127.0);
+      if (expr!=lastExpr[c]) {
+        add(c,t,0xb0|mch,11,expr,3);
+        lastExpr[c]=expr;
+      }
+      // macro de volume chegou ao fim depois de soltar: a nota acaba
+      if (released[c] && volMac[c].on && volMac[c].pos>=volMac[c].m->len-1 && volMac[c].m->loop>=volMac[c].m->len) noteOff(c,t+1);
+      volMac[c].step(released[c]);
+      arpMac[c].step(released[c]);
+    }
+  };
   bool ok=capture(std::vector<int>());
   e->rgCmdHook=nullptr;
+  tickHook=nullptr;
   if (!ok) {
     fail("aborted");
     return;

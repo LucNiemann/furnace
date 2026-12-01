@@ -336,10 +336,10 @@ void DivEngine::registerROMExports() {
 
   romExportDefs[DIV_ROM_MIDI]=new DivROMExportDef(
     "MIDI", "Registro Gamer",
-    "Standard MIDI File (type 1): one track per channel with the notes, instruments (as General MIDI programs), volumes and panning.\n"
+    "Standard MIDI File (type 1): one track per channel with the notes, instruments (as General MIDI programs), volumes, panning and effects.\n"
     "works with any song. instruments named after General MIDI programs or drums (as the MIDI import names them) go back to that program or drum, "
     "so a MIDI file imported here comes back out close to the original; other instruments use Lead 1 (square).\n"
-    "chip effects (macros, timbre, filters) can't go to MIDI: only the notes.",
+    "chip effects become their closest MIDI counterpart: vibrato, slides, portamento, arpeggio and fine pitch go to pitch bend (range +-24 semitones), the volume macro and volume changes go to expression (CC 11), panning to CC 10. timbre (duty, waveform, FM) has no MIDI counterpart.",
     "MIDI files", ".mid",
     {},
     false, DIV_REQPOL_ANY
