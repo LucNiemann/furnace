@@ -1349,9 +1349,35 @@ bool ImGui::ScrollbarEx(const ImRect& bb_frame, ImGuiID id, ImGuiAxis axis, ImS6
         grab_rect = ImRect(bb.Min.x, ImLerp(bb.Min.y, bb.Max.y, grab_v_norm), bb.Max.x, ImLerp(bb.Min.y, bb.Max.y, grab_v_norm) + grab_h_pixels);
     if (GImRgLook)
     {
-        // RG: polegar e setas com moldura de botão
-        window->DrawList->AddRectFilled(grab_rect.Min, grab_rect.Max, GImRgLook == 1 ? GetColorU32(ImGuiCol_Button) : grab_col);
-        if (GImRgLook == 1) RgBevel(window->DrawList, grab_rect.Min, grab_rect.Max, 0);
+        // RG: polegar do Windows 7 (degradê no sentido da largura, cantinho redondo, risquinhos no meio) e setas
+        const float a_ = g.Style.Alpha;
+        auto C = [&](int r, int gg, int b) { return IM_COL32(r, gg, b, (int)(255.0f * a_)); };
+        auto Thumb = [&](ImRect r, int state) // 0 normal, 1 mouse, 2 apertado
+        {
+            r.Min = ImFloor(r.Min); r.Max = ImFloor(r.Max);
+            r.Expand(axis == ImGuiAxis_Y ? ImVec2(-1.0f, 0.0f) : ImVec2(0.0f, -1.0f));
+            ImU32 c1 = state == 2 ? C(0xcf, 0xea, 0xf9) : state == 1 ? C(0xe3, 0xf4, 0xfc) : C(0xf3, 0xf3, 0xf3);
+            ImU32 c2 = state == 2 ? C(0x8b, 0xc6, 0xe6) : state == 1 ? C(0xb6, 0xe0, 0xf6) : C(0xd6, 0xd6, 0xd6);
+            ImU32 bd = state ? C(0x3c, 0x7f, 0xb1) : C(0x95, 0x95, 0x95);
+            if (axis == ImGuiAxis_Y) window->DrawList->AddRectFilledMultiColor(r.Min, r.Max, c1, c2, c2, c1);
+            else window->DrawList->AddRectFilledMultiColor(r.Min, r.Max, c1, c1, c2, c2);
+            window->DrawList->AddRect(r.Min + ImVec2(0.5f, 0.5f), r.Max - ImVec2(0.5f, 0.5f), bd, 2.0f);
+            return r;
+        };
+        if (GImRgLook == 1)
+        {
+            ImRect tr = Thumb(grab_rect, held ? 2 : hovered ? 1 : 0);
+            // risquinhos (pegador) no meio do polegar
+            ImVec2 c = ImFloor((tr.Min + tr.Max) * 0.5f);
+            if (tr.GetSize()[axis] > 14.0f)
+                for (int q = -2; q <= 2; q += 2)
+                {
+                    if (axis == ImGuiAxis_Y) { window->DrawList->AddRectFilled(ImVec2(c.x - 3, c.y + q), ImVec2(c.x + 4, c.y + q + 1), C(0x9c, 0x9c, 0x9c)); window->DrawList->AddRectFilled(ImVec2(c.x - 3, c.y + q + 1), ImVec2(c.x + 4, c.y + q + 2), C(0xf8, 0xf8, 0xf8)); }
+                    else { window->DrawList->AddRectFilled(ImVec2(c.x + q, c.y - 3), ImVec2(c.x + q + 1, c.y + 4), C(0x9c, 0x9c, 0x9c)); window->DrawList->AddRectFilled(ImVec2(c.x + q + 1, c.y - 3), ImVec2(c.x + q + 2, c.y + 4), C(0xf8, 0xf8, 0xf8)); }
+                }
+        }
+        else
+            window->DrawList->AddRectFilled(grab_rect.Min, grab_rect.Max, grab_col);
         if (rg_arrows)
         {
             const ImRect* ar[2] = { &rg_arrow_a, &rg_arrow_b };
@@ -1360,13 +1386,18 @@ bool ImGui::ScrollbarEx(const ImRect& bb_frame, ImGuiID id, ImGuiAxis axis, ImS6
             for (int k = 0; k < 2; k++)
             {
                 const ImRect& r = *ar[k];
-                ImU32 fc = GetColorU32(ah[k] ? ImGuiCol_ButtonActive : (ahv[k] && GImRgLook == 2) ? ImGuiCol_ButtonHovered : (GImRgLook == 1 ? ImGuiCol_Button : ImGuiCol_ScrollbarBg));
-                window->DrawList->AddRectFilled(r.Min, r.Max, fc);
-                if (GImRgLook == 1) RgBevel(window->DrawList, r.Min, r.Max, ah[k] ? 2 : 0);
-                const float sz = ImFloor(r.GetWidth() * 0.22f) + 1.0f;
-                const float push = (ah[k] && GImRgLook == 1) ? 1.0f : 0.0f;
-                const ImVec2 c = ImVec2(ImFloor((r.Min.x + r.Max.x) * 0.5f) + push, ImFloor((r.Min.y + r.Max.y) * 0.5f) + push);
-                const ImU32 tc = GetColorU32(GImRgLook == 1 ? ImGuiCol_Text : ImGuiCol_ScrollbarGrabActive);
+                if (GImRgLook == 1)
+                {
+                    if (ah[k] || ahv[k]) Thumb(r, ah[k] ? 2 : 1);
+                }
+                else
+                {
+                    ImU32 fc = GetColorU32(ah[k] ? ImGuiCol_ButtonActive : ahv[k] ? ImGuiCol_ButtonHovered : ImGuiCol_ScrollbarBg);
+                    window->DrawList->AddRectFilled(r.Min, r.Max, fc);
+                }
+                const float sz = ImFloor(r.GetWidth() * 0.18f) + 1.0f;
+                const ImVec2 c = ImVec2(ImFloor((r.Min.x + r.Max.x) * 0.5f), ImFloor((r.Min.y + r.Max.y) * 0.5f));
+                const ImU32 tc = GImRgLook == 1 ? C(0x4d, 0x61, 0x85) : GetColorU32(ImGuiCol_ScrollbarGrabActive);
                 if (axis == ImGuiAxis_Y)
                 {
                     if (k == 0) window->DrawList->AddTriangleFilled(ImVec2(c.x, c.y - sz * 0.5f), ImVec2(c.x + sz, c.y + sz * 0.5f), ImVec2(c.x - sz, c.y + sz * 0.5f), tc);
@@ -7461,7 +7492,7 @@ bool ImGui::TreeNodeBehavior(ImGuiID id, ImGuiTreeNodeFlags flags, const char* l
             TreeNodeDrawLineToChildNode(ImVec2(text_pos.x - text_offset_x + padding.x, text_pos.y + g.FontSize * 0.5f));
 
         // Label
-        const bool rg_inv_t = GImRgLook == 1 && !display_frame && (hovered || selected);
+        const bool rg_inv_t = GImRgLook == 1 && !display_frame && selected && !hovered;
         if (rg_inv_t) PushStyleColor(ImGuiCol_Text, IM_COL32(255, 255, 255, 255));
         if (display_frame)
             RenderTextClipped(text_pos, frame_bb.Max, label, label_end, &label_size);
@@ -7867,7 +7898,7 @@ bool ImGui::Selectable(const char* label, bool selected, ImGuiSelectableFlags fl
 
     // Text stays at the submission position. Alignment/clipping extents ignore SpanAllColumns.
     // RG: no Windows clássico, item destacado tem fundo azul-marinho e texto branco
-    const bool rg_inv = GImRgLook == 1 && is_visible && (selected || (hovered && !(g.IO.ConfigFlags&ImGuiConfigFlags_NoHoverColors)));
+    const bool rg_inv = GImRgLook == 1 && is_visible && selected && !hovered && !(flags & ImGuiSelectableFlags_NoAutoClosePopups) && g.CurrentWindow && !(g.CurrentWindow->Flags & ImGuiWindowFlags_MenuBar);
     if (rg_inv) PushStyleColor(ImGuiCol_Text, IM_COL32(255, 255, 255, 255));
     if (is_visible) {
       if(flags & ImGuiSelectableFlags_NoHashTextHide)
@@ -9791,7 +9822,7 @@ bool ImGui::BeginMenuEx(const char* label, const char* icon, bool enabled)
         float extra_w = ImMax(0.0f, GetContentRegionAvail().x - min_w);
         ImVec2 text_pos(window->DC.CursorPos.x, pos.y + window->DC.CurrLineTextBaseOffset);
         pressed = Selectable("", menu_is_open, selectable_flags | ImGuiSelectableFlags_SpanAvailWidth, ImVec2(min_w, label_size.y));
-        const bool rg_inv_m = GImRgLook == 1 && (menu_is_open || (g.LastItemData.StatusFlags & ImGuiItemStatusFlags_HoveredRect));
+        const bool rg_inv_m = false; // Windows 7: menu destacado continua com letra preta
         if (rg_inv_m) PushStyleColor(ImGuiCol_Text, IM_COL32(255, 255, 255, 255));
         LogSetNextTextDecoration("", ">");
         RenderText(ImVec2(text_pos.x + offsets->OffsetLabel, text_pos.y), label, label_end, false);
@@ -10015,7 +10046,7 @@ bool ImGui::MenuItemEx(const char* label, const char* icon, const char* shortcut
         float stretch_w = ImMax(0.0f, GetContentRegionAvail().x - min_w);
         ImVec2 text_pos(pos.x, pos.y + window->DC.CurrLineTextBaseOffset);
         pressed = Selectable("", false, selectable_flags | ImGuiSelectableFlags_SpanAvailWidth, ImVec2(min_w, label_size.y));
-        const bool rg_inv_m = GImRgLook == 1 && (g.LastItemData.StatusFlags & ImGuiItemStatusFlags_HoveredRect) && enabled;
+        const bool rg_inv_m = false; // Windows 7: menu destacado continua com letra preta
         if (rg_inv_m) PushStyleColor(ImGuiCol_Text, IM_COL32(255, 255, 255, 255));
         if (g.LastItemData.StatusFlags & ImGuiItemStatusFlags_Visible)
         {
@@ -11377,11 +11408,19 @@ void ImGui::TabItemBackground(ImDrawList* draw_list, const ImRect& bb, ImGuiTabI
         auto C = [&](int r, int gg, int b) { return IM_COL32(r, gg, b, (int)(255.0f * a)); };
         if (GImRgLook == 1)
         {
-            draw_list->AddRectFilled(ImVec2(x0, top + 2), ImVec2(x0 + 1, bot), C(255, 255, 255));
-            draw_list->AddRectFilled(ImVec2(x0 + 1, top + 1), ImVec2(x0 + 2, top + 2), C(255, 255, 255));
-            draw_list->AddRectFilled(ImVec2(x0 + 2, top), ImVec2(x1 - 2, top + 1), C(255, 255, 255));
-            draw_list->AddRectFilled(ImVec2(x1 - 2, top + 1), ImVec2(x1 - 1, bot), C(0x80, 0x80, 0x80));
-            draw_list->AddRectFilled(ImVec2(x1 - 1, top + 2), ImVec2(x1, bot), C(0x40, 0x40, 0x40));
+            // Windows 7: aba de cima em degradê cinza (azul com o mouse), a escolhida branca e mais alta
+            const bool hov = (col == GetColorU32(ImGuiCol_TabHovered));
+            if (!sel)
+            {
+                ImU32 t1 = hov ? C(0xea, 0xf6, 0xfd) : C(0xf3, 0xf3, 0xf3), t2 = hov ? C(0xa7, 0xd9, 0xf5) : C(0xe1, 0xe1, 0xe1);
+                draw_list->AddRectFilledMultiColor(ImVec2(x0 + 1, top + 1), ImVec2(x1 - 1, bot), t1, t1, t2, t2);
+            }
+            const ImU32 bc = hov && !sel ? C(0x3c, 0x7f, 0xb1) : C(0x89, 0x8c, 0x95);
+            draw_list->AddRectFilled(ImVec2(x0 + 2, top), ImVec2(x1 - 2, top + 1), bc);
+            draw_list->AddRectFilled(ImVec2(x0 + 1, top + 1), ImVec2(x0 + 2, top + 2), bc);
+            draw_list->AddRectFilled(ImVec2(x1 - 2, top + 1), ImVec2(x1 - 1, top + 2), bc);
+            draw_list->AddRectFilled(ImVec2(x0, top + 2), ImVec2(x0 + 1, bot), bc);
+            draw_list->AddRectFilled(ImVec2(x1 - 1, top + 2), ImVec2(x1, bot), bc);
         }
         else
         {

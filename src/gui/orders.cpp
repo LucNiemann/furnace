@@ -368,10 +368,8 @@ void FurnaceGUI::drawOrders() {
             rBegin.y-=ImGui::GetStyle().CellPadding.y;
             ImVec2 rEnd=ImVec2(clipEnd.x,rBegin.y+lineHeight);
             if (rgLook==1) {
-              // RG: frame atual com a barra azul em degradê do FamiTracker
-              ImU32 cTop=IM_COL32(0x30,0x20,0xa0,255), cBot=IM_COL32(0x1d,0x13,0x60,255);
-              dl->AddRectFilledMultiColor(ImVec2(rBegin.x,rBegin.y+1),rEnd,cTop,cTop,cBot,cBot);
-              dl->AddRectFilled(rBegin,ImVec2(rEnd.x,rBegin.y+1),IM_COL32(0x3d,0x2e,0xa8,255));
+              // RG: FamiTracker: o frame atual fica numa barra cinza (atrás do texto)
+              ImGui::TableSetBgColor(ImGuiTableBgTarget_RowBg1,IM_COL32(0x60,0x60,0x60,255));
             } else {
             dl->AddRect(rBegin,rEnd,ImGui::GetColorU32(uiColors[GUI_COLOR_ORDER_SELECTED]),2.0f*dpiScale);
             }

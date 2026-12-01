@@ -62,38 +62,38 @@ static const RGSkinColor skinStudio[]={
   {-1,0,0}
 };
 
-// ---------- Windows clássico (FamiTracker): face cinza D4D0C8, campos brancos, seleção azul-marinho ----------
-static const RGSkinColor skinClassicChrome[]={
-  C(BACKGROUND,0x808080,255), C(FRAME_BACKGROUND,0xd4d0c8,255), C(FRAME_BACKGROUND_CHILD,0xd4d0c8,0),
-  C(FRAME_BACKGROUND_POPUP,0xd4d0c8,255), C(MODAL_BACKDROP,0x000000,60), C(HEADER,0xd4d0c8,255),
-  C(TEXT,0x000000,255), C(TEXT_DISABLED,0x808080,255), C(ACCENT_PRIMARY,0x0a246a,255), C(ACCENT_SECONDARY,0x0a246a,255),
-  C(TITLE_INACTIVE,0xd4d0c8,255), C(TITLE_COLLAPSED,0xd4d0c8,255), C(TITLE_BACKGROUND_ACTIVE,0xd4d0c8,255), C(MENU_BAR,0xd4d0c8,255),
-  C(BORDER,0x808080,255), C(BORDER_SHADOW,0xffffff,0),
-  C(SCROLL_BACKGROUND,0xe9e7e3,255), C(SCROLL,0xd4d0c8,255), C(SCROLL_HOVER,0xd4d0c8,255), C(SCROLL_ACTIVE,0xd4d0c8,255),
-  C(SEPARATOR,0x808080,255), C(SEPARATOR_HOVER,0x0a246a,200), C(SEPARATOR_ACTIVE,0x0a246a,255),
-  C(DOCKING_PREVIEW,0x0a246a,110), C(DOCKING_EMPTY,0x808080,255),
-  C(TABLE_HEADER,0xd4d0c8,255), C(TABLE_BORDER_HARD,0x808080,255), C(TABLE_BORDER_SOFT,0xa8a59f,255),
+// ---------- Windows 7 (como nos prints do FamiTracker e do OpenMPT): face F0F0F0, botões em degradê, seleção azul ----------
+static const RGSkinColor skinWin7Chrome[]={
+  C(BACKGROUND,0xababab,255), C(FRAME_BACKGROUND,0xf0f0f0,255), C(FRAME_BACKGROUND_CHILD,0xf0f0f0,0),
+  C(FRAME_BACKGROUND_POPUP,0xf0f0f0,255), C(MODAL_BACKDROP,0x000000,60), C(HEADER,0xf0f0f0,255),
+  C(TEXT,0x000000,255), C(TEXT_DISABLED,0x6d6d6d,255), C(ACCENT_PRIMARY,0x3399ff,255), C(ACCENT_SECONDARY,0x3399ff,255),
+  C(TITLE_INACTIVE,0xf0f0f0,255), C(TITLE_COLLAPSED,0xf0f0f0,255), C(TITLE_BACKGROUND_ACTIVE,0xf0f0f0,255), C(MENU_BAR,0xf0f0f0,255),
+  C(BORDER,0xa0a0a0,255), C(BORDER_SHADOW,0xffffff,0),
+  C(SCROLL_BACKGROUND,0xf0f0f0,255), C(SCROLL,0xd6d6d6,255), C(SCROLL_HOVER,0xb6e0f6,255), C(SCROLL_ACTIVE,0x8bc6e6,255),
+  C(SEPARATOR,0xa0a0a0,255), C(SEPARATOR_HOVER,0x3399ff,200), C(SEPARATOR_ACTIVE,0x3399ff,255),
+  C(DOCKING_PREVIEW,0x3399ff,110), C(DOCKING_EMPTY,0xababab,255),
+  C(TABLE_HEADER,0xf0f0f0,255), C(TABLE_BORDER_HARD,0xa0a0a0,255), C(TABLE_BORDER_SOFT,0xd5dfe5,255),
   C(TABLE_ROW_EVEN,0xffffff,0), C(TABLE_ROW_ODD,0x000000,0),
-  C(DRAG_DROP_TARGET,0x0a246a,255), C(NAV_HIGHLIGHT,0x000000,255), C(NAV_WIN_HIGHLIGHT,0x0a246a,200), C(NAV_WIN_BACKDROP,0x000000,40),
-  C(PLOT_LINES,0x0a246a,255), C(PLOT_LINES_HOVER,0x000080,255), C(PLOT_HISTOGRAM,0x0a246a,255), C(PLOT_HISTOGRAM_HOVER,0x000080,255),
-  C(BUTTON,0xd4d0c8,255), C(BUTTON_HOVER,0xd4d0c8,255), C(BUTTON_ACTIVE,0xd4d0c8,255),
-  C(TAB,0xd4d0c8,255), C(TAB_HOVER,0xdcd9d2,255), C(TAB_ACTIVE,0xd4d0c8,255), C(TAB_UNFOCUSED,0xd4d0c8,255), C(TAB_UNFOCUSED_ACTIVE,0xd4d0c8,255),
-  C(TAB_SELECTED_OVERLINE,0xd4d0c8,0), C(TAB_DIMMED_SELECTED_OVERLINE,0xd4d0c8,0),
-  C(IMGUI_HEADER,0x0a246a,255), C(IMGUI_HEADER_HOVER,0x0a246a,255), C(IMGUI_HEADER_ACTIVE,0x0a246a,255),
-  C(RESIZE_GRIP,0x808080,0), C(RESIZE_GRIP_HOVER,0x0a246a,170), C(RESIZE_GRIP_ACTIVE,0x0a246a,240),
-  C(WIDGET_BACKGROUND,0xffffff,255), C(WIDGET_BACKGROUND_HOVER,0xffffff,255), C(WIDGET_BACKGROUND_ACTIVE,0xffffff,255),
-  C(SLIDER_GRAB,0xd4d0c8,255), C(SLIDER_GRAB_ACTIVE,0xbab6ae,255),
-  C(CHECK_MARK,0x000000,255), C(CHECKBOX_BACKGROUND_ACTIVE,0xffffff,255),
-  C(TEXT_SELECTION,0x0a246a,140), C(INPUT_TEXT_CURSOR,0x000000,255), C(TEXT_LINK,0x0000ff,255), C(TREE_LINES,0x808080,255),
-  C(TOGGLE_OFF,0xd4d0c8,255), C(TOGGLE_ON,0x0a246a,255),
+  C(DRAG_DROP_TARGET,0x3399ff,255), C(NAV_HIGHLIGHT,0x000000,255), C(NAV_WIN_HIGHLIGHT,0x3399ff,200), C(NAV_WIN_BACKDROP,0x000000,40),
+  C(PLOT_LINES,0x3399ff,255), C(PLOT_LINES_HOVER,0x0066cc,255), C(PLOT_HISTOGRAM,0x3399ff,255), C(PLOT_HISTOGRAM_HOVER,0x0066cc,255),
+  // os 3 tons de botão precisam ser diferentes: o desenho do Windows 7 reconhece pelo tom
+  C(BUTTON,0xebebeb,255), C(BUTTON_HOVER,0xbee6fd,255), C(BUTTON_ACTIVE,0x98d1ef,255),
+  C(TAB,0xe8e8e8,255), C(TAB_HOVER,0xd8eaf9,255), C(TAB_ACTIVE,0xffffff,255), C(TAB_UNFOCUSED,0xe8e8e8,255), C(TAB_UNFOCUSED_ACTIVE,0xffffff,255),
+  C(TAB_SELECTED_OVERLINE,0xffffff,0), C(TAB_DIMMED_SELECTED_OVERLINE,0xffffff,0),
+  C(IMGUI_HEADER,0x3399ff,255), C(IMGUI_HEADER_HOVER,0xd5e5f8,255), C(IMGUI_HEADER_ACTIVE,0xbcd6f4,255),
+  C(RESIZE_GRIP,0xa0a0a0,0), C(RESIZE_GRIP_HOVER,0x3399ff,170), C(RESIZE_GRIP_ACTIVE,0x3399ff,240),
+  C(WIDGET_BACKGROUND,0xffffff,255), C(WIDGET_BACKGROUND_HOVER,0xfefefe,255), C(WIDGET_BACKGROUND_ACTIVE,0xfdfdfd,255),
+  C(SLIDER_GRAB,0x6d9dd3,255), C(SLIDER_GRAB_ACTIVE,0x3c7fb1,255),
+  C(CHECK_MARK,0x2b3a55,255), C(CHECKBOX_BACKGROUND_ACTIVE,0xffffff,255),
+  C(TEXT_SELECTION,0x3399ff,120), C(INPUT_TEXT_CURSOR,0x000000,255), C(TEXT_LINK,0x0066cc,255), C(TREE_LINES,0xa0a0a0,255),
+  C(TOGGLE_OFF,0xebebeb,255), C(TOGGLE_ON,0x3399ff,255),
   C(FILE_DIR,0x000080,255), C(FILE_SONG_NATIVE,0x006000,255), C(FILE_SONG_IMPORT,0x004080,255), C(FILE_INSTR,0x804000,255),
   C(FILE_AUDIO,0x800000,255), C(FILE_AUDIO_COMPRESSED,0x800040,255), C(FILE_WAVE,0x600080,255), C(FILE_VGM,0x606000,255),
   C(FILE_ZSM,0x606000,255), C(FILE_FONT,0x404040,255), C(FILE_OTHER,0x000000,255),
-  // lista de frames do FamiTracker: fundo preto, texto verde (a janela de ordens fica preta neste visual)
-  C(ORDER_ROW_INDEX,0x00ff00,255), C(ORDER_ACTIVE,0x500040,255), C(ORDER_SELECTED,0xffff60,255), C(ORDER_SIMILAR,0x00ff00,255), C(ORDER_INACTIVE,0x00b000,255),
-  C(CHANNEL_BG,0xd4d0c8,255), C(CHANNEL_FG,0x000000,255), C(CHANNEL_MUTED,0xe02020,255),
+  C(ORDER_ROW_INDEX,0x000000,255), C(ORDER_ACTIVE,0xffff80,255), C(ORDER_SELECTED,0x3399ff,255), C(ORDER_SIMILAR,0x000000,255), C(ORDER_INACTIVE,0x6d6d6d,255),
+  C(CHANNEL_BG,0xf0f0f0,255), C(CHANNEL_FG,0x000000,255), C(CHANNEL_MUTED,0xe02020,255),
   C(EDITING,0x802030,255), C(EDITING_CLONE,0x806020,255), C(SONG_LOOP,0x008000,255),
-  C(PIANO_BACKGROUND,0xd4d0c8,255),
+  C(PIANO_BACKGROUND,0xf0f0f0,255),
   C(CLOCK_TEXT,0x000000,255),
   C(LOGLEVEL_INFO,0x000000,255), C(LOGLEVEL_DEBUG,0x000080,255), C(LOGLEVEL_TRACE,0x606060,255),
   C(PLAYBACK_STAT,0x000000,255),
@@ -142,6 +142,8 @@ static const RGSkinColor skinWindowsChrome[]={
 // (no código do FamiTracker as cores são COLORREF 0x00BBGGRR; aqui já estão em RGB)
 static const RGSkinColor skinFamiTracker[]={
   C(PATTERN_BG,0x000000,255),
+  // lista de frames do FamiTracker: preta, número da linha amarelo, padrões em verde
+  C(ORDER_ROW_INDEX,0xffff00,255), C(ORDER_ACTIVE,0x500040,255), C(ORDER_SELECTED,0xffff60,255), C(ORDER_SIMILAR,0x00ff00,255), C(ORDER_INACTIVE,0x00ff00,255),
   C(PATTERN_HI_1,0x101000,255), C(PATTERN_HI_2,0x202000,255),
   C(PATTERN_ACTIVE,0x00ff00,255), C(PATTERN_ACTIVE_HI1,0xf0f000,255), C(PATTERN_ACTIVE_HI2,0xffff60,255),
   // casa vazia: 30% da cor do texto sobre o fundo (SHADE_LEVEL.UNUSED)
@@ -209,11 +211,11 @@ static const RGSkin rgSkins[]={
   {"registro","Chiptune Player",1,{NULL,NULL,NULL},false,true,false,6,"/fonts/Oxanium-Medium.ttf",16,0,"",18,0,"/fonts/Oxanium-Bold.ttf"},
   {"studio","Chiptune Studio",0,{skinStudio,NULL,NULL},false,true,false,6,"/fonts/Oxanium-Medium.ttf",16,0,"",18,0,"/fonts/Oxanium-Bold.ttf"},
   {"furnace","Furnace (original)",0,{NULL,NULL,NULL},false,true,false,0,"",18,0,"",18,0,""},
-  // FamiTracker: Windows clássico; texto em Tahoma (aqui DejaVu Sans Condensed, do mesmo desenho) e padrão em Verdana
+  // FamiTracker e OpenMPT: janelas do Windows 7, como nos prints deles. FamiTracker: texto em Tahoma (aqui DejaVu Sans Condensed, do mesmo desenho) e padrão em Verdana
   // (DejaVu Sans, que veio da mesma família de desenho; deixada monoespaçada como o FamiTracker desenha, letra por letra)
-  {"famitracker","FamiTracker",0,{skinClassicChrome,skinFamiTracker,NULL},true,false,true,6,"/fonts/RGUIClassic.ttf",12,6,"/fonts/RGPatternFT.ttf",13,1,"/fonts/RGUIClassic-Bold.ttf"},
-  // OpenMPT: Windows 10; texto em Segoe UI (aqui Selawik, a substituta aberta da Microsoft) e a fonte de bitmap do padrão do OpenMPT
-  {"openmpt","OpenMPT",0,{skinWindowsChrome,skinOpenMPT,NULL},true,false,true,6,"/fonts/RGUIWin10.ttf",13,6,"/fonts/RGPatternMPT.ttf",13,2,"/fonts/RGUIWin10-Bold.ttf"},
+  {"famitracker","FamiTracker",0,{skinWin7Chrome,skinFamiTracker,NULL},true,false,true,6,"/fonts/RGUIClassic.ttf",12,6,"/fonts/RGPatternFT.ttf",13,1,"/fonts/RGUIClassic-Bold.ttf"},
+  // OpenMPT: texto também em Tahoma (as janelas dele usam a fonte de diálogo do Windows) e a fonte de bitmap do padrão do próprio OpenMPT
+  {"openmpt","OpenMPT",0,{skinWin7Chrome,skinOpenMPT,NULL},true,false,true,6,"/fonts/RGUIClassic.ttf",12,6,"/fonts/RGPatternMPT.ttf",13,2,"/fonts/RGUIClassic-Bold.ttf"},
   {NULL,NULL,0,{NULL,NULL,NULL},false,false,false,0,NULL,0,0,NULL,0,0,NULL}
 };
 
@@ -299,6 +301,11 @@ bool FurnaceGUI::rgApplySkin(const String& id) {
   settings.patFontPath=sk->patPath;
   settings.patFontSize=sk->patSize;
   settings.headFontSize=MAX(16,sk->mainSize*27/16);
+
+  // FamiTracker: lista de instrumentos preta com nomes verdes
+  if (sk->look==1) {
+    for (int i=GUI_COLOR_INSTR_STD; i<=GUI_COLOR_INSTR_UNKNOWN; i++) uiColors[i]=ImVec4(0.0f,1.0f,0.0f,1.0f);
+  }
 
   // padrão: cabeçalho, espaços entre colunas e números das linhas de cada programa
   // (a fileira de botões extras embaixo do cabeçalho não existe nesses programas; volta pelo menu "++" do padrão)

@@ -644,8 +644,8 @@ void FurnaceGUI::drawPattern() {
               bool hovered=ImGui::ItemHoverable(rectHeader,ImGui::GetID(chanID),0);
               float x0=floorf(rectHeader.Min.x), y0=floorf(rectHeader.Min.y), x1=floorf(rectHeader.Max.x), y1=floorf(rectHeader.Max.y);
               // fundo: face -> branco (1/3) -> cinza da área de trabalho (avermelhado no modo de edição)
-              ImU32 c1=IM_COL32(0xd4,0xd0,0xc8,255), c2=IM_COL32(0xff,0xff,0xff,255);
-              ImU32 c3=edit?IM_COL32(0x9a,0x73,0x73,255):IM_COL32(0x80,0x80,0x80,255);
+              ImU32 c1=IM_COL32(0xf0,0xf0,0xf0,255), c2=IM_COL32(0xff,0xff,0xff,255);
+              ImU32 c3=edit?IM_COL32(0xd2,0x8c,0x8c,255):IM_COL32(0xcd,0xcd,0xcd,255);
               float ym=y0+(y1-y0)/3.0f;
               if (muted) {
                 dl->AddRectFilledMultiColor(ImVec2(x0,y0),ImVec2(x1,ym),c1,c1,c1,c1);
@@ -654,7 +654,7 @@ void FurnaceGUI::drawPattern() {
               }
               dl->AddRectFilledMultiColor(ImVec2(x0,ym),ImVec2(x1,y1),muted?c1:c2,muted?c1:c2,c3,c3);
               // moldura 3D (afundada quando o canal está mudo, como botão apertado)
-              ImU32 lt=IM_COL32(255,255,255,255), dk=IM_COL32(0x80,0x80,0x80,255);
+              ImU32 lt=IM_COL32(255,255,255,255), dk=IM_COL32(0xa0,0xa0,0xa0,255);
               if (muted) { lt=IM_COL32(0xc0,0xc0,0xc0,255); }
               dl->AddRectFilled(ImVec2(x0,y0),ImVec2(x1-1,y0+1),lt);
               dl->AddRectFilled(ImVec2(x0,y0),ImVec2(x0+1,y1-1),lt);
@@ -666,17 +666,46 @@ void FurnaceGUI::drawPattern() {
               ImGui::PushFont(mainFont);
               dl->AddTextNoHashHide(tp+ImVec2(1,1),IM_COL32(0xff,0xff,0xff,200),chanID);
               dl->AddTextNoHashHide(tp,tc,chanID);
+              // seta para mostrar/esconder colunas de efeito (◄ tira uma, ► põe uma) e os nomes fx2, fx3...
+              {
+                int efc=e->curPat[i].effectCols;
+                float ax=floorf(x1-14.0f*dpiScale);
+                if (efc>1) {
+                  // fica em cima da primeira coluna de efeito, como no FamiTracker
+                  ax=floorf(top.x+PAT_CHAN_X(i,3))+2.0f*dpiScale;
+                  if (ax<tp.x+ImGui::CalcTextSize(chanID).x+6.0f*dpiScale) ax=floorf(x1-14.0f*dpiScale);
+                }
+                float ay=floorf(tp.y+ImGui::GetFontSize()*0.5f);
+                float as=floorf(4.0f*dpiScale);
+                ImU32 acol=IM_COL32(0x20,0x20,0x20,255);
+                bool canLess=efc>1, canMore=efc<DIV_MAX_EFFECTS;
+                if (canLess) dl->AddTriangleFilled(ImVec2(ax,ay),ImVec2(ax+as,ay-as),ImVec2(ax+as,ay+as),acol);
+                else if (canMore) dl->AddTriangleFilled(ImVec2(ax+as,ay),ImVec2(ax,ay-as),ImVec2(ax,ay+as),acol);
+                ImRect arect(ImVec2(ax-3.0f*dpiScale,y0),ImVec2(ax+as+4.0f*dpiScale,ay+as+3.0f*dpiScale));
+                if (ImGui::IsMouseHoveringRect(arect.Min,arect.Max) && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
+                  if (canLess) e->curPat[i].effectCols--; else if (canMore) e->curPat[i].effectCols++;
+                  MARK_MODIFIED;
+                }
+                for (int k=1; k<efc; k++) {
+                  char fxl[8];
+                  snprintf(fxl,8,"fx%d",k+1);
+                  float fxx=floorf(top.x+PAT_CHAN_X(i,3+2*k));
+                  dl->AddTextNoHashHide(ImVec2(fxx,floorf(y1-9.0f*dpiScale-ImGui::GetFontSize())),IM_COL32(0x60,0x60,0x60,255),fxl);
+                }
+              }
               ImGui::PopFont();
-              // medidor: 15 quadradinhos do verde ao amarelo
-              int level=0;
-              if (e->isRunning()) level=(int)(chanOscVol[i]*15.0f+0.5f);
-              if (level>15) level=15;
-              float barTop=floorf(y1-9.0f*dpiScale);
-              float barH=floorf(5.0f*dpiScale);
-              float barSize=floorf((x1-x0-6.0f*dpiScale)/16.0f);
+              // medidor: quadradinhos do verde ao amarelo (os apagados em cinza)
+              float barTop=floorf(y1-8.0f*dpiScale);
+              float barH=floorf(4.0f*dpiScale);
+              float barSize=floorf(5.0f*dpiScale);
               float bx=x0+7.0f*dpiScale;
-              for (int j=0; j<15 && barSize>=2.0f; j++) {
-                float t=(float)(j*j)/300.0f;
+              int nSeg=(int)((x1-x0-14.0f*dpiScale)/barSize);
+              if (nSeg>40) nSeg=40;
+              int level=0;
+              if (e->isRunning()) level=(int)(chanOscVol[i]*(float)nSeg+0.5f);
+              if (level>nSeg) level=nSeg;
+              for (int j=0; j<nSeg && barSize>=2.0f; j++) {
+                float t=(float)(j*j)/(float)(nSeg*nSeg)*0.7f;
                 ImVec4 lc=ImVec4(ImLerp(0x40/255.0f,0xf0/255.0f,t),ImLerp(0xf0/255.0f,0xf0/255.0f,t),ImLerp(0x20/255.0f,0x00/255.0f,t),1.0f);
                 ImVec4 dkc=ImVec4(0x98/255.0f,0x9c/255.0f,0x98/255.0f,1.0f);
                 ImVec4 cc=(j<level)?lc:dkc;
@@ -708,20 +737,22 @@ void FurnaceGUI::drawPattern() {
               ImVec2 tp=ImVec2(floorf((x0+x1-ts.x)*0.5f)+(held?1.0f:0.0f),floorf(y0+(yb-y0-ts.y)*0.5f)+(held?1.0f:0.0f));
               dl->AddTextNoHashHide(tp,muted?IM_COL32(0x6d,0x6d,0x6d,255):IM_COL32(0,0,0,255),chanID);
               ImGui::PopFont();
-              // LEDs: metade esquerda acende para a esquerda, a direita para a direita (verde, amarelo, vermelho)
-              float ledH=floorf(4.0f*dpiScale), ledW=floorf(3.0f*dpiScale);
+              // LEDs (como no OpenMPT): só os acesos aparecem, da esquerda para a direita, verde, depois amarelo e vermelho
+              float ledH=floorf(5.0f*dpiScale), ledW=floorf(3.0f*dpiScale);
               float ly=floorf(yb+(y1-yb-ledH)*0.5f);
-              float cx=floorf((x0+x1)*0.5f);
+              int nLed=(int)((x1-x0-12.0f*dpiScale)/(ledW+1.0f));
+              if (nLed>16) nLed=16;
+              float lx=floorf((x0+x1)*0.5f-(float)nLed*(ledW+1.0f)*0.5f);
               int lit=0;
-              if (e->isRunning()) lit=(int)(chanOscVol[i]*8.0f+0.5f);
-              if (lit>8) lit=8;
-              for (int side=0; side<2; side++) {
-                for (int j=0; j<8; j++) {
-                  ImU32 c=IM_COL32(0x30,0x30,0x30,255);
-                  if (j<lit) c=(j<5)?IM_COL32(0x00,0xc8,0x00,255):(j<7)?IM_COL32(0xff,0xc8,0x00,255):IM_COL32(0xe1,0x00,0x00,255);
-                  float x=side?(cx+2.0f+j*(ledW+1.0f)):(cx-2.0f-(j+1)*(ledW+1.0f)+1.0f);
-                  dl->AddRectFilled(ImVec2(x,ly),ImVec2(x+ledW,ly+ledH),c);
-                }
+              if (e->isRunning()) lit=(int)(chanOscVol[i]*(float)nLed+0.5f);
+              if (lit>nLed) lit=nLed;
+              for (int j=0; j<lit; j++) {
+                float t=(float)j/(float)MAX(1,nLed);
+                ImU32 c=(t<0.69f)?IM_COL32(0x00,0xc0,0x00,255):(t<0.88f)?IM_COL32(0xf0,0xd0,0x00,255):IM_COL32(0xe8,0x10,0x00,255);
+                ImU32 d=(t<0.69f)?IM_COL32(0x00,0x60,0x00,255):(t<0.88f)?IM_COL32(0x80,0x70,0x00,255):IM_COL32(0x70,0x08,0x00,255);
+                float x=lx+j*(ledW+1.0f);
+                dl->AddRectFilled(ImVec2(x,ly),ImVec2(x+ledW+1.0f,ly+ledH),d);
+                dl->AddRectFilled(ImVec2(x,ly),ImVec2(x+ledW,ly+ledH-1.0f),c);
               }
             }
             break;
@@ -1521,7 +1552,7 @@ void FurnaceGUI::drawPattern() {
 
         if (rgLook==1) {
           // RG: FamiTracker: 1 pixel cinza-escuro entre os canais
-          dl->AddRectFilled(ImVec2(floorf(top.x+PAT_COARSE_X(i+1))-1.0f,thisTop.y),ImVec2(floorf(top.x+PAT_COARSE_X(i+1)),maxArea.y),IM_COL32(0x40,0x40,0x40,255));
+          dl->AddRectFilled(ImVec2(floorf(top.x+PAT_COARSE_X(i+1))-1.0f,thisTop.y),ImVec2(floorf(top.x+PAT_COARSE_X(i+1)),maxArea.y),IM_COL32(0x70,0x70,0x70,255));
         } else if (rgLook==2) {
           // RG: OpenMPT: separador de 4 pixels (realce, face, face, sombra) no fim do canal
           float xs=floorf(top.x+PAT_COARSE_X(i+1))-4.0f*dpiScale;
@@ -1627,7 +1658,12 @@ void FurnaceGUI::drawPattern() {
               dl->AddText(pos,activeColor,id);
             }
           } else {
-            if (pat->newData[row][DIV_PAT_NOTE]==-1) {
+            if (rgLook==1 && (pat->newData[row][DIV_PAT_NOTE]==DIV_NOTE_OFF)) {
+              // FamiTracker: corte de nota é uma barra grossa
+              float bw=floorf(oneCharSize*2.0f), bh=MAX(2.0f,floorf(patLineHeight/5.0f));
+              float bx2=floorf(pos.x+oneCharSize*1.5f-bw*0.5f), by=floorf(pos.y+patLineHeight*0.5f-bh*0.5f);
+              dl->AddRectFilled(ImVec2(bx2,by),ImVec2(bx2+bw,by+bh),activeColor);
+            } else if (pat->newData[row][DIV_PAT_NOTE]==-1) {
               if (rgLook==1) rgBars(pos,3,inactiveColor);
               else dl->AddText(pos,rgSel(i,0,ord,row)?rgWhite:inactiveColor,idN,idN+3);
             } else {
@@ -1849,16 +1885,11 @@ void FurnaceGUI::drawPattern() {
 
         if (rgLook==2) {
           // RG: OpenMPT: cada número de linha é um botãozinho
-          ImVec2 ra=ImVec2(floorf(pos.x),floorf(pos.y)), rb=ImVec2(floorf(pos.x+sizeRows.x)-1.0f,floorf(pos.y+patLineHeight));
-          dl->AddRectFilled(ra,rb,IM_COL32(0xf0,0xf0,0xf0,255));
-          dl->AddRectFilled(ra,ImVec2(rb.x-1,ra.y+1),IM_COL32(255,255,255,255));
-          dl->AddRectFilled(ra,ImVec2(ra.x+1,rb.y-1),IM_COL32(255,255,255,255));
-          dl->AddRectFilled(ImVec2(ra.x,rb.y-1),rb,IM_COL32(0xa0,0xa0,0xa0,255));
-          dl->AddRectFilled(ImVec2(rb.x-1,ra.y),rb,IM_COL32(0xa0,0xa0,0xa0,255));
+          // RG: OpenMPT: número da linha encostado à esquerda, em preto (cinza nas linhas do padrão vizinho)
+          ImVec2 ra=ImVec2(floorf(pos.x),floorf(pos.y));
           char rid[8];
           snprintf(rid,7,settings.patRowsBase?"%.2X":"%d",row);
-          float tw=ImGui::CalcTextSize(rid).x;
-          dl->AddText(ImVec2(floorf(ra.x+(rb.x-ra.x-tw)*0.5f),ra.y+1.0f),IM_COL32(0,0,0,255),rid);
+          dl->AddText(ImVec2(ra.x+3.0f*dpiScale,ra.y+1.0f),(ord!=curOrder)?IM_COL32(0x90,0x90,0x90,255):IM_COL32(0,0,0,255),rid);
         } else if (e->curSubSong->hilightB>0 && !(row%e->curSubSong->hilightB)) {
           dl->AddText(pos,ImGui::GetColorU32(uiColors[GUI_COLOR_PATTERN_ROW_INDEX_HI2]),id,id+3);
         } else if (e->curSubSong->hilightA>0 && !(row%e->curSubSong->hilightA)) {

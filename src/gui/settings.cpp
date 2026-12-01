@@ -926,7 +926,7 @@ void FurnaceGUI::applyUISettings(bool updateFonts) {
 
   // RG: skins com visual de programa do Windows (FamiTracker = clássico, OpenMPT = Windows 10)
   rgLook=rgLookOf(rgCurrentSkin());
-  GImRgLook=rgLook;
+  GImRgLook=rgLook?1:0; // as duas skins usam as janelas do Windows 7 (como nos prints); rgLook escolhe o padrão
   rgChanGap=(rgLook==2)?3.0f:0.0f;
   if (rgLook) {
     sty.WindowRounding=0.0f;

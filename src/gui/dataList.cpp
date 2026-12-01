@@ -694,6 +694,11 @@ void FurnaceGUI::drawInsList(bool asChild) {
     if (columns<1) columns=1;
     if (columns>64) columns=64;
     if (insListDir) columns=1;
+    if (rgLook==1) {
+      // RG: FamiTracker: lista de instrumentos preta (os nomes ficam verdes pela skin)
+      ImVec2 lp=ImGui::GetCursorScreenPos();
+      ImGui::GetWindowDrawList()->AddRectFilled(lp,lp+ImGui::GetContentRegionAvail(),IM_COL32(0,0,0,255));
+    }
     if (ImGui::BeginTable("InsListScroll",columns,(settings.horizontalDataView?ImGuiTableFlags_ScrollX:0)|ImGuiTableFlags_ScrollY)) {
       if (settings.unifiedDataView) {
         ImGui::TableNextRow();
