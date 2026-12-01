@@ -1076,6 +1076,8 @@ bool DivEngine::changeSystem(int index, DivSystem which, bool preserveOrder) {
   for (int c=0; c<song.chans; c++) {
     if (song.dispatchOfChan[c]==index) oldMaxVol=MAX(oldMaxVol,getMaxVolumeChan(c));
   }
+  // RG: lei de pan do chip antigo (ES5506 vindo de IT/XM/S3M: 1 = linear, 2 = raiz quadrada)
+  int oldPanLaw=(oldSys==DIV_SYSTEM_ES5506 && song.systemFlags[index].getBool("amigaVol",false))?song.systemFlags[index].getInt("panLaw",0):0;
 
   quitDispatch();
   BUSY_BEGIN;
@@ -1098,7 +1100,7 @@ bool DivEngine::changeSystem(int index, DivSystem which, bool preserveOrder) {
   BUSY_END;
   initDispatch();
   BUSY_BEGIN;
-  if (oldSys!=which) rgAdaptToChip(index,oldSys,oldMaxVol);
+  if (oldSys!=which) rgAdaptToChip(index,oldSys,oldMaxVol,oldPanLaw);
   renderSamples();
   reset();
   BUSY_END;
@@ -1113,7 +1115,81 @@ bool DivEngine::changeSystem(int index, DivSystem which, bool preserveOrder) {
 //   de samples, e perdem os macros que só fazem sentido no chip antigo (ex1-ex10, duty, onda, FM, pan).
 //   sem isso, por exemplo, o macro ex1 do ES5506 (filtro) vira no SNES o macro "especial" com ruído,
 //   modulação e inversão ligados, e a música fica um chiado baixo.
-void DivEngine::rgAdaptToChip(int index, DivSystem oldSys, int oldMaxVol) {
+static int rgScaleVol(int v, int oldMax, int newMax) {
+  if (v>=oldMax) return newMax;
+  int r=(int)(((long long)v*newMax+oldMax/2)/oldMax);
+  return CLAMP(r,1,newMax);
+}
+
+// RG: o BRR do SNES só repete de bloco em bloco (16 amostras): loop que não começa/termina em múltiplo de 16
+// toca com a altura errada e com lixo (ex.: um ciclo de onda de serra de 21 amostras).
+// o loop é desenrolado (repetido até dar múltiplo de 16, altura exata) ou, se ficaria grande demais,
+// reamostrado para o múltiplo de 16 mais perto (taxa corrigida, altura igual). pingue-pongue e reverso viram loop normal.
+static int rgFixBRRLoops(DivSong& song) {
+  int fixed=0;
+  for (DivSample* smp: song.sample) {
+    if (smp==NULL || !smp->loop || smp->loopStart<0 || smp->loopEnd<=smp->loopStart) continue;
+    if (smp->depth!=DIV_SAMPLE_DEPTH_16BIT && smp->depth!=DIV_SAMPLE_DEPTH_8BIT) continue;
+    int ls=smp->loopStart, le=MIN(smp->loopEnd,(int)smp->samples);
+    if (le<=ls) continue;
+    if ((ls&15)==0 && (le&15)==0 && smp->loopMode==DIV_SAMPLE_LOOP_FORWARD) continue;
+    std::vector<short> buf(le);
+    for (int i=0; i<le; i++) buf[i]=(smp->depth==DIV_SAMPLE_DEPTH_16BIT)?smp->data16[i]:(short)(smp->data8[i]<<8);
+    std::vector<short> pre(buf.begin(),buf.begin()+ls), body;
+    if (smp->loopMode==DIV_SAMPLE_LOOP_BACKWARD) {
+      for (int i=le-1; i>=ls; i--) body.push_back(buf[i]);
+    } else {
+      for (int i=ls; i<le; i++) body.push_back(buf[i]);
+      if (smp->loopMode==DIV_SAMPLE_LOOP_PINGPONG) {
+        for (int i=le-2; i>ls; i--) body.push_back(buf[i]);
+      }
+    }
+    int L=(int)body.size();
+    if (L<1) continue;
+    double rateMul=1.0;
+    int g=16;
+    { int a=L, b=16; while (b) { int t=a%b; a=b; b=t; } g=a; }
+    int m=16/g;
+    if ((long long)L*m>8192) {
+      // reamostra tudo para o loop ter múltiplo de 16
+      int L2=MAX(16,(int)round((double)L/16.0)*16);
+      rateMul=(double)L2/(double)L;
+      int ls2=(int)round(ls*rateMul);
+      std::vector<short> pre2(ls2), body2(L2);
+      for (int i=0; i<ls2; i++) {
+        double pos=i/rateMul; int i0=(int)pos; double fr=pos-i0;
+        double a=(i0<ls)?pre[i0]:body[0];
+        double b=(i0+1<ls)?pre[i0+1]:body[(i0+1-ls)%L];
+        pre2[i]=(short)CLAMP(round(a+(b-a)*fr),-32768,32767);
+      }
+      for (int i=0; i<L2; i++) {
+        double pos=i/rateMul; int i0=(int)pos; double fr=pos-i0;
+        double a=body[i0%L], b=body[(i0+1)%L];
+        body2[i]=(short)CLAMP(round(a+(b-a)*fr),-32768,32767);
+      }
+      pre=pre2; body=body2; L=L2; m=1;
+    }
+    // começo do loop no bloco: adianta o começo copiando o início do loop (o som é periódico, não muda)
+    int a=(16-((int)pre.size()&15))&15;
+    std::vector<short> out(pre);
+    for (int i=0; i<a; i++) out.push_back(body[i%L]);
+    int newLs=(int)out.size();
+    for (int k=0; k<m; k++) for (int i=0; i<L; i++) out.push_back(body[(i+a)%L]);
+    int newLe=(int)out.size();
+    if (newLe>16777215) continue;
+    smp->depth=DIV_SAMPLE_DEPTH_16BIT;
+    if (!smp->init(newLe)) continue;
+    memcpy(smp->data16,out.data(),newLe*sizeof(short));
+    smp->loopStart=newLs;
+    smp->loopEnd=newLe;
+    smp->loopMode=DIV_SAMPLE_LOOP_FORWARD;
+    if (rateMul!=1.0) smp->centerRate=(int)round(smp->centerRate*rateMul);
+    fixed++;
+  }
+  return fixed;
+}
+
+void DivEngine::rgAdaptToChip(int index, DivSystem oldSys, int oldMaxVol, int oldPanLaw) {
   std::vector<int> chs;
   for (int c=0; c<song.chans; c++) {
     if (song.dispatchOfChan[c]==index) chs.push_back(c);
@@ -1133,6 +1209,65 @@ void DivEngine::rgAdaptToChip(int index, DivSystem oldSys, int oldMaxVol) {
     newT=sysDefs[song.system[index]]->getChanDef(z).insType[0];
   }
 
+  // pan: o Furnace manda 80xx como balanço (centro = os dois lados cheios). o ES5506 de módulo usava
+  // lei linear/raiz (centro = metade de cada lado); no chip novo o 80xx vira 81xx (esquerda) + 82xx (direita)
+  // com os níveis que o chip antigo tocava, e o volume é dobrado para compensar (centro igual, lados como antes).
+  int panConv=0, volMul=1;
+  int rgNewMaxVol=0;
+  if (disCont[index].dispatch!=NULL) {
+    for (int c: chs) rgNewMaxVol=MAX(rgNewMaxVol,disCont[index].dispatch->dispatch(DivCommand(DIV_CMD_GET_VOLMAX,song.dispatchChanOfChan[c])));
+  }
+  if (oldPanLaw!=0 && song.system[index]!=DIV_SYSTEM_ES5506 && getenv("RG_NOPANCONV")==NULL) {
+    for (DivSubSong* sub: song.subsong) {
+      for (int c: chs) {
+        for (int p=0; p<DIV_MAX_PATTERNS; p++) {
+          DivPattern* pat=sub->pat[c].data[p];
+          if (pat==NULL) continue;
+          for (int r=0; r<DIV_MAX_ROWS; r++) {
+            for (int k=0; k<DIV_MAX_EFFECTS; k++) {
+              if (pat->newData[r][DIV_PAT_FX(k)]!=0x80) continue;
+              short v=pat->newData[r][DIV_PAT_FXVAL(k)];
+              if (v<0) continue;
+              float pp=(float)v/255.0f;
+              float gL=1.0f-pp, gR=pp;
+              if (oldPanLaw==2) {
+                gL=sqrtf(gL);
+                gR=sqrtf(gR);
+              }
+              // coluna livre para o 82xx
+              int free=-1;
+              for (int j=0; j<sub->pat[c].effectCols; j++) {
+                if (j!=k && pat->newData[r][DIV_PAT_FX(j)]<0 && pat->newData[r][DIV_PAT_FXVAL(j)]<0) {
+                  free=j;
+                  break;
+                }
+              }
+              if (free<0 && sub->pat[c].effectCols<DIV_MAX_EFFECTS) {
+                free=sub->pat[c].effectCols++;
+              }
+              if (free<0) continue;
+              pat->newData[r][DIV_PAT_FX(k)]=0x81;
+              pat->newData[r][DIV_PAT_FXVAL(k)]=CLAMP((int)round(gL*255.0f),0,255);
+              pat->newData[r][DIV_PAT_FX(free)]=0x82;
+              pat->newData[r][DIV_PAT_FXVAL(free)]=CLAMP((int)round(gR*255.0f),0,255);
+              panConv++;
+            }
+          }
+        }
+      }
+    }
+  }
+  // volume: coluna de volume e macro de volume são relativos ao máximo do chip (nota sem volume = máximo);
+  // ES5506 de módulo vai a 64, SNES a 127 -> 32 tem que virar 63, senão fica com metade do volume certo
+  if (oldMaxVol>0 && rgNewMaxVol>0 && oldMaxVol!=rgNewMaxVol && getenv("RG_NOVOLSCALE")==NULL) volMul=2;
+  // o SNES na escala certa toca 2x mais alto que o ES5506 (e estoura): metade do volume geral do chip
+  // (fica nos volumes das vozes, então vale também no SPC exportado)
+  if (volMul!=1 && song.system[index]==DIV_SYSTEM_SNES && oldSys==DIV_SYSTEM_ES5506) {
+    song.systemFlags[index].set("volScaleL",64);
+    song.systemFlags[index].set("volScaleR",64);
+    if (disCont[index].dispatch!=NULL) disCont[index].dispatch->setFlags(song.systemFlags[index]);
+  }
+
   // quem usa cada instrumento: este chip, outro chip
   std::vector<int> useHere(song.insLen,0), useElsewhere(song.insLen,0);
   for (DivSubSong* sub: song.subsong) {
@@ -1146,6 +1281,10 @@ void DivEngine::rgAdaptToChip(int index, DivSystem oldSys, int oldMaxVol) {
           if (ins>=0 && ins<song.insLen) {
             if (here) useHere[ins]++; else useElsewhere[ins]++;
           }
+          if (here && volMul!=1) {
+            short& vv=pat->newData[r][DIV_PAT_VOL];
+            if (vv>0) vv=rgScaleVol(vv,oldMaxVol,rgNewMaxVol);
+          }
         }
       }
     }
@@ -1158,6 +1297,10 @@ void DivEngine::rgAdaptToChip(int index, DivSystem oldSys, int oldMaxVol) {
     if (useElsewhere[i]) {
       logW("instrument %d is used by other chips too; left as it is",i);
       continue;
+    }
+    if (volMul!=1) {
+      DivInstrumentMacro& m=in->std.volMacro;
+      for (int k=0; k<m.len; k++) if (m.val[k]>0) m.val[k]=rgScaleVol(m.val[k],oldMaxVol,rgNewMaxVol);
     }
     bool oldType=(in->type==oldT0 || (oldT1!=DIV_INS_NULL && in->type==oldT1));
     if (newT!=DIV_INS_NULL && in->type!=newT && oldType) {
@@ -1177,7 +1320,11 @@ void DivEngine::rgAdaptToChip(int index, DivSystem oldSys, int oldMaxVol) {
       converted++;
     }
   }
-  logI("chip change: %d instruments converted (old max volume %d)",converted,oldMaxVol);
+  if (song.system[index]==DIV_SYSTEM_SNES && getenv("RG_NOBRRFIX")==NULL) {
+    int nf=rgFixBRRLoops(song);
+    logI("chip change: %d sample loops adjusted to BRR blocks",nf);
+  }
+  logI("chip change: %d instruments converted (old max volume %d), %d pan effects converted, volume %s",converted,oldMaxVol,panConv,volMul!=1?"rescaled":"kept");
 }
 
 bool DivEngine::setSystemChans(int index, int ch, bool preserveOrder) {
