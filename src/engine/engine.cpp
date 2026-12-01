@@ -1070,6 +1070,13 @@ bool DivEngine::changeSystem(int index, DivSystem which, bool preserveOrder) {
     return false;
   }
 
+  // RG: volume máximo do chip antigo (para a música continuar com o mesmo volume relativo)
+  DivSystem oldSys=song.system[index];
+  int oldMaxVol=0;
+  for (int c=0; c<song.chans; c++) {
+    if (song.dispatchOfChan[c]==index) oldMaxVol=MAX(oldMaxVol,getMaxVolumeChan(c));
+  }
+
   quitDispatch();
   BUSY_BEGIN;
   saveLock.lock();
@@ -1091,11 +1098,86 @@ bool DivEngine::changeSystem(int index, DivSystem which, bool preserveOrder) {
   BUSY_END;
   initDispatch();
   BUSY_BEGIN;
+  if (oldSys!=which) rgAdaptToChip(index,oldSys,oldMaxVol);
   renderSamples();
   reset();
   BUSY_END;
 
   return true;
+}
+
+// RG: depois de trocar um chip ("gerenciar chips"), adapta a música ao chip novo:
+// - os volumes ficam como estão: reescalar 0-64 para 0-127 deixou o SNES 4x mais alto e estourando
+//   (o volume absoluto de cada chip já é parecido; testado com um IT do SNESMod);
+// - instrumentos do tipo do chip antigo, usados só nesse chip, viram o tipo do chip novo, mantendo o mapa
+//   de samples, e perdem os macros que só fazem sentido no chip antigo (ex1-ex10, duty, onda, FM, pan).
+//   sem isso, por exemplo, o macro ex1 do ES5506 (filtro) vira no SNES o macro "especial" com ruído,
+//   modulação e inversão ligados, e a música fica um chiado baixo.
+void DivEngine::rgAdaptToChip(int index, DivSystem oldSys, int oldMaxVol) {
+  std::vector<int> chs;
+  for (int c=0; c<song.chans; c++) {
+    if (song.dispatchOfChan[c]==index) chs.push_back(c);
+  }
+  if (chs.empty()) return;
+
+  // tipo de instrumento dos chips
+  DivInstrumentType oldT0=DIV_INS_NULL, oldT1=DIV_INS_NULL, newT=DIV_INS_NULL;
+  if (sysDefs[oldSys]!=NULL) {
+    int z=0;
+    DivChanDef d=sysDefs[oldSys]->getChanDef(z);
+    oldT0=d.insType[0];
+    oldT1=d.insType[1];
+  }
+  if (sysDefs[song.system[index]]!=NULL) {
+    int z=0;
+    newT=sysDefs[song.system[index]]->getChanDef(z).insType[0];
+  }
+
+  // quem usa cada instrumento: este chip, outro chip
+  std::vector<int> useHere(song.insLen,0), useElsewhere(song.insLen,0);
+  for (DivSubSong* sub: song.subsong) {
+    for (int c=0; c<song.chans; c++) {
+      bool here=(song.dispatchOfChan[c]==index);
+      for (int p=0; p<DIV_MAX_PATTERNS; p++) {
+        DivPattern* pat=sub->pat[c].data[p];
+        if (pat==NULL) continue;
+        for (int r=0; r<DIV_MAX_ROWS; r++) {
+          short ins=pat->newData[r][DIV_PAT_INS];
+          if (ins>=0 && ins<song.insLen) {
+            if (here) useHere[ins]++; else useElsewhere[ins]++;
+          }
+        }
+      }
+    }
+  }
+
+  int converted=0;
+  for (int i=0; i<song.insLen; i++) {
+    if (!useHere[i]) continue;
+    DivInstrument* in=song.ins[i];
+    if (useElsewhere[i]) {
+      logW("instrument %d is used by other chips too; left as it is",i);
+      continue;
+    }
+    bool oldType=(in->type==oldT0 || (oldT1!=DIV_INS_NULL && in->type==oldT1));
+    if (newT!=DIV_INS_NULL && in->type!=newT && oldType) {
+      in->type=newT;
+      DivInstrumentMacro* drop[]={
+        &in->std.dutyMacro, &in->std.waveMacro, &in->std.ex1Macro, &in->std.ex2Macro, &in->std.ex3Macro,
+        &in->std.algMacro, &in->std.fbMacro, &in->std.fmsMacro, &in->std.amsMacro,
+        &in->std.panLMacro, &in->std.panRMacro, &in->std.phaseResetMacro,
+        &in->std.ex4Macro, &in->std.ex5Macro, &in->std.ex6Macro, &in->std.ex7Macro, &in->std.ex8Macro,
+        &in->std.ex9Macro, &in->std.ex10Macro
+      };
+      for (DivInstrumentMacro* m: drop) {
+        m->len=0;
+        m->loop=255;
+        m->rel=255;
+      }
+      converted++;
+    }
+  }
+  logI("chip change: %d instruments converted (old max volume %d)",converted,oldMaxVol);
 }
 
 bool DivEngine::setSystemChans(int index, int ch, bool preserveOrder) {

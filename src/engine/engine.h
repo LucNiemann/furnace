@@ -2179,6 +2179,8 @@ class DivEngine {
 
     // change system
     bool changeSystem(int index, DivSystem which, bool preserveOrder=true);
+    // RG: adapta volumes e instrumentos depois de trocar um chip
+    void rgAdaptToChip(int index, DivSystem oldSys, int oldMaxVol);
 
     // set system channel count
     bool setSystemChans(int index, int ch, bool preserveOrder=true);
