@@ -62,14 +62,52 @@ static const RGSkinColor skinStudio[]={
   {-1,0,0}
 };
 
-// ---------- janela clássica do Windows (FamiTracker e OpenMPT) ----------
+// ---------- Windows clássico (FamiTracker): face cinza D4D0C8, campos brancos, seleção azul-marinho ----------
+static const RGSkinColor skinClassicChrome[]={
+  C(BACKGROUND,0x808080,255), C(FRAME_BACKGROUND,0xd4d0c8,255), C(FRAME_BACKGROUND_CHILD,0xd4d0c8,0),
+  C(FRAME_BACKGROUND_POPUP,0xd4d0c8,255), C(MODAL_BACKDROP,0x000000,60), C(HEADER,0xd4d0c8,255),
+  C(TEXT,0x000000,255), C(TEXT_DISABLED,0x808080,255), C(ACCENT_PRIMARY,0x0a246a,255), C(ACCENT_SECONDARY,0x0a246a,255),
+  C(TITLE_INACTIVE,0xd4d0c8,255), C(TITLE_COLLAPSED,0xd4d0c8,255), C(TITLE_BACKGROUND_ACTIVE,0xd4d0c8,255), C(MENU_BAR,0xd4d0c8,255),
+  C(BORDER,0x808080,255), C(BORDER_SHADOW,0xffffff,0),
+  C(SCROLL_BACKGROUND,0xe9e7e3,255), C(SCROLL,0xd4d0c8,255), C(SCROLL_HOVER,0xd4d0c8,255), C(SCROLL_ACTIVE,0xd4d0c8,255),
+  C(SEPARATOR,0x808080,255), C(SEPARATOR_HOVER,0x0a246a,200), C(SEPARATOR_ACTIVE,0x0a246a,255),
+  C(DOCKING_PREVIEW,0x0a246a,110), C(DOCKING_EMPTY,0x808080,255),
+  C(TABLE_HEADER,0xd4d0c8,255), C(TABLE_BORDER_HARD,0x808080,255), C(TABLE_BORDER_SOFT,0xa8a59f,255),
+  C(TABLE_ROW_EVEN,0xffffff,0), C(TABLE_ROW_ODD,0x000000,0),
+  C(DRAG_DROP_TARGET,0x0a246a,255), C(NAV_HIGHLIGHT,0x000000,255), C(NAV_WIN_HIGHLIGHT,0x0a246a,200), C(NAV_WIN_BACKDROP,0x000000,40),
+  C(PLOT_LINES,0x0a246a,255), C(PLOT_LINES_HOVER,0x000080,255), C(PLOT_HISTOGRAM,0x0a246a,255), C(PLOT_HISTOGRAM_HOVER,0x000080,255),
+  C(BUTTON,0xd4d0c8,255), C(BUTTON_HOVER,0xd4d0c8,255), C(BUTTON_ACTIVE,0xd4d0c8,255),
+  C(TAB,0xd4d0c8,255), C(TAB_HOVER,0xdcd9d2,255), C(TAB_ACTIVE,0xd4d0c8,255), C(TAB_UNFOCUSED,0xd4d0c8,255), C(TAB_UNFOCUSED_ACTIVE,0xd4d0c8,255),
+  C(TAB_SELECTED_OVERLINE,0xd4d0c8,0), C(TAB_DIMMED_SELECTED_OVERLINE,0xd4d0c8,0),
+  C(IMGUI_HEADER,0x0a246a,255), C(IMGUI_HEADER_HOVER,0x0a246a,255), C(IMGUI_HEADER_ACTIVE,0x0a246a,255),
+  C(RESIZE_GRIP,0x808080,0), C(RESIZE_GRIP_HOVER,0x0a246a,170), C(RESIZE_GRIP_ACTIVE,0x0a246a,240),
+  C(WIDGET_BACKGROUND,0xffffff,255), C(WIDGET_BACKGROUND_HOVER,0xffffff,255), C(WIDGET_BACKGROUND_ACTIVE,0xffffff,255),
+  C(SLIDER_GRAB,0xd4d0c8,255), C(SLIDER_GRAB_ACTIVE,0xbab6ae,255),
+  C(CHECK_MARK,0x000000,255), C(CHECKBOX_BACKGROUND_ACTIVE,0xffffff,255),
+  C(TEXT_SELECTION,0x0a246a,140), C(INPUT_TEXT_CURSOR,0x000000,255), C(TEXT_LINK,0x0000ff,255), C(TREE_LINES,0x808080,255),
+  C(TOGGLE_OFF,0xd4d0c8,255), C(TOGGLE_ON,0x0a246a,255),
+  C(FILE_DIR,0x000080,255), C(FILE_SONG_NATIVE,0x006000,255), C(FILE_SONG_IMPORT,0x004080,255), C(FILE_INSTR,0x804000,255),
+  C(FILE_AUDIO,0x800000,255), C(FILE_AUDIO_COMPRESSED,0x800040,255), C(FILE_WAVE,0x600080,255), C(FILE_VGM,0x606000,255),
+  C(FILE_ZSM,0x606000,255), C(FILE_FONT,0x404040,255), C(FILE_OTHER,0x000000,255),
+  // lista de frames do FamiTracker: fundo preto, texto verde (a janela de ordens fica preta neste visual)
+  C(ORDER_ROW_INDEX,0x00ff00,255), C(ORDER_ACTIVE,0x500040,255), C(ORDER_SELECTED,0xffff60,255), C(ORDER_SIMILAR,0x00ff00,255), C(ORDER_INACTIVE,0x00b000,255),
+  C(CHANNEL_BG,0xd4d0c8,255), C(CHANNEL_FG,0x000000,255), C(CHANNEL_MUTED,0xe02020,255),
+  C(EDITING,0x802030,255), C(EDITING_CLONE,0x806020,255), C(SONG_LOOP,0x008000,255),
+  C(PIANO_BACKGROUND,0xd4d0c8,255),
+  C(CLOCK_TEXT,0x000000,255),
+  C(LOGLEVEL_INFO,0x000000,255), C(LOGLEVEL_DEBUG,0x000080,255), C(LOGLEVEL_TRACE,0x606060,255),
+  C(PLAYBACK_STAT,0x000000,255),
+  {-1,0,0}
+};
+
+// ---------- Windows 10 (OpenMPT): face F0F0F0, botões planos com borda azul no mouse ----------
 static const RGSkinColor skinWindowsChrome[]={
   C(BACKGROUND,0xababab,255), C(FRAME_BACKGROUND,0xf0f0f0,255), C(FRAME_BACKGROUND_CHILD,0xf0f0f0,0),
-  C(FRAME_BACKGROUND_POPUP,0xf2f2f2,255), C(MODAL_BACKDROP,0x000000,90), C(HEADER,0xdcdcdc,255),
+  C(FRAME_BACKGROUND_POPUP,0xf2f2f2,255), C(MODAL_BACKDROP,0x000000,90), C(HEADER,0xf0f0f0,255),
   C(TEXT,0x000000,255), C(TEXT_DISABLED,0x6d6d6d,255), C(ACCENT_PRIMARY,0x0078d7,255), C(ACCENT_SECONDARY,0x3399ff,255),
-  C(TITLE_INACTIVE,0xe6e6e6,255), C(TITLE_COLLAPSED,0xe6e6e6,200), C(TITLE_BACKGROUND_ACTIVE,0xd6e3f2,255), C(MENU_BAR,0xf0f0f0,255),
+  C(TITLE_INACTIVE,0xffffff,255), C(TITLE_COLLAPSED,0xffffff,200), C(TITLE_BACKGROUND_ACTIVE,0xffffff,255), C(MENU_BAR,0xffffff,255),
   C(BORDER,0x8c8c8c,255), C(BORDER_SHADOW,0xffffff,0),
-  C(SCROLL_BACKGROUND,0xf0f0f0,255), C(SCROLL,0xcdcdcd,255), C(SCROLL_HOVER,0xa6a6a6,255), C(SCROLL_ACTIVE,0x606060,255),
+  C(SCROLL_BACKGROUND,0xf0f0f0,255), C(SCROLL,0xc2c3c9,255), C(SCROLL_HOVER,0xa8a8a8,255), C(SCROLL_ACTIVE,0x787878,255),
   C(SEPARATOR,0xa0a0a0,255), C(SEPARATOR_HOVER,0x0078d7,200), C(SEPARATOR_ACTIVE,0x0078d7,255),
   C(DOCKING_PREVIEW,0x0078d7,120), C(DOCKING_EMPTY,0xababab,255),
   C(TABLE_HEADER,0xe5e5e5,255), C(TABLE_BORDER_HARD,0xa0a0a0,255), C(TABLE_BORDER_SOFT,0xd0d0d0,255),
@@ -77,8 +115,8 @@ static const RGSkinColor skinWindowsChrome[]={
   C(DRAG_DROP_TARGET,0x0078d7,255), C(NAV_HIGHLIGHT,0x0078d7,255), C(NAV_WIN_HIGHLIGHT,0x0078d7,200), C(NAV_WIN_BACKDROP,0x000000,60),
   C(PLOT_LINES,0x0078d7,255), C(PLOT_LINES_HOVER,0x004c87,255), C(PLOT_HISTOGRAM,0x0078d7,255), C(PLOT_HISTOGRAM_HOVER,0x004c87,255),
   C(BUTTON,0xe1e1e1,255), C(BUTTON_HOVER,0xe5f1fb,255), C(BUTTON_ACTIVE,0xcce4f7,255),
-  C(TAB,0xe1e1e1,255), C(TAB_HOVER,0xe5f1fb,255), C(TAB_ACTIVE,0xffffff,255), C(TAB_UNFOCUSED,0xe1e1e1,255), C(TAB_UNFOCUSED_ACTIVE,0xf7f7f7,255),
-  C(TAB_SELECTED_OVERLINE,0x0078d7,255), C(TAB_DIMMED_SELECTED_OVERLINE,0xa0a0a0,255),
+  C(TAB,0xf0f0f0,255), C(TAB_HOVER,0xd8eaf9,255), C(TAB_ACTIVE,0xffffff,255), C(TAB_UNFOCUSED,0xf0f0f0,255), C(TAB_UNFOCUSED_ACTIVE,0xffffff,255),
+  C(TAB_SELECTED_OVERLINE,0xffffff,0), C(TAB_DIMMED_SELECTED_OVERLINE,0xffffff,0),
   C(IMGUI_HEADER,0xcce8ff,255), C(IMGUI_HEADER_HOVER,0xe5f3ff,255), C(IMGUI_HEADER_ACTIVE,0x99d1ff,255),
   C(RESIZE_GRIP,0xa0a0a0,120), C(RESIZE_GRIP_HOVER,0x0078d7,170), C(RESIZE_GRIP_ACTIVE,0x0078d7,240),
   C(WIDGET_BACKGROUND,0xffffff,255), C(WIDGET_BACKGROUND_HOVER,0xffffff,255), C(WIDGET_BACKGROUND_ACTIVE,0xf3f9ff,255),
@@ -101,11 +139,13 @@ static const RGSkinColor skinWindowsChrome[]={
 
 // ---------- FamiTracker: editor preto, notas verdes, linhas de compasso amarelas ----------
 // (cores padrão do FamiTracker 0.4.6, ColorScheme.h)
+// (no código do FamiTracker as cores são COLORREF 0x00BBGGRR; aqui já estão em RGB)
 static const RGSkinColor skinFamiTracker[]={
-  C(PATTERN_BG,0x000000,255), C(CHANNEL_FG,0xe8e8e8,255),
+  C(PATTERN_BG,0x000000,255),
   C(PATTERN_HI_1,0x101000,255), C(PATTERN_HI_2,0x202000,255),
   C(PATTERN_ACTIVE,0x00ff00,255), C(PATTERN_ACTIVE_HI1,0xf0f000,255), C(PATTERN_ACTIVE_HI2,0xffff60,255),
-  C(PATTERN_INACTIVE,0x007000,255), C(PATTERN_INACTIVE_HI1,0x707000,255), C(PATTERN_INACTIVE_HI2,0x80802c,255),
+  // casa vazia: 30% da cor do texto sobre o fundo (SHADE_LEVEL.UNUSED)
+  C(PATTERN_INACTIVE,0x004c00,255), C(PATTERN_INACTIVE_HI1,0x484800,255), C(PATTERN_INACTIVE_HI2,0x4c4c1c,255),
   C(PATTERN_ROW_INDEX,0x00ff00,255), C(PATTERN_ROW_INDEX_HI1,0xf0f000,255), C(PATTERN_ROW_INDEX_HI2,0xffff60,255),
   C(PATTERN_INS,0x80ff80,255), C(PATTERN_INS_WARN,0xffff00,255), C(PATTERN_INS_ERROR,0xff4040,255),
   C(PATTERN_VOLUME_MAX,0x8080ff,255), C(PATTERN_VOLUME_HALF,0x8080ff,255), C(PATTERN_VOLUME_MIN,0x8080ff,255),
@@ -113,8 +153,8 @@ static const RGSkinColor skinFamiTracker[]={
   C(PATTERN_EFFECT_PANNING,0xff8080,255), C(PATTERN_EFFECT_SONG,0xff8080,255), C(PATTERN_EFFECT_TIME,0xff8080,255),
   C(PATTERN_EFFECT_SPEED,0xff8080,255), C(PATTERN_EFFECT_SYS_PRIMARY,0xff8080,255), C(PATTERN_EFFECT_SYS_SECONDARY,0xff8080,255),
   C(PATTERN_EFFECT_MISC,0xff8080,255),
-  C(PATTERN_CURSOR,0x808080,200), C(PATTERN_CURSOR_HOVER,0x909090,200), C(PATTERN_CURSOR_ACTIVE,0xa0a0a0,220),
-  C(PATTERN_SELECTION,0x6000ff,110), C(PATTERN_SELECTION_HOVER,0x6000ff,140), C(PATTERN_SELECTION_ACTIVE,0x6000ff,170),
+  C(PATTERN_CURSOR,0x808080,255), C(PATTERN_CURSOR_HOVER,0x909090,255), C(PATTERN_CURSOR_ACTIVE,0xa0a0a0,255),
+  C(PATTERN_SELECTION,0x867df2,204), C(PATTERN_SELECTION_HOVER,0x867df2,60), C(PATTERN_SELECTION_ACTIVE,0x867df2,220),
   C(PATTERN_PLAY_HEAD,0x500040,255), C(PATTERN_CURSOR_POS_INDICATOR,0x3060a0,255),
   C(OSC_BG1,0x000000,255), C(OSC_BG2,0x000000,255), C(OSC_BG3,0x000000,255), C(OSC_BG4,0x000000,255),
   C(OSC_BORDER,0x3060a0,255), C(OSC_WAVE,0x00ff00,255),
@@ -124,18 +164,19 @@ static const RGSkinColor skinFamiTracker[]={
 // ---------- OpenMPT: editor branco, colunas coloridas (padrão do OpenMPT) ----------
 static const RGSkinColor skinOpenMPT[]={
   C(PATTERN_BG,0xffffff,255),
-  C(PATTERN_HI_1,0xedf2ed,255), C(PATTERN_HI_2,0xd5e1d5,255),
-  C(PATTERN_ACTIVE,0x000080,255), C(PATTERN_ACTIVE_HI1,0x000080,255), C(PATTERN_ACTIVE_HI2,0x000060,255),
-  C(PATTERN_INACTIVE,0xa0a0a0,255), C(PATTERN_INACTIVE_HI1,0x909890,255), C(PATTERN_INACTIVE_HI2,0x808a80,255),
-  C(PATTERN_ROW_INDEX,0x000000,255), C(PATTERN_ROW_INDEX_HI1,0x000080,255), C(PATTERN_ROW_INDEX_HI2,0x000080,255),
+  C(PATTERN_HI_1,0xf2f5f2,255), C(PATTERN_HI_2,0xe0e8e0,255),
+  C(PATTERN_ACTIVE,0x000080,255), C(PATTERN_ACTIVE_HI1,0x000080,255), C(PATTERN_ACTIVE_HI2,0x000080,255),
+  C(PATTERN_INACTIVE,0x000000,255), C(PATTERN_INACTIVE_HI1,0x000000,255), C(PATTERN_INACTIVE_HI2,0x000000,255),
+  C(PATTERN_ROW_INDEX,0x000000,255), C(PATTERN_ROW_INDEX_HI1,0x000000,255), C(PATTERN_ROW_INDEX_HI2,0x000000,255),
   C(PATTERN_INS,0x008080,255), C(PATTERN_INS_WARN,0xa06000,255), C(PATTERN_INS_ERROR,0xc00000,255),
   C(PATTERN_VOLUME_MAX,0x008000,255), C(PATTERN_VOLUME_HALF,0x008000,255), C(PATTERN_VOLUME_MIN,0x006000,255),
   C(PATTERN_EFFECT_INVALID,0xc00000,255), C(PATTERN_EFFECT_PITCH,0x808000,255), C(PATTERN_EFFECT_VOLUME,0x008000,255),
   C(PATTERN_EFFECT_PANNING,0x008080,255), C(PATTERN_EFFECT_SONG,0x800000,255), C(PATTERN_EFFECT_TIME,0x800000,255),
   C(PATTERN_EFFECT_SPEED,0x800000,255), C(PATTERN_EFFECT_SYS_PRIMARY,0x000080,255), C(PATTERN_EFFECT_SYS_SECONDARY,0x400080,255),
   C(PATTERN_EFFECT_MISC,0x404040,255),
-  C(PATTERN_CURSOR,0x000080,70), C(PATTERN_CURSOR_HOVER,0x000080,90), C(PATTERN_CURSOR_ACTIVE,0x000080,110),
-  C(PATTERN_SELECTION,0x000080,55), C(PATTERN_SELECTION_HOVER,0x000080,75), C(PATTERN_SELECTION_ACTIVE,0x000080,95),
+  // seleção e cursor do OpenMPT: fundo preto com letra branca (a letra é trocada no desenho do padrão)
+  C(PATTERN_CURSOR,0x000000,255), C(PATTERN_CURSOR_HOVER,0x000000,255), C(PATTERN_CURSOR_ACTIVE,0x000000,255),
+  C(PATTERN_SELECTION,0x000000,255), C(PATTERN_SELECTION_HOVER,0x000000,40), C(PATTERN_SELECTION_ACTIVE,0x000000,255),
   C(PATTERN_PLAY_HEAD,0xffff80,255), C(PATTERN_CURSOR_POS_INDICATOR,0x0078d7,255),
   C(OSC_BG1,0xffffff,255), C(OSC_BG2,0xffffff,255), C(OSC_BG3,0xf4f4f4,255), C(OSC_BG4,0xf4f4f4,255),
   C(OSC_BORDER,0xa0a0a0,255), C(OSC_WAVE,0x000080,255), C(OSC_GUIDE,0xc0c0c0,255), C(OSC_REF,0xa0a0a0,255),
@@ -160,15 +201,20 @@ struct RGSkin {
   int patFont;
   const char* patPath;
   int patSize;
+  int look;                    // visual de janela: 0 nenhum, 1 Windows clássico (FamiTracker), 2 Windows 10 (OpenMPT)
+  const char* headPath;        // fonte dos títulos (negrito)
 };
 
 static const RGSkin rgSkins[]={
-  {"registro","Chiptune Player",1,{NULL,NULL,NULL},false,true,false,6,"/fonts/Oxanium-Medium.ttf",16,0,"",18},
-  {"studio","Chiptune Studio",0,{skinStudio,NULL,NULL},false,true,false,6,"/fonts/Oxanium-Medium.ttf",16,0,"",18},
-  {"furnace","Furnace (original)",0,{NULL,NULL,NULL},false,true,false,0,"",18,0,"",18},
-  {"famitracker","FamiTracker",0,{skinWindowsChrome,skinFamiTracker,NULL},true,false,true,1,"",14,6,"/fonts/DejaVuSansMono-Bold.ttf",14},
-  {"openmpt","OpenMPT",0,{skinWindowsChrome,skinOpenMPT,NULL},true,false,true,1,"",14,3,"",14},
-  {NULL,NULL,0,{NULL,NULL,NULL},false,false,false,0,NULL,0,0,NULL,0}
+  {"registro","Chiptune Player",1,{NULL,NULL,NULL},false,true,false,6,"/fonts/Oxanium-Medium.ttf",16,0,"",18,0,"/fonts/Oxanium-Bold.ttf"},
+  {"studio","Chiptune Studio",0,{skinStudio,NULL,NULL},false,true,false,6,"/fonts/Oxanium-Medium.ttf",16,0,"",18,0,"/fonts/Oxanium-Bold.ttf"},
+  {"furnace","Furnace (original)",0,{NULL,NULL,NULL},false,true,false,0,"",18,0,"",18,0,""},
+  // FamiTracker: Windows clássico; texto em Tahoma (aqui DejaVu Sans Condensed, do mesmo desenho) e padrão em Verdana
+  // (DejaVu Sans, que veio da mesma família de desenho; deixada monoespaçada como o FamiTracker desenha, letra por letra)
+  {"famitracker","FamiTracker",0,{skinClassicChrome,skinFamiTracker,NULL},true,false,true,6,"/fonts/RGUIClassic.ttf",12,6,"/fonts/RGPatternFT.ttf",13,1,"/fonts/RGUIClassic-Bold.ttf"},
+  // OpenMPT: Windows 10; texto em Segoe UI (aqui Selawik, a substituta aberta da Microsoft) e a fonte de bitmap do padrão do OpenMPT
+  {"openmpt","OpenMPT",0,{skinWindowsChrome,skinOpenMPT,NULL},true,false,true,6,"/fonts/RGUIWin10.ttf",13,6,"/fonts/RGPatternMPT.ttf",13,2,"/fonts/RGUIWin10-Bold.ttf"},
+  {NULL,NULL,0,{NULL,NULL,NULL},false,false,false,0,NULL,0,0,NULL,0,0,NULL}
 };
 
 int FurnaceGUI::rgSkinCount() {
@@ -185,6 +231,13 @@ const char* FurnaceGUI::rgSkinId(int i) {
 const char* FurnaceGUI::rgSkinName(int i) {
   if (i<0 || i>=rgSkinCount()) return "";
   return rgSkins[i].name;
+}
+
+int FurnaceGUI::rgLookOf(const String& id) {
+  for (int i=0; rgSkins[i].id; i++) {
+    if (id==rgSkins[i].id) return rgSkins[i].look;
+  }
+  return 0;
 }
 
 String FurnaceGUI::rgCurrentSkin() {
@@ -240,12 +293,62 @@ bool FurnaceGUI::rgApplySkin(const String& id) {
   settings.mainFont=sk->mainFont;
   settings.headFont=sk->mainFont;
   settings.mainFontPath=sk->mainPath;
-  settings.headFontPath=(sk->mainFont==6)?String("/fonts/Oxanium-Bold.ttf"):String("");
+  settings.headFontPath=sk->headPath;
   settings.mainFontSize=sk->mainSize;
   settings.patFont=sk->patFont;
   settings.patFontPath=sk->patPath;
   settings.patFontSize=sk->patSize;
   settings.headFontSize=MAX(16,sk->mainSize*27/16);
+
+  // padrão: cabeçalho, espaços entre colunas e números das linhas de cada programa
+  // (a fileira de botões extras embaixo do cabeçalho não existe nesses programas; volta pelo menu "++" do padrão)
+  if (sk->look!=0) { patExtraButtons=false; patChannelHints=0; }
+  switch (sk->look) {
+    case 1: // FamiTracker: cabeçalho em degradê com medidor, colunas com 4 px entre elas, linhas em hexadecimal
+      settings.channelStyle=6;
+      settings.channelVolStyle=0;
+      settings.channelFont=0;
+      settings.channelTextCenter=false;
+      settings.noteCellSpacing=4;
+      settings.insCellSpacing=4;
+      settings.volCellSpacing=4;
+      settings.effectCellSpacing=0;
+      settings.effectValCellSpacing=4;
+      settings.patRowsBase=1;
+      settings.overflowHighlight=false;
+      settings.centerPattern=false;
+      settings.headFontSize=sk->mainSize+2;
+      break;
+    case 2: // OpenMPT: cabeçalho-botão com LEDs, colunas do tamanho das do OpenMPT, linhas em decimal
+      settings.channelStyle=7;
+      settings.channelVolStyle=0;
+      settings.channelFont=0;
+      settings.channelTextCenter=true;
+      settings.noteCellSpacing=1;
+      settings.insCellSpacing=6;
+      settings.volCellSpacing=6;
+      settings.effectCellSpacing=1;
+      settings.effectValCellSpacing=2;
+      settings.patRowsBase=0;
+      settings.overflowHighlight=false;
+      settings.centerPattern=false;
+      settings.headFontSize=sk->mainSize+2;
+      break;
+    default: // volta ao padrão do Furnace
+      if (rgLookOf(rgCurrentSkin())!=0) {
+        settings.channelStyle=1;
+        settings.channelVolStyle=0;
+        settings.channelFont=1;
+        settings.channelTextCenter=true;
+        settings.noteCellSpacing=0;
+        settings.insCellSpacing=0;
+        settings.volCellSpacing=0;
+        settings.effectCellSpacing=0;
+        settings.effectValCellSpacing=0;
+        settings.patRowsBase=0;
+      }
+      break;
+  }
 
   e->setConf("rgSkin",id);
   writeConfig(e->getConfObject());

@@ -1243,6 +1243,16 @@ bool ImGui::ScrollbarEx(const ImRect& bb_frame, ImGuiID id, ImGuiAxis axis, ImS6
     float padding = IM_TRUNC(ImMin(style.ScrollbarPadding, ImMin(bb_frame_width, bb_frame_height) * 0.5f));
     bb.Expand(-padding);
 
+    // RG: setas nas pontas, como no Windows
+    ImRect rg_arrow_a, rg_arrow_b;
+    const bool rg_arrows = GImRgLook != 0 && bb.GetSize()[axis] > bb.GetSize()[axis ^ 1] * 3.0f;
+    if (rg_arrows)
+    {
+        const float s = ImFloor(bb.GetSize()[axis ^ 1]);
+        if (axis == ImGuiAxis_X) { rg_arrow_a = ImRect(bb.Min, ImVec2(bb.Min.x + s, bb.Max.y)); rg_arrow_b = ImRect(ImVec2(bb.Max.x - s, bb.Min.y), bb.Max); bb.Min.x += s; bb.Max.x -= s; }
+        else { rg_arrow_a = ImRect(bb.Min, ImVec2(bb.Max.x, bb.Min.y + s)); rg_arrow_b = ImRect(ImVec2(bb.Min.x, bb.Max.y - s), bb.Max); bb.Min.y += s; bb.Max.y -= s; }
+    }
+
     // V denote the main, longer axis of the scrollbar (= height for a vertical scrollbar)
     const float scrollbar_size_v = (axis == ImGuiAxis_X) ? bb.GetWidth() : bb.GetHeight();
     if (scrollbar_size_v < 1.0f)
@@ -1263,6 +1273,21 @@ bool ImGui::ScrollbarEx(const ImRect& bb_frame, ImGuiID id, ImGuiAxis axis, ImS6
     // Handle input right away. None of the code of Begin() is relying on scrolling position before calling Scrollbar().
     bool held = false;
     bool hovered = false;
+    bool rg_held_a = false, rg_held_b = false, rg_hov_a = false, rg_hov_b = false;
+    if (rg_arrows)
+    {
+        // as setas vêm antes, para o clique nelas não cair na barra
+        const ImS64 rg_max = ImMax((ImS64)1, size_contents_v - size_visible_v);
+        const ImS64 rg_step = ImMax((ImS64)1, (ImS64)(g.FontSize * 3.0f));
+        KeepAliveID(id + 1); KeepAliveID(id + 2);
+        bool rg_pa = ButtonBehavior(rg_arrow_a, id + 1, &rg_hov_a, &rg_held_a, ImGuiButtonFlags_NoNavFocus | ImGuiButtonFlags_PressedOnClick);
+        if (rg_pa || (rg_held_a && IsMouseClicked(ImGuiMouseButton_Left, ImGuiInputFlags_Repeat)))
+            *p_scroll_v = ImClamp(*p_scroll_v - rg_step, (ImS64)0, rg_max);
+        bool rg_pb = ButtonBehavior(rg_arrow_b, id + 2, &rg_hov_b, &rg_held_b, ImGuiButtonFlags_NoNavFocus | ImGuiButtonFlags_PressedOnClick);
+        if (rg_pb || (rg_held_b && IsMouseClicked(ImGuiMouseButton_Left, ImGuiInputFlags_Repeat)))
+            *p_scroll_v = ImClamp(*p_scroll_v + rg_step, (ImS64)0, rg_max);
+        bb_hit = bb;
+    }
     ItemAdd(bb_frame, id, NULL, ImGuiItemFlags_NoNav);
     ButtonBehavior(bb_hit, id, &hovered, &held, ImGuiButtonFlags_NoNavFocus);
 
@@ -1322,6 +1347,40 @@ bool ImGui::ScrollbarEx(const ImRect& bb_frame, ImGuiID id, ImGuiAxis axis, ImS6
         grab_rect = ImRect(ImLerp(bb.Min.x, bb.Max.x, grab_v_norm), bb.Min.y, ImLerp(bb.Min.x, bb.Max.x, grab_v_norm) + grab_h_pixels, bb.Max.y);
     else
         grab_rect = ImRect(bb.Min.x, ImLerp(bb.Min.y, bb.Max.y, grab_v_norm), bb.Max.x, ImLerp(bb.Min.y, bb.Max.y, grab_v_norm) + grab_h_pixels);
+    if (GImRgLook)
+    {
+        // RG: polegar e setas com moldura de botão
+        window->DrawList->AddRectFilled(grab_rect.Min, grab_rect.Max, GImRgLook == 1 ? GetColorU32(ImGuiCol_Button) : grab_col);
+        if (GImRgLook == 1) RgBevel(window->DrawList, grab_rect.Min, grab_rect.Max, 0);
+        if (rg_arrows)
+        {
+            const ImRect* ar[2] = { &rg_arrow_a, &rg_arrow_b };
+            const bool ah[2] = { rg_held_a, rg_held_b };
+            const bool ahv[2] = { rg_hov_a, rg_hov_b };
+            for (int k = 0; k < 2; k++)
+            {
+                const ImRect& r = *ar[k];
+                ImU32 fc = GetColorU32(ah[k] ? ImGuiCol_ButtonActive : (ahv[k] && GImRgLook == 2) ? ImGuiCol_ButtonHovered : (GImRgLook == 1 ? ImGuiCol_Button : ImGuiCol_ScrollbarBg));
+                window->DrawList->AddRectFilled(r.Min, r.Max, fc);
+                if (GImRgLook == 1) RgBevel(window->DrawList, r.Min, r.Max, ah[k] ? 2 : 0);
+                const float sz = ImFloor(r.GetWidth() * 0.22f) + 1.0f;
+                const float push = (ah[k] && GImRgLook == 1) ? 1.0f : 0.0f;
+                const ImVec2 c = ImVec2(ImFloor((r.Min.x + r.Max.x) * 0.5f) + push, ImFloor((r.Min.y + r.Max.y) * 0.5f) + push);
+                const ImU32 tc = GetColorU32(GImRgLook == 1 ? ImGuiCol_Text : ImGuiCol_ScrollbarGrabActive);
+                if (axis == ImGuiAxis_Y)
+                {
+                    if (k == 0) window->DrawList->AddTriangleFilled(ImVec2(c.x, c.y - sz * 0.5f), ImVec2(c.x + sz, c.y + sz * 0.5f), ImVec2(c.x - sz, c.y + sz * 0.5f), tc);
+                    else window->DrawList->AddTriangleFilled(ImVec2(c.x - sz, c.y - sz * 0.5f), ImVec2(c.x + sz, c.y - sz * 0.5f), ImVec2(c.x, c.y + sz * 0.5f), tc);
+                }
+                else
+                {
+                    if (k == 0) window->DrawList->AddTriangleFilled(ImVec2(c.x - sz * 0.5f, c.y), ImVec2(c.x + sz * 0.5f, c.y - sz), ImVec2(c.x + sz * 0.5f, c.y + sz), tc);
+                    else window->DrawList->AddTriangleFilled(ImVec2(c.x - sz * 0.5f, c.y - sz), ImVec2(c.x + sz * 0.5f, c.y), ImVec2(c.x - sz * 0.5f, c.y + sz), tc);
+                }
+            }
+        }
+        return held;
+    }
     window->DrawList->AddRectFilled(grab_rect.Min, grab_rect.Max, grab_col, style.ScrollbarRounding);
 
     return held;
@@ -7361,7 +7420,9 @@ bool ImGui::TreeNodeBehavior(ImGuiID id, ImGuiTreeNodeFlags flags, const char* l
         if (display_frame)
         {
             // Framed type
-            const ImU32 bg_col = GetColorU32((held && hovered) ? ImGuiCol_HeaderActive : hovered ? ImGuiCol_HeaderHovered : ImGuiCol_Header);
+            ImU32 bg_col = GetColorU32((held && hovered) ? ImGuiCol_HeaderActive : hovered ? ImGuiCol_HeaderHovered : ImGuiCol_Header);
+            if (GImRgLook) // RG: cabeçalho que abre/fecha vira uma barra com cara de botão
+                bg_col = GetColorU32((held && hovered) ? ImGuiCol_ButtonActive : hovered ? ImGuiCol_ButtonHovered : ImGuiCol_Button);
             RenderFrame(frame_bb.Min, frame_bb.Max, bg_col, true, style.FrameRounding);
             RenderNavCursor(frame_bb, id, nav_render_cursor_flags);
             if (span_all_columns && !span_all_columns_label)
@@ -7400,10 +7461,13 @@ bool ImGui::TreeNodeBehavior(ImGuiID id, ImGuiTreeNodeFlags flags, const char* l
             TreeNodeDrawLineToChildNode(ImVec2(text_pos.x - text_offset_x + padding.x, text_pos.y + g.FontSize * 0.5f));
 
         // Label
+        const bool rg_inv_t = GImRgLook == 1 && !display_frame && (hovered || selected);
+        if (rg_inv_t) PushStyleColor(ImGuiCol_Text, IM_COL32(255, 255, 255, 255));
         if (display_frame)
             RenderTextClipped(text_pos, frame_bb.Max, label, label_end, &label_size);
         else
             RenderText(text_pos, label, label_end, false);
+        if (rg_inv_t) PopStyleColor();
 
         if (span_all_columns_label)
             TablePopBackgroundChannel();
@@ -7802,6 +7866,9 @@ bool ImGui::Selectable(const char* label, bool selected, ImGuiSelectableFlags fl
     }
 
     // Text stays at the submission position. Alignment/clipping extents ignore SpanAllColumns.
+    // RG: no Windows clássico, item destacado tem fundo azul-marinho e texto branco
+    const bool rg_inv = GImRgLook == 1 && is_visible && (selected || (hovered && !(g.IO.ConfigFlags&ImGuiConfigFlags_NoHoverColors)));
+    if (rg_inv) PushStyleColor(ImGuiCol_Text, IM_COL32(255, 255, 255, 255));
     if (is_visible) {
       if(flags & ImGuiSelectableFlags_NoHashTextHide)
       {
@@ -7812,6 +7879,7 @@ bool ImGui::Selectable(const char* label, bool selected, ImGuiSelectableFlags fl
           RenderTextClipped(pos, ImVec2(ImMin(pos.x + size.x, window->WorkRect.Max.x), pos.y + size.y), label, label_end, &label_size, style.SelectableTextAlign, &bb);
       }
     }
+    if (rg_inv) PopStyleColor();
 
 #ifdef IMGUI_DEBUG_BOXSELECT
     if (g.BoxSelectState.UnclipMode) { GetForegroundDrawList()->AddText(pos, IM_COL32(255,255,0,200), label, label_end); }
@@ -9723,11 +9791,14 @@ bool ImGui::BeginMenuEx(const char* label, const char* icon, bool enabled)
         float extra_w = ImMax(0.0f, GetContentRegionAvail().x - min_w);
         ImVec2 text_pos(window->DC.CursorPos.x, pos.y + window->DC.CurrLineTextBaseOffset);
         pressed = Selectable("", menu_is_open, selectable_flags | ImGuiSelectableFlags_SpanAvailWidth, ImVec2(min_w, label_size.y));
+        const bool rg_inv_m = GImRgLook == 1 && (menu_is_open || (g.LastItemData.StatusFlags & ImGuiItemStatusFlags_HoveredRect));
+        if (rg_inv_m) PushStyleColor(ImGuiCol_Text, IM_COL32(255, 255, 255, 255));
         LogSetNextTextDecoration("", ">");
         RenderText(ImVec2(text_pos.x + offsets->OffsetLabel, text_pos.y), label, label_end, false);
         if (icon_w > 0.0f)
             RenderText(ImVec2(text_pos.x + offsets->OffsetIcon, text_pos.y), icon);
         RenderArrow(window->DrawList, ImVec2(text_pos.x + offsets->OffsetMark + extra_w + g.FontSize * 0.30f, text_pos.y), GetColorU32(ImGuiCol_Text), ImGuiDir_Right);
+        if (rg_inv_m) PopStyleColor();
         popup_pos = ImVec2(pos.x, text_pos.y - style.WindowPadding.y);
     }
     style.SelectableRounding = backup_rounding;
@@ -9944,6 +10015,8 @@ bool ImGui::MenuItemEx(const char* label, const char* icon, const char* shortcut
         float stretch_w = ImMax(0.0f, GetContentRegionAvail().x - min_w);
         ImVec2 text_pos(pos.x, pos.y + window->DC.CurrLineTextBaseOffset);
         pressed = Selectable("", false, selectable_flags | ImGuiSelectableFlags_SpanAvailWidth, ImVec2(min_w, label_size.y));
+        const bool rg_inv_m = GImRgLook == 1 && (g.LastItemData.StatusFlags & ImGuiItemStatusFlags_HoveredRect) && enabled;
+        if (rg_inv_m) PushStyleColor(ImGuiCol_Text, IM_COL32(255, 255, 255, 255));
         if (g.LastItemData.StatusFlags & ImGuiItemStatusFlags_Visible)
         {
             RenderText(text_pos + ImVec2(offsets->OffsetLabel, 0.0f), label, label_end, false);
@@ -9959,6 +10032,7 @@ bool ImGui::MenuItemEx(const char* label, const char* icon, const char* shortcut
             if (selected)
                 RenderCheckMark(window->DrawList, text_pos + ImVec2(offsets->OffsetMark + stretch_w + g.FontSize * 0.40f, g.FontSize * 0.134f * 0.5f), GetColorU32(ImGuiCol_Text), g.FontSize * 0.866f);
         }
+        if (rg_inv_m) PopStyleColor();
     }
     style.SelectableRounding = backup_rounding;
 
@@ -11293,6 +11367,31 @@ void ImGui::TabItemBackground(ImDrawList* draw_list, const ImRect& bb, ImGuiTabI
     const float rounding = ImMax(0.0f, ImMin((flags & ImGuiTabItemFlags_Button) ? g.Style.FrameRounding : g.Style.TabRounding, width * 0.5f - 1.0f));
     const float y1 = bb.Min.y + 1.0f; // Leave a bit of room in title bars.
     const float y2 = bb.Max.y - g.Style.TabBarBorderSize;
+    if (GImRgLook)
+    {
+        // RG: aba do Windows (a escolhida fica mais alta e emendada no painel)
+        const bool sel = (col == GetColorU32(ImGuiCol_TabSelected) || col == GetColorU32(ImGuiCol_TabDimmedSelected));
+        const float x0 = ImFloor(bb.Min.x), x1 = ImFloor(bb.Max.x), top = ImFloor(sel ? bb.Min.y : bb.Min.y + 2.0f), bot = ImFloor(bb.Max.y) + (sel ? 1.0f : 0.0f);
+        draw_list->AddRectFilled(ImVec2(x0, top), ImVec2(x1, bot), col);
+        const float a = g.Style.Alpha;
+        auto C = [&](int r, int gg, int b) { return IM_COL32(r, gg, b, (int)(255.0f * a)); };
+        if (GImRgLook == 1)
+        {
+            draw_list->AddRectFilled(ImVec2(x0, top + 2), ImVec2(x0 + 1, bot), C(255, 255, 255));
+            draw_list->AddRectFilled(ImVec2(x0 + 1, top + 1), ImVec2(x0 + 2, top + 2), C(255, 255, 255));
+            draw_list->AddRectFilled(ImVec2(x0 + 2, top), ImVec2(x1 - 2, top + 1), C(255, 255, 255));
+            draw_list->AddRectFilled(ImVec2(x1 - 2, top + 1), ImVec2(x1 - 1, bot), C(0x80, 0x80, 0x80));
+            draw_list->AddRectFilled(ImVec2(x1 - 1, top + 2), ImVec2(x1, bot), C(0x40, 0x40, 0x40));
+        }
+        else
+        {
+            const ImU32 bc = C(0xd9, 0xd9, 0xd9);
+            draw_list->AddRectFilled(ImVec2(x0, top), ImVec2(x1, top + 1), bc);
+            draw_list->AddRectFilled(ImVec2(x0, top), ImVec2(x0 + 1, bot), bc);
+            draw_list->AddRectFilled(ImVec2(x1 - 1, top), ImVec2(x1, bot), bc);
+        }
+        return;
+    }
     draw_list->AddRectFilled(bb.Min, ImVec2(bb.Max.x, y2), col, rounding, ImDrawFlags_RoundCornersTop);
     if (g.Style.TabBorderSize > 0.0f)
     {

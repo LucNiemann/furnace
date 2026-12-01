@@ -332,6 +332,10 @@ void FurnaceGUI::drawOrders() {
       }
       ImVec2 clipBegin=ImGui::GetCursorScreenPos();
       ImVec2 clipEnd=clipBegin+ImGui::GetContentRegionAvail();
+      if (rgLook==1) {
+        // RG: lista de frames do FamiTracker: fundo preto como o do padrão
+        ImGui::GetWindowDrawList()->AddRectFilled(clipBegin,clipEnd,ImGui::GetColorU32(uiColors[GUI_COLOR_PATTERN_BG]));
+      }
       if (ImGui::BeginTable("OrdersTable",1+displayChans,(tooSmall?ImGuiTableFlags_SizingFixedFit:ImGuiTableFlags_SizingStretchSame)|ImGuiTableFlags_ScrollX|ImGuiTableFlags_ScrollY)) {
         if (tooSmall) {
           // set up cell sizes? I don't know
@@ -363,7 +367,14 @@ void FurnaceGUI::drawOrders() {
             ImVec2 rBegin=ImGui::GetCursorScreenPos();
             rBegin.y-=ImGui::GetStyle().CellPadding.y;
             ImVec2 rEnd=ImVec2(clipEnd.x,rBegin.y+lineHeight);
+            if (rgLook==1) {
+              // RG: frame atual com a barra azul em degradê do FamiTracker
+              ImU32 cTop=IM_COL32(0x30,0x20,0xa0,255), cBot=IM_COL32(0x1d,0x13,0x60,255);
+              dl->AddRectFilledMultiColor(ImVec2(rBegin.x,rBegin.y+1),rEnd,cTop,cTop,cBot,cBot);
+              dl->AddRectFilled(rBegin,ImVec2(rEnd.x,rBegin.y+1),IM_COL32(0x3d,0x2e,0xa8,255));
+            } else {
             dl->AddRect(rBegin,rEnd,ImGui::GetColorU32(uiColors[GUI_COLOR_ORDER_SELECTED]),2.0f*dpiScale);
+            }
             ImGui::PopClipRect();
           }
           ImGui::PushStyleColor(ImGuiCol_Text,uiColors[GUI_COLOR_ORDER_ROW_INDEX]);

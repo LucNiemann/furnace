@@ -3359,6 +3359,10 @@ class FurnaceGUI {
   void drawPatManager();
   // Registro Gamer: piano roll (rgPianoRoll.cpp)
   bool rgPianoRollOpen=false;
+  // RG: visual de programa do Windows (0 nenhum, 1 FamiTracker/Windows clássico, 2 OpenMPT/Windows 10) — rgSkins.cpp
+  int rgLook=0;
+  float rgChanGap=0.0f;
+  int rgLookOf(const String& id);
   void drawRgPianoRoll();
   void drawSysManager();
   void drawRegView();

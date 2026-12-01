@@ -270,7 +270,7 @@ void FurnaceGUI::drawPattern() {
       }
 
       // add the pattern border size
-      size.x+=PAT_BORDER_SIZE;
+      size.x+=PAT_BORDER_SIZE+rgChanGap*dpiScale;
 
       // populate remaining cells
       for (; now&(DIV_MAX_COLS-1); now++) {
@@ -480,6 +480,14 @@ void FurnaceGUI::drawPattern() {
           sizeHeader.y+=6.0f*dpiScale;
         }
 
+        // RG: cabeçalho do FamiTracker (nome em cima, medidor de volume embaixo) e do OpenMPT (botão)
+        if (settings.channelStyle==6) {
+          sizeHeader.y=ImGui::GetFontSize()+22.0f*dpiScale;
+        }
+        if (settings.channelStyle==7) {
+          sizeHeader.y=ImGui::GetFontSize()+11.0f*dpiScale;
+        }
+
         ImVec2 minAreaHeader=window->DC.CursorPos;
         ImVec2 maxAreaHeader=ImVec2(
           minAreaHeader.x+sizeHeader.x,
@@ -627,6 +635,94 @@ void FurnaceGUI::drawPattern() {
               // whaaaaa?
               dl->AddRect(rMin,rMax,fadeCol,0.0f,2.0*dpiScale);
               dl->AddTextNoHashHide(ImVec2(minLabelArea.x,rectHeader.Min.y+3.0*dpiScale),ImGui::GetColorU32(channelTextColor(i)),chanID);
+            }
+            break;
+          }
+          case 6: { // RG: FamiTracker
+            ImGui::ItemSize(sizeHeader,ImGui::GetStyle().FramePadding.y);
+            if (ImGui::ItemAdd(rectHeader,ImGui::GetID(chanID))) {
+              bool hovered=ImGui::ItemHoverable(rectHeader,ImGui::GetID(chanID),0);
+              float x0=floorf(rectHeader.Min.x), y0=floorf(rectHeader.Min.y), x1=floorf(rectHeader.Max.x), y1=floorf(rectHeader.Max.y);
+              // fundo: face -> branco (1/3) -> cinza da área de trabalho (avermelhado no modo de edição)
+              ImU32 c1=IM_COL32(0xd4,0xd0,0xc8,255), c2=IM_COL32(0xff,0xff,0xff,255);
+              ImU32 c3=edit?IM_COL32(0x9a,0x73,0x73,255):IM_COL32(0x80,0x80,0x80,255);
+              float ym=y0+(y1-y0)/3.0f;
+              if (muted) {
+                dl->AddRectFilledMultiColor(ImVec2(x0,y0),ImVec2(x1,ym),c1,c1,c1,c1);
+              } else {
+                dl->AddRectFilledMultiColor(ImVec2(x0,y0),ImVec2(x1,ym),c1,c1,c2,c2);
+              }
+              dl->AddRectFilledMultiColor(ImVec2(x0,ym),ImVec2(x1,y1),muted?c1:c2,muted?c1:c2,c3,c3);
+              // moldura 3D (afundada quando o canal está mudo, como botão apertado)
+              ImU32 lt=IM_COL32(255,255,255,255), dk=IM_COL32(0x80,0x80,0x80,255);
+              if (muted) { lt=IM_COL32(0xc0,0xc0,0xc0,255); }
+              dl->AddRectFilled(ImVec2(x0,y0),ImVec2(x1-1,y0+1),lt);
+              dl->AddRectFilled(ImVec2(x0,y0),ImVec2(x0+1,y1-1),lt);
+              dl->AddRectFilled(ImVec2(x0,y1-1),ImVec2(x1,y1),dk);
+              dl->AddRectFilled(ImVec2(x1-1,y0),ImVec2(x1,y1),dk);
+              // nome (com sombra clara), vermelho se mudo, amarelado com o mouse em cima
+              ImU32 tc=muted?IM_COL32(0xe0,0x20,0x20,255):(hovered?IM_COL32(0x33,0x33,0x00,255):IM_COL32(0,0,0,255));
+              ImVec2 tp=ImVec2(x0+10.0f*dpiScale,y0+4.0f*dpiScale+(muted?1.0f:0.0f));
+              ImGui::PushFont(mainFont);
+              dl->AddTextNoHashHide(tp+ImVec2(1,1),IM_COL32(0xff,0xff,0xff,200),chanID);
+              dl->AddTextNoHashHide(tp,tc,chanID);
+              ImGui::PopFont();
+              // medidor: 15 quadradinhos do verde ao amarelo
+              int level=0;
+              if (e->isRunning()) level=(int)(chanOscVol[i]*15.0f+0.5f);
+              if (level>15) level=15;
+              float barTop=floorf(y1-9.0f*dpiScale);
+              float barH=floorf(5.0f*dpiScale);
+              float barSize=floorf((x1-x0-6.0f*dpiScale)/16.0f);
+              float bx=x0+7.0f*dpiScale;
+              for (int j=0; j<15 && barSize>=2.0f; j++) {
+                float t=(float)(j*j)/300.0f;
+                ImVec4 lc=ImVec4(ImLerp(0x40/255.0f,0xf0/255.0f,t),ImLerp(0xf0/255.0f,0xf0/255.0f,t),ImLerp(0x20/255.0f,0x00/255.0f,t),1.0f);
+                ImVec4 dkc=ImVec4(0x98/255.0f,0x9c/255.0f,0x98/255.0f,1.0f);
+                ImVec4 cc=(j<level)?lc:dkc;
+                ImVec4 sh=ImVec4(cc.x*0.6f,cc.y*0.6f,cc.z*0.6f,1.0f);
+                float x=bx+j*barSize;
+                dl->AddRectFilled(ImVec2(x+barSize-1,barTop+1),ImVec2(x+barSize,barTop+barH+1),ImGui::GetColorU32(sh));
+                dl->AddRectFilled(ImVec2(x+1,barTop+barH),ImVec2(x+barSize,barTop+barH+1),ImGui::GetColorU32(sh));
+                dl->AddRectFilled(ImVec2(x,barTop),ImVec2(x+barSize-1,barTop+barH),ImGui::GetColorU32(cc));
+              }
+            }
+            break;
+          }
+          case 7: { // RG: OpenMPT (botão com o nome; medidor de LEDs embaixo)
+            ImGui::ItemSize(sizeHeader,ImGui::GetStyle().FramePadding.y);
+            if (ImGui::ItemAdd(rectHeader,ImGui::GetID(chanID))) {
+              bool hovered=ImGui::ItemHoverable(rectHeader,ImGui::GetID(chanID),0);
+              bool held=hovered && ImGui::IsMouseDown(ImGuiMouseButton_Left);
+              float x0=floorf(rectHeader.Min.x), y0=floorf(rectHeader.Min.y), x1=floorf(rectHeader.Max.x), y1=floorf(rectHeader.Max.y);
+              float yb=floorf(y0+ImGui::GetFontSize()+5.0f*dpiScale);
+              ImU32 face=IM_COL32(0xf0,0xf0,0xf0,255), hi=IM_COL32(255,255,255,255), sh=IM_COL32(0xa0,0xa0,0xa0,255);
+              dl->AddRectFilled(ImVec2(x0,y0),ImVec2(x1,y1),face);
+              ImU32 tl=held?sh:hi, br=held?hi:sh;
+              dl->AddRectFilled(ImVec2(x0,y0),ImVec2(x1-1,y0+1),tl);
+              dl->AddRectFilled(ImVec2(x0,y0),ImVec2(x0+1,yb-1),tl);
+              dl->AddRectFilled(ImVec2(x0,yb-1),ImVec2(x1,yb),br);
+              dl->AddRectFilled(ImVec2(x1-1,y0),ImVec2(x1,yb),br);
+              ImGui::PushFont(mainFont);
+              ImVec2 ts=ImGui::CalcTextSize(chanID);
+              ImVec2 tp=ImVec2(floorf((x0+x1-ts.x)*0.5f)+(held?1.0f:0.0f),floorf(y0+(yb-y0-ts.y)*0.5f)+(held?1.0f:0.0f));
+              dl->AddTextNoHashHide(tp,muted?IM_COL32(0x6d,0x6d,0x6d,255):IM_COL32(0,0,0,255),chanID);
+              ImGui::PopFont();
+              // LEDs: metade esquerda acende para a esquerda, a direita para a direita (verde, amarelo, vermelho)
+              float ledH=floorf(4.0f*dpiScale), ledW=floorf(3.0f*dpiScale);
+              float ly=floorf(yb+(y1-yb-ledH)*0.5f);
+              float cx=floorf((x0+x1)*0.5f);
+              int lit=0;
+              if (e->isRunning()) lit=(int)(chanOscVol[i]*8.0f+0.5f);
+              if (lit>8) lit=8;
+              for (int side=0; side<2; side++) {
+                for (int j=0; j<8; j++) {
+                  ImU32 c=IM_COL32(0x30,0x30,0x30,255);
+                  if (j<lit) c=(j<5)?IM_COL32(0x00,0xc8,0x00,255):(j<7)?IM_COL32(0xff,0xc8,0x00,255):IM_COL32(0xe1,0x00,0x00,255);
+                  float x=side?(cx+2.0f+j*(ledW+1.0f)):(cx-2.0f-(j+1)*(ledW+1.0f)+1.0f);
+                  dl->AddRectFilled(ImVec2(x,ly),ImVec2(x+ledW,ly+ledH),c);
+                }
+              }
             }
             break;
           }
@@ -981,6 +1077,7 @@ void FurnaceGUI::drawPattern() {
 
       //// BORDERS.
       for (int i=0; i<=chans; i++) {
+        if (rgLook) break; // RG: os cabeçalhos do FamiTracker/OpenMPT já têm moldura própria
         if (i<chans) {
           if (!e->curSubSong->chanShow[i]) continue;
         }
@@ -1185,6 +1282,51 @@ void FurnaceGUI::drawPattern() {
             playheadY=pos.y;
           }
 
+          // RG: barras de linha do FamiTracker (degradê) e do OpenMPT (cinza/amarelo)
+          if (rgLook) {
+            ImU32 rowFg=0;
+            bool cursorRow=(cursor.y==row && cursor.order==ord);
+            bool playRow=(isPlaying && oldRow==row && ord==playOrder);
+            if (rgLook==1) {
+              if (cursorRow) {
+                rowFg=edit?IM_COL32(0x80,0x20,0x30,255):IM_COL32(0x30,0x20,0xa0,255);
+                if (curWindowLast!=GUI_WINDOW_PATTERN) rowFg=IM_COL32(0x60,0x60,0x60,255);
+              } else if (playRow && !followPattern) {
+                rowFg=IM_COL32(0x50,0x00,0x40,255);
+              }
+              if (rowFg) {
+                ImVec4 fg=ImGui::ColorConvertU32ToFloat4(rowFg);
+                ImVec4 bg=uiColors[GUI_COLOR_PATTERN_BG];
+                if (e->curSubSong->hilightB>0 && !(row%e->curSubSong->hilightB)) bg=uiColors[GUI_COLOR_PATTERN_HI_2];
+                else if (e->curSubSong->hilightA>0 && !(row%e->curSubSong->hilightA)) bg=uiColors[GUI_COLOR_PATTERN_HI_1];
+                ImVec4 bottom=ImLerp(bg,fg,0.6f); bottom.w=1.0f;
+                ImVec4 topL=ImLerp(ImVec4(1,1,1,1),fg,0.95f); topL.w=1.0f;
+                ImU32 cTop=ImGui::GetColorU32(fg), cBot=ImGui::GetColorU32(bottom), cLine=ImGui::GetColorU32(topL);
+                for (int k=0; k<chans; k++) {
+                  if (!e->curSubSong->chanShow[k]) continue;
+                  float xa=top.x+PAT_COARSE_X(k), xb=top.x+PAT_COARSE_X(k+1)-PAT_BORDER_SIZE;
+                  dl->AddRectFilledMultiColor(ImVec2(xa,pos.y+1),ImVec2(xb,pos.y+patLineHeight),cTop,cTop,cBot,cBot);
+                  dl->AddRectFilled(ImVec2(xa,pos.y),ImVec2(xb,pos.y+1),cLine);
+                }
+                thisRowBg=0;
+              } else {
+                // FamiTracker não pinta a linha do modo de edição nem a de tocar com cor própria
+                if (thisRowBg==ImGui::GetColorU32(uiColors[GUI_COLOR_EDITING]) || thisRowBg==ImGui::GetColorU32(uiColors[GUI_COLOR_EDITING_CLONE]) || thisRowBg==ImGui::GetColorU32(uiColors[GUI_COLOR_PATTERN_PLAY_HEAD])) {
+                  thisRowBg=0;
+                  if (e->curSubSong->hilightB>0 && !(row%e->curSubSong->hilightB)) thisRowBg=ImGui::GetColorU32(uiColors[GUI_COLOR_PATTERN_HI_2]);
+                  else if (e->curSubSong->hilightA>0 && !(row%e->curSubSong->hilightA)) thisRowBg=ImGui::GetColorU32(uiColors[GUI_COLOR_PATTERN_HI_1]);
+                }
+              }
+            } else {
+              // OpenMPT: linha do cursor cinza (com a janela em foco), linha tocando amarela
+              thisRowBg=0;
+              if (e->curSubSong->hilightB>0 && !(row%e->curSubSong->hilightB)) thisRowBg=ImGui::GetColorU32(uiColors[GUI_COLOR_PATTERN_HI_2]);
+              else if (e->curSubSong->hilightA>0 && !(row%e->curSubSong->hilightA)) thisRowBg=ImGui::GetColorU32(uiColors[GUI_COLOR_PATTERN_HI_1]);
+              if (playRow) thisRowBg=IM_COL32(0xff,0xff,0x80,255);
+              if (cursorRow && curWindowLast==GUI_WINDOW_PATTERN) thisRowBg=IM_COL32(0xc0,0xc0,0xc0,255);
+            }
+          }
+
           if (thisRowBg) {
             if (settings.overflowHighlight) {
               dl->AddRectFilled(
@@ -1257,6 +1399,10 @@ void FurnaceGUI::drawPattern() {
               selRect.Max,
               ImGui::ColorConvertFloat4ToU32(uiColors[GUI_COLOR_PATTERN_SELECTION])
             );
+            // RG: FamiTracker contorna a seleção com uma borda clara
+            if (rgLook==1 && (sel1.xCoarse!=sel2.xCoarse || sel1.xFine!=sel2.xFine || sel1.y!=sel2.y || sel1.order!=sel2.order)) {
+              dl->AddRect(selRect.Min,selRect.Max,IM_COL32(0xc8,0xc4,0xf8,255));
+            }
             curSelFindStage=3;
             break;
           }
@@ -1282,6 +1428,16 @@ void FurnaceGUI::drawPattern() {
             if (cursor.xCoarse>=0 && cursor.xCoarse<chans) {
               if (e->curSubSong->chanShow[cursor.xCoarse]) {
                 hoverOverCursor=(hovered && pointer.xCoarse==cursor.xCoarse && pointer.xFine==cursor.xFine && pointer.y==cursor.y && pointer.order==cursor.order);
+                if (rgLook==1) {
+                  // RG: cursor do FamiTracker: caixa cinza em degradê com borda 3D
+                  ImVec2 ca=ImVec2(floorf(top.x+PAT_CHAN_X(cursor.xCoarse,cursor.xFine)),floorf(pos.y));
+                  ImVec2 cb=ImVec2(floorf(top.x+PAT_CHAN_X(cursor.xCoarse,cursor.xFine+1)),floorf(pos.y+patLineHeight));
+                  dl->AddRectFilledMultiColor(ca,cb,IM_COL32(0x80,0x80,0x80,255),IM_COL32(0x80,0x80,0x80,255),IM_COL32(0x4c,0x4c,0x4c,255),IM_COL32(0x4c,0x4c,0x4c,255));
+                  dl->AddRectFilled(ca,ImVec2(cb.x-1,ca.y+1),IM_COL32(0x80,0x80,0x80,255));
+                  dl->AddRectFilled(ca,ImVec2(ca.x+1,cb.y-1),IM_COL32(0x80,0x80,0x80,255));
+                  dl->AddRectFilled(ImVec2(ca.x,cb.y-1),cb,IM_COL32(0x40,0x40,0x40,255));
+                  dl->AddRectFilled(ImVec2(cb.x-1,ca.y),cb,IM_COL32(0x40,0x40,0x40,255));
+                } else {
                 dl->AddRectFilled(
                   ImVec2(top.x+PAT_CHAN_X(cursor.xCoarse,cursor.xFine),pos.y),
                   ImVec2(top.x+PAT_CHAN_X(cursor.xCoarse,cursor.xFine+1),pos.y+patLineHeight),
@@ -1289,6 +1445,7 @@ void FurnaceGUI::drawPattern() {
                     ImGui::ColorConvertFloat4ToU32(uiColors[GUI_COLOR_PATTERN_CURSOR_HOVER]):
                     ImGui::ColorConvertFloat4ToU32(uiColors[GUI_COLOR_PATTERN_CURSOR])
                 );
+                }
                 // display an indicator for the current nibble
                 if (curNibble) {
                   WAKE_UP;
@@ -1328,6 +1485,25 @@ void FurnaceGUI::drawPattern() {
         }
       }
 
+      // RG: casas vazias do FamiTracker (tracinhos) e seleção invertida do OpenMPT (fundo preto, letra branca)
+      auto rgBars=[&](ImVec2 p, int n, ImU32 c) {
+        float bw=floorf(patLineHeight/3.0f);
+        float cy=floorf(p.y+patLineHeight*0.5f)-1.0f;
+        for (int q=0; q<n; q++) {
+          float cx=floorf(p.x+oneCharSize*(q+0.5f)-bw*0.5f);
+          dl->AddRectFilled(ImVec2(cx,cy),ImVec2(cx+bw,cy+MAX(1.0f,floorf(dpiScale))),c);
+        }
+      };
+      auto rgSel=[&](int ch, int fine, int o, int r) -> bool {
+        if (rgLook!=2 || sel1.xCoarse<0) return false;
+        if (o<sel1.order || (o==sel1.order && r<sel1.y)) return false;
+        if (o>sel2.order || (o==sel2.order && r>sel2.y)) return false;
+        if (ch<sel1.xCoarse || (ch==sel1.xCoarse && fine<sel1.xFine)) return false;
+        if (ch>sel2.xCoarse || (ch==sel2.xCoarse && fine>sel2.xFine)) return false;
+        return true;
+      };
+      const ImU32 rgWhite=IM_COL32(255,255,255,255);
+
       // channels and borders
       bool isFirstChan=true;
       ImU32 activeColor=ImGui::GetColorU32(uiColors[GUI_COLOR_PATTERN_ACTIVE]);
@@ -1343,12 +1519,24 @@ void FurnaceGUI::drawPattern() {
         if (thisTop.x>=winRect.Max.x) break;
         if (top.x+PAT_COARSE_X(i+1)<winRect.Min.x) continue;
 
+        if (rgLook==1) {
+          // RG: FamiTracker: 1 pixel cinza-escuro entre os canais
+          dl->AddRectFilled(ImVec2(floorf(top.x+PAT_COARSE_X(i+1))-1.0f,thisTop.y),ImVec2(floorf(top.x+PAT_COARSE_X(i+1)),maxArea.y),IM_COL32(0x40,0x40,0x40,255));
+        } else if (rgLook==2) {
+          // RG: OpenMPT: separador de 4 pixels (realce, face, face, sombra) no fim do canal
+          float xs=floorf(top.x+PAT_COARSE_X(i+1))-4.0f*dpiScale;
+          float w=floorf(dpiScale);
+          dl->AddRectFilled(ImVec2(xs,thisTop.y),ImVec2(xs+4.0f*dpiScale,maxArea.y),IM_COL32(0xf0,0xf0,0xf0,255));
+          dl->AddRectFilled(ImVec2(xs,thisTop.y),ImVec2(xs+w,maxArea.y),IM_COL32(0xff,0xff,0xff,255));
+          dl->AddRectFilled(ImVec2(xs+4.0f*dpiScale-w,thisTop.y),ImVec2(xs+4.0f*dpiScale,maxArea.y),IM_COL32(0xa0,0xa0,0xa0,255));
+        } else {
         dl->AddLine(
           ImVec2(thisTop.x-PAT_BORDER_SIZE,thisTop.y),
           ImVec2(thisTop.x-PAT_BORDER_SIZE,maxArea.y),
           ImGui::ColorConvertFloat4ToU32(ImGui::GetStyle().Colors[ImGuiCol_TableBorderLight]),
           PAT_BORDER_SIZE
         );
+        }
 
         int ord=firstOrd;
         int row=firstRow;
@@ -1440,9 +1628,10 @@ void FurnaceGUI::drawPattern() {
             }
           } else {
             if (pat->newData[row][DIV_PAT_NOTE]==-1) {
-              dl->AddText(pos,inactiveColor,idN,idN+3);
+              if (rgLook==1) rgBars(pos,3,inactiveColor);
+              else dl->AddText(pos,rgSel(i,0,ord,row)?rgWhite:inactiveColor,idN,idN+3);
             } else {
-              dl->AddText(pos,activeColor,idN,idN+3);
+              dl->AddText(pos,rgSel(i,0,ord,row)?rgWhite:activeColor,idN,idN+3);
             }
           }
 
@@ -1458,12 +1647,20 @@ void FurnaceGUI::drawPattern() {
           ImU32 emptyVol=emptyTint(uiColors[GUI_COLOR_PATTERN_VOLUME_MAX],0.75f);
           ImU32 emptyFx=emptyTint(uiColors[GUI_COLOR_PATTERN_EFFECT_PITCH],0.75f);
           ImU32 emptyFxVal=emptyTint(uiColors[GUI_COLOR_PATTERN_EFFECT_PANNING],0.60f);
+          if (rgLook) {
+            // FamiTracker e OpenMPT: casa vazia sempre na mesma cor apagada
+            emptyIns=emptyVol=emptyFx=emptyFxVal=inactiveColor;
+          }
 
           // instrument
           if (e->curSubSong->chanCollapse[i]<3) {
             pos.x+=noteCellSize.x;
             if (pat->newData[row][DIV_PAT_INS]==-1) {
-              dl->AddText(pos,emptyIns,emptyLabel2,emptyLabel2+2);
+              if (rgLook==1) rgBars(pos,2,emptyIns);
+              else dl->AddText(pos,rgSel(i,1,ord,row)?rgWhite:emptyIns,emptyLabel2,emptyLabel2+2);
+            } else if (rgSel(i,1,ord,row)) {
+              snprintf(id,63,"%.2X",pat->newData[row][DIV_PAT_INS]);
+              dl->AddText(pos,rgWhite,id,id+2);
             } else {
               snprintf(id,63,"%.2X",pat->newData[row][DIV_PAT_INS]);
               if (pat->newData[row][DIV_PAT_INS]<0 || pat->newData[row][DIV_PAT_INS]>=e->song.insLen) {
@@ -1483,13 +1680,14 @@ void FurnaceGUI::drawPattern() {
           if (e->curSubSong->chanCollapse[i]<2 && hasVolumeColumn) {
             pos.x+=insCellSize.x;
             if (pat->newData[row][DIV_PAT_VOL]==-1) {
-              dl->AddText(pos,emptyVol,emptyLabel2,emptyLabel2+2);
+              if (rgLook==1) rgBars(pos,2,emptyVol);
+              else dl->AddText(pos,rgSel(i,2,ord,row)?rgWhite:emptyVol,emptyLabel2,emptyLabel2+2);
             } else {
               int volColor=(pat->newData[row][DIV_PAT_VOL]*127)/chanVolMax;
               if (volColor>127) volColor=127;
               if (volColor<0) volColor=0;
               snprintf(id,63,"%.2X",pat->newData[row][DIV_PAT_VOL]);
-              dl->AddText(pos,ImGui::GetColorU32(volColors[volColor]),id,id+2);
+              dl->AddText(pos,rgSel(i,2,ord,row)?rgWhite:ImGui::GetColorU32(volColors[volColor]),id,id+2);
             }
           }
 
@@ -1503,7 +1701,8 @@ void FurnaceGUI::drawPattern() {
               // effect
               pos.x+=(k==0)?volCellSize.x:effectValCellSize.x;
               if (pat->newData[row][index]==-1) {
-                dl->AddText(pos,emptyFx,emptyLabel2,emptyLabel2+2);
+                if (rgLook==1) rgBars(pos,2,emptyFx);
+                else dl->AddText(pos,rgSel(i,3+2*k,ord,row)?rgWhite:emptyFx,emptyLabel2,emptyLabel2+2);
               } else {
                 if (pat->newData[row][index]>0xff) {
                   snprintf(id,63,"??");
@@ -1517,10 +1716,14 @@ void FurnaceGUI::drawPattern() {
                     snprintf(id,63," %.1X",data);
                   }
                 }
-                dl->AddText(pos,effectColor,id,id+2);
+                dl->AddText(pos,rgSel(i,3+2*k,ord,row)?rgWhite:effectColor,id,id+2);
               }
 
               // effect value
+              if (rgLook==1 && pat->newData[row][index]!=-1) {
+                // FamiTracker: o valor do efeito fica na cor do texto normal
+                effectColor=activeColor;
+              }
               pos.x+=effectCellSize.x;
               const bool isKlattschPhoneme=(
                 e->song.sysOfChan[i]==DIV_SYSTEM_KLATTSCH &&
@@ -1536,10 +1739,11 @@ void FurnaceGUI::drawPattern() {
                 snprintf(id,63,"%-2.2s",KlattschInput::phonemeName(*klBank,pat->newData[row][indexVal]));
                 dl->AddText(pos,effectColor,id,id+2);
               } else if (pat->newData[row][indexVal]==-1) {
-                dl->AddText(pos,effectColor,emptyLabel2,emptyLabel2+2);
+                if (rgLook==1) rgBars(pos,2,pat->newData[row][index]==-1?emptyFxVal:effectColor);
+                else dl->AddText(pos,rgSel(i,4+2*k,ord,row)?rgWhite:effectColor,emptyLabel2,emptyLabel2+2);
               } else {
                 snprintf(id,63,"%.2X",pat->newData[row][indexVal]);
-                dl->AddText(pos,effectColor,id,id+2);
+                dl->AddText(pos,rgSel(i,4+2*k,ord,row)?rgWhite:effectColor,id,id+2);
               }
             }
           }
@@ -1643,7 +1847,19 @@ void FurnaceGUI::drawPattern() {
           snprintf(id,63,"%3d",row);
         }
 
-        if (e->curSubSong->hilightB>0 && !(row%e->curSubSong->hilightB)) {
+        if (rgLook==2) {
+          // RG: OpenMPT: cada número de linha é um botãozinho
+          ImVec2 ra=ImVec2(floorf(pos.x),floorf(pos.y)), rb=ImVec2(floorf(pos.x+sizeRows.x)-1.0f,floorf(pos.y+patLineHeight));
+          dl->AddRectFilled(ra,rb,IM_COL32(0xf0,0xf0,0xf0,255));
+          dl->AddRectFilled(ra,ImVec2(rb.x-1,ra.y+1),IM_COL32(255,255,255,255));
+          dl->AddRectFilled(ra,ImVec2(ra.x+1,rb.y-1),IM_COL32(255,255,255,255));
+          dl->AddRectFilled(ImVec2(ra.x,rb.y-1),rb,IM_COL32(0xa0,0xa0,0xa0,255));
+          dl->AddRectFilled(ImVec2(rb.x-1,ra.y),rb,IM_COL32(0xa0,0xa0,0xa0,255));
+          char rid[8];
+          snprintf(rid,7,settings.patRowsBase?"%.2X":"%d",row);
+          float tw=ImGui::CalcTextSize(rid).x;
+          dl->AddText(ImVec2(floorf(ra.x+(rb.x-ra.x-tw)*0.5f),ra.y+1.0f),IM_COL32(0,0,0,255),rid);
+        } else if (e->curSubSong->hilightB>0 && !(row%e->curSubSong->hilightB)) {
           dl->AddText(pos,ImGui::GetColorU32(uiColors[GUI_COLOR_PATTERN_ROW_INDEX_HI2]),id,id+3);
         } else if (e->curSubSong->hilightA>0 && !(row%e->curSubSong->hilightA)) {
           dl->AddText(pos,ImGui::GetColorU32(uiColors[GUI_COLOR_PATTERN_ROW_INDEX_HI1]),id,id+3);

@@ -924,6 +924,37 @@ void FurnaceGUI::applyUISettings(bool updateFonts) {
     sty.FrameShading=(float)settings.guiColorsShading/100.0f;
   }
 
+  // RG: skins com visual de programa do Windows (FamiTracker = clássico, OpenMPT = Windows 10)
+  rgLook=rgLookOf(rgCurrentSkin());
+  GImRgLook=rgLook;
+  rgChanGap=(rgLook==2)?3.0f:0.0f;
+  if (rgLook) {
+    sty.WindowRounding=0.0f;
+    sty.ChildRounding=0.0f;
+    sty.FrameRounding=0.0f;
+    sty.GrabRounding=0.0f;
+    sty.PopupRounding=0.0f;
+    sty.TabRounding=0.0f;
+    sty.ScrollbarRounding=0.0f;
+    sty.FrameShading=0.0f;
+    sty.FrameBorderSize=1.0f;
+    sty.WindowBorderSize=1.0f;
+    sty.ChildBorderSize=1.0f;
+    sty.PopupBorderSize=1.0f;
+    sty.TabBorderSize=0.0f;
+    sty.TabBarBorderSize=1.0f;
+    sty.TabBarOverlineSize=0.0f;
+    sty.ScrollbarSize=(rgLook==1)?16.0f:17.0f;
+    sty.ScrollbarPadding=0.0f;
+    sty.GrabMinSize=(rgLook==1)?8.0f:10.0f;
+    sty.WindowTitleAlign=ImVec2(0.0f,0.5f);
+    sty.FramePadding=ImVec2(6.0f,(rgLook==1)?3.0f:4.0f);
+    sty.ItemSpacing=ImVec2(6.0f,4.0f);
+    sty.ItemInnerSpacing=ImVec2(4.0f,4.0f);
+    sty.WindowPadding=ImVec2(7.0f,7.0f);
+    sty.SeparatorTextBorderSize=1.0f;
+  }
+
   if (safeMode || renderBackend==GUI_BACKEND_SOFTWARE) {
     sty.WindowRounding=0.0f;
     sty.FrameRounding=0.0f;

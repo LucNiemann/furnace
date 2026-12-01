@@ -4173,11 +4173,77 @@ void ImGui::RenderTextEllipsis(ImDrawList* draw_list, const ImVec2& pos_min, con
         LogRenderedText(&pos_min, text, text_end_full);
 }
 
+// RG: visual de janela do Windows
+int GImRgLook = 0;
+
+static inline ImU32 RgCol(int r, int gg, int b)
+{
+    ImGuiContext& g = *GImGui;
+    return IM_COL32(r, gg, b, (int)(255.0f * g.Style.Alpha));
+}
+
+void ImGui::RgBevel(ImDrawList* dl, ImVec2 a, ImVec2 b, int kind)
+{
+    a.x = ImFloor(a.x); a.y = ImFloor(a.y); b.x = ImFloor(b.x); b.y = ImFloor(b.y);
+    if (b.x - a.x < 3.0f || b.y - a.y < 3.0f)
+        return;
+    auto H = [&](float x0, float x1, float y, ImU32 c) { if (x1 > x0) dl->AddRectFilled(ImVec2(x0, y), ImVec2(x1, y + 1.0f), c); };
+    auto V = [&](float x, float y0, float y1, ImU32 c) { if (y1 > y0) dl->AddRectFilled(ImVec2(x, y0), ImVec2(x + 1.0f, y1), c); };
+    if (GImRgLook == 1)
+    {
+        // Windows clássico: duas linhas de cada lado (realce/luz em cima e à esquerda, sombra/sombra escura embaixo e à direita)
+        const ImU32 W = RgCol(255, 255, 255), L = RgCol(0xd4, 0xd0, 0xc8), S = RgCol(0x80, 0x80, 0x80), D = RgCol(0x40, 0x40, 0x40);
+        ImU32 otl, obr, itl, ibr;
+        switch (kind)
+        {
+        case 1:  otl = S; obr = W; itl = D; ibr = L; break;   // campo (afundado)
+        case 2:  otl = D; obr = W; itl = S; ibr = L; break;   // botão apertado
+        case 5:  otl = S; obr = W; itl = W; ibr = S; break;   // sulco (moldura de grupo)
+        default: otl = W; obr = D; itl = L; ibr = S; break;   // alto
+        }
+        H(a.x, b.x - 1, a.y, otl); V(a.x, a.y, b.y - 1, otl);
+        H(a.x, b.x, b.y - 1, obr); V(b.x - 1, a.y, b.y, obr);
+        H(a.x + 1, b.x - 2, a.y + 1, itl); V(a.x + 1, a.y + 1, b.y - 2, itl);
+        H(a.x + 1, b.x - 1, b.y - 2, ibr); V(b.x - 2, a.y + 1, b.y - 1, ibr);
+    }
+    else
+    {
+        // Windows 10: borda fina de 1 pixel
+        ImU32 c;
+        switch (kind)
+        {
+        case 1:  c = RgCol(0x7a, 0x7a, 0x7a); break;
+        case 2:  c = RgCol(0x00, 0x54, 0x99); break;
+        case 3:  c = RgCol(0x00, 0x78, 0xd7); break;
+        case 5:  c = RgCol(0xdc, 0xdc, 0xdc); break;
+        default: c = RgCol(0xad, 0xad, 0xad); break;
+        }
+        H(a.x, b.x, a.y, c); H(a.x, b.x, b.y - 1, c); V(a.x, a.y, b.y, c); V(b.x - 1, a.y, b.y, c);
+    }
+}
+
+int ImGui::RgFrameKind(ImU32 fill_col)
+{
+    if (fill_col == GetColorU32(ImGuiCol_FrameBg) || fill_col == GetColorU32(ImGuiCol_FrameBgHovered) || fill_col == GetColorU32(ImGuiCol_FrameBgActive))
+        return 1;
+    if (fill_col == GetColorU32(ImGuiCol_ButtonActive) || fill_col == GetColorU32(ImGuiCol_HeaderActive))
+        return 2;
+    if (fill_col == GetColorU32(ImGuiCol_ButtonHovered) || fill_col == GetColorU32(ImGuiCol_HeaderHovered))
+        return 3;
+    return 0;
+}
+
 // Render a rectangle shaped with optional rounding and borders
 void ImGui::RenderFrame(ImVec2 p_min, ImVec2 p_max, ImU32 fill_col, bool borders, float rounding)
 {
     ImGuiContext& g = *GImGui;
     ImGuiWindow* window = g.CurrentWindow;
+    if (GImRgLook && borders && g.Style.FrameBorderSize > 0.0f)
+    {
+        window->DrawList->AddRectFilled(p_min, p_max, fill_col, 0.0f);
+        RgBevel(window->DrawList, p_min, p_max, RgFrameKind(fill_col));
+        return;
+    }
     if (g.Style.FrameShading>0.0f) {
       ImVec4 fill_colPre=ImGui::ColorConvertU32ToFloat4(fill_col);
       fill_colPre.w*=1.0f-g.Style.FrameShading;
@@ -4198,6 +4264,12 @@ void ImGui::RenderFrame(ImVec2 p_min, ImVec2 p_max, ImU32 fill_col, bool borders
 void ImGui::RenderFrameDrawList(ImDrawList* dl, ImVec2 p_min, ImVec2 p_max, ImU32 fill_col, bool border, float rounding)
 {
     ImGuiContext& g = *GImGui;
+    if (GImRgLook && border && g.Style.FrameBorderSize > 0.0f)
+    {
+        dl->AddRectFilled(p_min, p_max, fill_col, 0.0f);
+        RgBevel(dl, p_min, p_max, RgFrameKind(fill_col));
+        return;
+    }
     if (g.Style.FrameShading>0.0f) {
       ImVec4 fill_colPre=ImGui::ColorConvertU32ToFloat4(fill_col);
       fill_colPre.w*=1.0f-g.Style.FrameShading;
@@ -7707,7 +7779,9 @@ static void ImGui::RenderWindowOuterBorders(ImGuiWindow* window)
     ImGuiContext& g = *GImGui;
     const float border_size = window->WindowBorderSize;
     const ImU32 border_col = GetColorU32(ImGuiCol_Border);
-    if (border_size > 0.0f && (window->Flags & ImGuiWindowFlags_NoBackground) == 0)
+    if (GImRgLook && border_size > 0.0f && (window->Flags & ImGuiWindowFlags_NoBackground) == 0)
+        RgBevel(window->DrawList, window->Pos, window->Pos + window->Size, (window->Flags & ImGuiWindowFlags_ChildWindow) && !(window->Flags & ImGuiWindowFlags_Popup) ? 1 : 0); // RG: janela alta, painel filho afundado
+    else if (border_size > 0.0f && (window->Flags & ImGuiWindowFlags_NoBackground) == 0)
         window->DrawList->AddRect(window->Pos, window->Pos + window->Size, border_col, window->WindowRounding, window->WindowBorderSize);
     else if (border_size > 0.0f)
     {
@@ -7825,7 +7899,16 @@ void ImGui::RenderWindowDecorations(ImGuiWindow* window, const ImRect& title_bar
             ImU32 title_bar_col = GetColorU32(title_bar_is_highlight ? ImGuiCol_TitleBgActive : ImGuiCol_TitleBg);
             if (window->ViewportOwned)
                 title_bar_col |= IM_COL32_A_MASK; // No alpha
-            window->DrawList->AddRectFilled(title_bar_rect.Min, title_bar_rect.Max, title_bar_col, window_rounding, ImDrawFlags_RoundCornersTop);
+            if (GImRgLook == 1)
+            {
+                // RG: legenda do Windows clássico (degradê azul-marinho; cinza quando a janela não está ativa)
+                ImU32 c1 = title_bar_is_highlight ? IM_COL32(0x0a, 0x24, 0x6a, 255) : IM_COL32(0x80, 0x80, 0x80, 255);
+                ImU32 c2 = title_bar_is_highlight ? IM_COL32(0xa6, 0xca, 0xf0, 255) : IM_COL32(0xc0, 0xc0, 0xc0, 255);
+                window->DrawList->AddRectFilled(title_bar_rect.Min, title_bar_rect.Max, GetColorU32(ImGuiCol_WindowBg));
+                window->DrawList->AddRectFilledMultiColor(title_bar_rect.Min + ImVec2(3, 3), ImVec2(title_bar_rect.Max.x - 3, title_bar_rect.Max.y - 1), c1, c2, c2, c1);
+            }
+            else
+                window->DrawList->AddRectFilled(title_bar_rect.Min, title_bar_rect.Max, title_bar_col, window_rounding, ImDrawFlags_RoundCornersTop);
         }
 
         // Menu bar
@@ -7983,7 +8066,9 @@ void ImGui::RenderWindowTitleBarContents(ImGuiWindow* window, const ImRect& titl
     }
     //if (g.IO.KeyShift) window->DrawList->AddRect(layout_r.Min, layout_r.Max, IM_COL32(255, 128, 0, 255)); // [DEBUG]
     //if (g.IO.KeyCtrl) window->DrawList->AddRect(clip_r.Min, clip_r.Max, IM_COL32(255, 128, 0, 255)); // [DEBUG]
+    if (GImRgLook == 1) PushStyleColor(ImGuiCol_Text, IM_COL32(255, 255, 255, 255)); // RG: texto branco na legenda
     RenderTextClipped(layout_r.Min, layout_r.Max, name, NULL, &text_size, style.WindowTitleAlign, &clip_r);
+    if (GImRgLook == 1) PopStyleColor();
 }
 
 void ImGui::UpdateWindowParentAndRootLinks(ImGuiWindow* window, ImGuiWindowFlags flags, ImGuiWindow* parent_window)

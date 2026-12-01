@@ -388,6 +388,10 @@ IM_MSVC_RUNTIME_CHECKS_RESTORE
 // (Note that ImGui:: being a namespace, you can add extra ImGui:: functions in your own separate file. Please don't modify imgui source files!)
 //-----------------------------------------------------------------------------
 
+// RG: visual de janela do Windows (skins FamiTracker/OpenMPT do Registro Gamer).
+// 0 = ImGui normal, 1 = Windows clássico (bordas 3D, legenda em degradê), 2 = Windows 10 (plano, borda fina).
+extern IMGUI_API int GImRgLook;
+
 namespace ImGui
 {
     // Context creation and access
