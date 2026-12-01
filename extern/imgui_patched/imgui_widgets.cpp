@@ -997,6 +997,23 @@ bool ImGui::ButtonEx(const char* label, const ImVec2& size_arg, ImGuiButtonFlags
     // Render
     const ImU32 col = GetColorU32((held && hovered) ? ImGuiCol_ButtonActive : hovered ? ImGuiCol_ButtonHovered : ImGuiCol_Button);
     RenderNavCursor(bb, id);
+    // RG: botão só de ícone vira botão de barra de ferramentas do Windows 7 (sem moldura; azul-claro com o mouse em cima)
+    const unsigned char* rgl = (const unsigned char*)label;
+    const bool rg_icon = GImRgLook == 1 && rgl[0] == 0xEF && rgl[1] >= 0x80 && rgl[1] <= 0xA3 && (label_end - label) <= 4
+        && (col == GetColorU32(ImGuiCol_Button) || col == GetColorU32(ImGuiCol_ButtonHovered) || col == GetColorU32(ImGuiCol_ButtonActive));
+    if (rg_icon)
+    {
+        if (hovered || held)
+        {
+            const bool down = held && hovered;
+            ImVec2 a0 = ImFloor(bb.Min), b0 = ImFloor(bb.Max);
+            ImU32 t1 = down ? IM_COL32(0xcf, 0xe4, 0xf7, 255) : IM_COL32(0xf2, 0xf8, 0xfe, 255);
+            ImU32 t2 = down ? IM_COL32(0xb4, 0xd4, 0xf0, 255) : IM_COL32(0xd7, 0xe9, 0xfb, 255);
+            window->DrawList->AddRectFilledMultiColor(a0 + ImVec2(1, 1), b0 - ImVec2(1, 1), t1, t1, t2, t2);
+            window->DrawList->AddRect(a0 + ImVec2(0.5f, 0.5f), b0 - ImVec2(0.5f, 0.5f), down ? IM_COL32(0x56, 0x80, 0xb4, 255) : IM_COL32(0x7d, 0xa2, 0xce, 255), 3.0f);
+        }
+    }
+    else
     RenderFrame(bb.Min, bb.Max, col, true, style.FrameRounding);
 
     if (g.LogEnabled)
@@ -9740,6 +9757,24 @@ static bool IsRootOfOpenMenuSet()
     return upper_popup->Window && (upper_popup->Window->Flags & ImGuiWindowFlags_ChildMenu) && ImGui::IsWindowChildOf(upper_popup->Window, window, true, false);
 }
 
+// RG: nos visuais do Windows o menu começa com letra maiúscula ("Arquivo", "Desfazer"), como nos programas de lá
+static const char* RgMenuCap(const char* label, const char* label_end)
+{
+    static char buf[256];
+    if (!label_end) label_end = label + strlen(label);
+    size_t n = (size_t)(label_end - label);
+    if (n > sizeof(buf) - 1) n = sizeof(buf) - 1;
+    memcpy(buf, label, n);
+    buf[n] = 0;
+    if (GImRgLook)
+    {
+        unsigned char c0 = (unsigned char)buf[0];
+        if (c0 >= 'a' && c0 <= 'z') buf[0] = (char)(c0 - 32);
+        else if (c0 == 0xC3 && n > 1 && (unsigned char)buf[1] >= 0xA0 && (unsigned char)buf[1] <= 0xBE && (unsigned char)buf[1] != 0xB7) buf[1] = (char)((unsigned char)buf[1] - 0x20);
+    }
+    return buf;
+}
+
 bool ImGui::BeginMenuEx(const char* label, const char* icon, bool enabled)
 {
     ImGuiWindow* window = GetCurrentWindow();
@@ -9806,7 +9841,7 @@ bool ImGui::BeginMenuEx(const char* label, const char* icon, bool enabled)
         ImVec2 text_pos(window->DC.CursorPos.x + offsets->OffsetLabel, pos.y + window->DC.CurrLineTextBaseOffset);
         pressed = Selectable("", menu_is_open, selectable_flags, label_size);
         LogSetNextTextDecoration("[", "]");
-        RenderText(text_pos, label, label_end, false);
+        RenderText(text_pos, RgMenuCap(label, label_end), NULL, false);
         PopStyleVar();
         window->DC.CursorPos.x += IM_TRUNC(style.ItemSpacing.x * (-1.0f + 0.5f)); // -1 spacing to compensate the spacing added when Selectable() did a SameLine(). It would also work to call SameLine() ourselves after the PopStyleVar().
         popup_pos = ImVec2(pos.x - 1.0f - IM_TRUNC(style.ItemSpacing.x * 0.5f), text_pos.y - style.FramePadding.y + window->MenuBarHeight);
@@ -9825,7 +9860,7 @@ bool ImGui::BeginMenuEx(const char* label, const char* icon, bool enabled)
         const bool rg_inv_m = false; // Windows 7: menu destacado continua com letra preta
         if (rg_inv_m) PushStyleColor(ImGuiCol_Text, IM_COL32(255, 255, 255, 255));
         LogSetNextTextDecoration("", ">");
-        RenderText(ImVec2(text_pos.x + offsets->OffsetLabel, text_pos.y), label, label_end, false);
+        RenderText(ImVec2(text_pos.x + offsets->OffsetLabel, text_pos.y), RgMenuCap(label, label_end), NULL, false);
         if (icon_w > 0.0f)
             RenderText(ImVec2(text_pos.x + offsets->OffsetIcon, text_pos.y), icon);
         RenderArrow(window->DrawList, ImVec2(text_pos.x + offsets->OffsetMark + extra_w + g.FontSize * 0.30f, text_pos.y), GetColorU32(ImGuiCol_Text), ImGuiDir_Right);
@@ -10031,7 +10066,7 @@ bool ImGui::MenuItemEx(const char* label, const char* icon, const char* shortcut
         pressed = Selectable("", selected, selectable_flags, ImVec2(label_size.x, 0.0f));
         PopStyleVar();
         if (g.LastItemData.StatusFlags & ImGuiItemStatusFlags_Visible)
-            RenderText(text_pos, label, label_end, false);
+            RenderText(text_pos, RgMenuCap(label, label_end), NULL, false);
         window->DC.CursorPos.x += IM_TRUNC(style.ItemSpacing.x * (-1.0f + 0.5f)); // -1 spacing to compensate the spacing added when Selectable() did a SameLine(). It would also work to call SameLine() ourselves after the PopStyleVar().
     }
     else
@@ -10050,7 +10085,7 @@ bool ImGui::MenuItemEx(const char* label, const char* icon, const char* shortcut
         if (rg_inv_m) PushStyleColor(ImGuiCol_Text, IM_COL32(255, 255, 255, 255));
         if (g.LastItemData.StatusFlags & ImGuiItemStatusFlags_Visible)
         {
-            RenderText(text_pos + ImVec2(offsets->OffsetLabel, 0.0f), label, label_end, false);
+            RenderText(text_pos + ImVec2(offsets->OffsetLabel, 0.0f), RgMenuCap(label, label_end), NULL, false);
             if (icon_w > 0.0f)
                 RenderText(text_pos + ImVec2(offsets->OffsetIcon, 0.0f), icon);
             if (shortcut_w > 0.0f)
@@ -10277,7 +10312,8 @@ bool    ImGui::BeginTabBarEx(ImGuiTabBar* tab_bar, const ImRect& tab_bar_bb, ImG
 
     // Draw separator
     // (it would be misleading to draw this in EndTabBar() suggesting that it may be drawn over tabs, as tab bar are appendable)
-    const ImU32 col = GetColorU32((flags & ImGuiTabBarFlags_IsFocused) ? ImGuiCol_TabSelected : ImGuiCol_TabDimmedSelected);
+    ImU32 col = GetColorU32((flags & ImGuiTabBarFlags_IsFocused) ? ImGuiCol_TabSelected : ImGuiCol_TabDimmedSelected);
+    if (GImRgLook == 1) col = IM_COL32(0x89, 0x8c, 0x95, 255); // RG: linha embaixo das abas, como no Windows 7
     if (g.Style.TabBarBorderSize > 0.0f)
     {
         const float y = tab_bar->BarRect.Max.y;

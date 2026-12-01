@@ -948,7 +948,7 @@ void FurnaceGUI::applyUISettings(bool updateFonts) {
     sty.ScrollbarPadding=0.0f;
     sty.GrabMinSize=(rgLook==1)?8.0f:10.0f;
     sty.WindowTitleAlign=ImVec2(0.0f,0.5f);
-    sty.FramePadding=ImVec2(6.0f,(rgLook==1)?3.0f:4.0f);
+    sty.FramePadding=ImVec2(6.0f,4.0f);
     sty.ItemSpacing=ImVec2(6.0f,4.0f);
     sty.ItemInnerSpacing=ImVec2(4.0f,4.0f);
     sty.WindowPadding=ImVec2(7.0f,7.0f);

@@ -279,7 +279,7 @@ void FurnaceGUI::drawOrders() {
         ImGui::SameLine();
         if (ImGui::Button(ICON_FA_MINUS "##rgOrdM",obs)) mudaPadrao(-1);
         ImGui::SameLine();
-        ImGui::PushFont(patFont);
+        ImGui::PushFont(rgLook==2?mainFont:patFont); // RG: no OpenMPT a lista de ordens usa a fonte normal
         ImGui::AlignTextToFramePadding();
         ImGui::Text(" %.2X ",e->curOrders->ord[oj][oi]);
         ImGui::PopFont();
@@ -319,7 +319,7 @@ void FurnaceGUI::drawOrders() {
       for (int i=0; i<e->getTotalChannelCount(); i++) {
         if (e->curSubSong->chanShow[i]) displayChans++;
       }
-      ImGui::PushFont(patFont);
+      ImGui::PushFont(rgLook==2?mainFont:patFont); // RG: no OpenMPT a lista de ordens usa a fonte normal
       bool tooSmall=((displayChans+1)>((ImGui::GetContentRegionAvail().x)/(ImGui::CalcTextSize("AA").x+2.0*ImGui::GetStyle().ItemInnerSpacing.x)));
       float yHeight=ImGui::GetContentRegionAvail().y;
       float lineHeight=floor(ImGui::GetTextLineHeight()+4*dpiScale);
@@ -336,7 +336,7 @@ void FurnaceGUI::drawOrders() {
         // RG: lista de frames do FamiTracker: fundo preto como o do padrão
         ImGui::GetWindowDrawList()->AddRectFilled(clipBegin,clipEnd,ImGui::GetColorU32(uiColors[GUI_COLOR_PATTERN_BG]));
       }
-      if (ImGui::BeginTable("OrdersTable",1+displayChans,(tooSmall?ImGuiTableFlags_SizingFixedFit:ImGuiTableFlags_SizingStretchSame)|ImGuiTableFlags_ScrollX|ImGuiTableFlags_ScrollY)) {
+      if (ImGui::BeginTable("OrdersTable",1+displayChans,(tooSmall?ImGuiTableFlags_SizingFixedFit:ImGuiTableFlags_SizingStretchSame)|ImGuiTableFlags_ScrollX|ImGuiTableFlags_ScrollY|(rgLook==2?(ImGuiTableFlags_BordersInner|ImGuiTableFlags_BordersOuter):0))) {
         if (tooSmall) {
           // set up cell sizes? I don't know
         }

@@ -485,7 +485,7 @@ void FurnaceGUI::drawPattern() {
           sizeHeader.y=ImGui::GetFontSize()+22.0f*dpiScale;
         }
         if (settings.channelStyle==7) {
-          sizeHeader.y=ImGui::GetFontSize()+11.0f*dpiScale;
+          sizeHeader.y=ImGui::GetFontSize()+15.0f*dpiScale;
         }
 
         ImVec2 minAreaHeader=window->DC.CursorPos;
@@ -738,7 +738,7 @@ void FurnaceGUI::drawPattern() {
               dl->AddTextNoHashHide(tp,muted?IM_COL32(0x6d,0x6d,0x6d,255):IM_COL32(0,0,0,255),chanID);
               ImGui::PopFont();
               // LEDs (como no OpenMPT): só os acesos aparecem, da esquerda para a direita, verde, depois amarelo e vermelho
-              float ledH=floorf(5.0f*dpiScale), ledW=floorf(3.0f*dpiScale);
+              float ledH=floorf(8.0f*dpiScale), ledW=floorf(4.0f*dpiScale);
               float ly=floorf(yb+(y1-yb-ledH)*0.5f);
               int nLed=(int)((x1-x0-12.0f*dpiScale)/(ledW+1.0f));
               if (nLed>16) nLed=16;
@@ -1885,8 +1885,9 @@ void FurnaceGUI::drawPattern() {
 
         if (rgLook==2) {
           // RG: OpenMPT: cada número de linha é um botãozinho
-          // RG: OpenMPT: número da linha encostado à esquerda, em preto (cinza nas linhas do padrão vizinho)
+          // RG: OpenMPT: número da linha encostado à esquerda, em preto (cinza nas linhas do padrão vizinho), numa coluna cinza-clara
           ImVec2 ra=ImVec2(floorf(pos.x),floorf(pos.y));
+          dl->AddRectFilled(ra,ImVec2(floorf(pos.x+sizeRows.x)-1.0f,floorf(pos.y+patLineHeight)),IM_COL32(0xf0,0xf0,0xf0,255));
           char rid[8];
           snprintf(rid,7,settings.patRowsBase?"%.2X":"%d",row);
           dl->AddText(ImVec2(ra.x+3.0f*dpiScale,ra.y+1.0f),(ord!=curOrder)?IM_COL32(0x90,0x90,0x90,255):IM_COL32(0,0,0,255),rid);
