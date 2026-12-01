@@ -29,6 +29,7 @@
 #include "../ta-log.h"
 #include "../platform/amiga.h"
 #include "../platform/pcmdac.h"
+#include "../platform/es5506.h"
 #include <fmt/printf.h>
 #include <math.h>
 #include <map>
@@ -991,11 +992,34 @@ SafeWriter* finishModule(RGModOut& mo, std::function<void(const String&)> logApp
 
 }
 
+// RG: modo padrão quando ninguém escolheu: música vinda de um módulo (ES5506 da importação, ou samples
+// sem macros) sai editável, com os próprios padrões; o resto sai fiel
+String rgModuleDefaultMode(DivEngine* e) {
+  for (int i=0; i<e->song.systemLen; i++) {
+    if (e->song.system[i]==DIV_SYSTEM_ES5506) return "editable";
+  }
+  for (int i=0; i<e->song.insLen; i++) {
+    DivInstrument* in=e->song.ins[i];
+    if (in->std.volMacro.len || in->std.arpMacro.len || in->std.pitchMacro.len || in->std.panLMacro.len) return "faithful";
+  }
+  return "editable";
+}
+
 void DivExportModule::run() {
-  if (conf.getString("mode","faithful")=="editable") {
+  if (conf.getString("mode",rgModuleDefaultMode(e))=="editable") {
     runEditable();
   } else {
     runFaithful();
+    if (failed && !mustAbort) {
+      // RG: o modo fiel grava uma linha por tique e às vezes não cabe no formato (MOD/S3M com música longa,
+      // como as importadas de módulos). aí sai no modo editável, que usa os próprios padrões da música.
+      logAppend("the faithful mode didn't fit; exporting in editable mode (the song's own patterns) instead...");
+      failed=false;
+      running=true;
+      for (DivROMExportOutput& o: output) delete o.data;
+      output.clear();
+      runEditable();
+    }
   }
 }
 
@@ -1011,6 +1035,9 @@ void DivExportModule::runFaithful() {
       n=4;
     } else if (s==DIV_SYSTEM_PCM_DAC) {
       n=((DivPlatformPCMDAC*)dispatchOf(i))->chans;
+    } else if (s==DIV_SYSTEM_ES5506) {
+      // ES5506 (como o Furnace importa MOD, S3M, XM e IT): os canais que a música usa
+      for (int c=0; c<totalChans; c++) if (e->song.dispatchOfChan[c]==i) n=MAX(n,e->song.dispatchChanOfChan[c]+1);
     } else {
       logAppendf("WARNING: chip %d (%s) does not play samples the module can use; ignored",i,e->getSystemName(s));
       continue;
@@ -1031,7 +1058,7 @@ void DivExportModule::runFaithful() {
     }
   }
   if (src.empty()) {
-    fail(_("no sample chip in this song (the module export works with Amiga and Generic PCM)"));
+    fail(_("no sample chip in this song (the module export works with Amiga, Generic PCM and ES5506)"));
     return;
   }
   int nch=(int)src.size();
@@ -1173,6 +1200,30 @@ void DivExportModule::runFaithful() {
           } else {
             o.smp=-1;
           }
+        }
+      } else if (m.type==DIV_SYSTEM_ES5506) {
+        DivPlatformES5506* p=(DivPlatformES5506*)dispatchOf(m.sys);
+        DivPlatformES5506::Channel& c=p->chan[m.ch];
+        int pl=c.outLVol, pr=c.outRVol;
+        o.pan=(pl+pr>0)?((64*pr+(pl+pr)/2)/(pl+pr)):32;
+        if (c.active && !c.useWave && c.pcm.index>=0 && c.pcm.index<e->song.sampleLen) {
+          // freq: passo 6.11 por amostra de saída; a saída roda a chipClock/(16*(canais))
+          o.freq=(double)c.freq*(double)p->chipClock/(16.0*2048.0*(double)(p->chanMax+1));
+          int vm=MAX(1,c.volMacroMax);
+          int pv=MAX(pl,pr);
+          o.vol=(int)(((long long)MIN(vm,MAX(0,c.outVol))*64*MIN(0xfff,pv))/((long long)vm*0xfff));
+          o.vol=MIN(64,MAX(0,o.vol));
+          o.smp=sampleToBank(c.pcm.index,false);
+          if (m.gch>=0 && cmdTrig[m.gch]) {
+            o.trig=true;
+            o.off=(cmdPos[m.gch]>=0)?cmdPos[m.gch]:0;
+          } else if (prev[i].smp!=o.smp) {
+            o.trig=true;
+            o.off=0;
+          }
+          if (o.freq<1) o.smp=-1;
+        } else {
+          o.smp=-1;
         }
       } else if (m.type==DIV_SYSTEM_PCM_DAC) {
         DivPlatformPCMDAC* p=(DivPlatformPCMDAC*)dispatchOf(m.sys);
@@ -1720,6 +1771,9 @@ void DivExportModule::runEditable() {
       n=4;
     } else if (s==DIV_SYSTEM_PCM_DAC) {
       n=((DivPlatformPCMDAC*)dispatchOf(i))->chans;
+    } else if (s==DIV_SYSTEM_ES5506) {
+      // ES5506 (como o Furnace importa MOD, S3M, XM e IT): os canais que a música usa
+      for (int c=0; c<totalChans; c++) if (e->song.dispatchOfChan[c]==i) n=MAX(n,e->song.dispatchChanOfChan[c]+1);
     } else {
       logAppendf("WARNING: chip %d (%s) does not play samples the module can use; ignored",i,e->getSystemName(s));
       continue;
@@ -1740,7 +1794,7 @@ void DivExportModule::runEditable() {
     }
   }
   if (src.empty()) {
-    fail(_("no sample chip in this song (the module export works with Amiga and Generic PCM)"));
+    fail(_("no sample chip in this song (the module export works with Amiga, Generic PCM and ES5506)"));
     return;
   }
   int nch=(int)src.size();
@@ -1768,8 +1822,9 @@ void DivExportModule::runEditable() {
     // ref: playback rate of Furnace's C-4 (note 108)
     switch (fmt) {
       case RG_FMT_IT: case RG_FMT_MPTM:
-        m.c5=(int)round(MIN(9999999.0,MAX(1.0,ref)));
-        return -48;
+        // C-5 do IT = C-5 do Furnace (como a importação de IT faz), então o C5 Speed é a taxa do C-5 (2x a do C-4)
+        m.c5=(int)round(MIN(9999999.0,MAX(1.0,ref*2.0)));
+        return -60;
       case RG_FMT_S3M:
         m.c5=(int)round(MIN(65535.0,MAX(1.0,ref)));
         return -60;
@@ -1883,6 +1938,7 @@ void DivExportModule::runEditable() {
   for (int c=0; c<nch; c++) {
     chipIsAmiga[c]=(src[c].type==DIV_SYSTEM_AMIGA);
     if (src[c].type==DIV_SYSTEM_PCM_DAC) volMaxOf[c]=MAX(1,((DivPlatformPCMDAC*)dispatchOf(src[c].sys))->volMax);
+    if (src[c].type==DIV_SYSTEM_ES5506) volMaxOf[c]=MAX(1,e->getMaxVolumeChan(src[c].gch));
   }
   // sample of instrument ins at Furnace note fn (bank index, -1: none)
   auto bankFor=[&](int ins, int fn, bool amiga) -> int {
@@ -1904,7 +1960,7 @@ void DivExportModule::runEditable() {
     DivInstrument* in=e->song.ins[ins];
     MIns mi;
     mi.name=in->name;
-    int off=(fmt==RG_FMT_XM)?-60:-48;
+    int off=-60; // RG: XM, S3M, IT e MPTM: C-5 do módulo = C-5 do Furnace (como as importações)
     for (int n=0; n<120; n++) {
       int fn=n-off;
       mi.keymap[n]=bankFor(ins,fn,amiga);
@@ -2058,7 +2114,7 @@ void DivExportModule::runEditable() {
         int fn=newNote?note:cs.note;
         if (newNote) {
           int b=bankFor(cs.ins,note,amiga);
-          int mn=note+((fmt==RG_FMT_MOD)?(b>=0?noteOff[b]:-108+24):(fmt==RG_FMT_XM||fmt==RG_FMT_S3M)?-60:-48);
+          int mn=note+((fmt==RG_FMT_MOD)?(b>=0?noteOff[b]:-108+24):-60);
           while (mn<0) {
             mn+=12;
             outOfRange++;

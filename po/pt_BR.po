@@ -23906,8 +23906,8 @@ msgstr "arquivos AY"
 msgid ".\nexport it as MPTM, which goes up to 400 ticks per second."
 msgstr ".\nexporte em MPTM, que vai até 400 tiques por segundo."
 
-msgid "no sample chip in this song (the module export works with Amiga and Generic PCM)"
-msgstr "não há chip de samples nesta música (a exportação de módulo funciona com Amiga e PCM genérico)"
+msgid "no sample chip in this song (the module export works with Amiga, Generic PCM and ES5506)"
+msgstr "não há chip de samples nesta música (a exportação de módulo funciona com Amiga, PCM genérico e ES5506)"
 
 msgid "the song has %d sample channels, but %s supports up to %d"
 msgstr "a música tem %d canais de samples, mas o %s aceita até %d"
@@ -23957,20 +23957,20 @@ msgstr "arquivos IT"
 msgid "MPTM files"
 msgstr "arquivos MPTM"
 
-msgid "MOD (ProTracker) export: 8-bit samples, up to 31 of them, 4 or more channels.\nthe most compatible module format, but the most limited: one effect column and no volume column.\nsongs must be short (128 orders of 64 rows, one row per tick).\ntwo modes: faithful (recorded tick by tick, sounds as in Furnace) or editable (patterns, instruments and effects converted, to keep editing in OpenMPT).\nworks with sample chips: Amiga and Generic PCM."
-msgstr "exportação MOD (ProTracker): samples de 8 bits, até 31 delas, 4 canais ou mais.\no formato de módulo mais compatível, mas o mais limitado: uma coluna de efeito e nenhuma de volume.\nas músicas precisam ser curtas (128 posições de 64 linhas, uma linha por tique).\ndois modos: fiel (gravado tique a tique, soa como no Furnace) ou editável (padrões, instrumentos e efeitos convertidos, para continuar editando no OpenMPT).\nfunciona com chips de samples: Amiga e PCM genérico."
+msgid "MOD (ProTracker) export: 8-bit samples, up to 31 of them, 4 or more channels.\nthe most compatible module format, but the most limited: one effect column and no volume column.\nsongs must be short (128 orders of 64 rows, one row per tick).\ntwo modes: faithful (recorded tick by tick, sounds as in Furnace) or editable (patterns, instruments and effects converted, to keep editing in OpenMPT).\nworks with sample chips: Amiga, Generic PCM and ES5506 (songs imported from MOD, S3M, XM and IT)."
+msgstr "exportação MOD (ProTracker): samples de 8 bits, até 31 delas, 4 canais ou mais.\no formato de módulo mais compatível, mas o mais limitado: uma coluna de efeito e nenhuma de volume.\nas músicas precisam ser curtas (128 posições de 64 linhas, uma linha por tique).\ndois modos: fiel (gravado tique a tique, soa como no Furnace) ou editável (padrões, instrumentos e efeitos convertidos, para continuar editando no OpenMPT).\nfunciona com chips de samples: Amiga, PCM genérico e ES5506 (músicas importadas de MOD, S3M, XM e IT)."
 
-msgid "S3M (Scream Tracker 3) export: up to 99 samples and 32 channels, with a volume column.\npatterns have 64 rows (one row per tick), so long songs may not fit.\ntwo modes: faithful (recorded tick by tick, sounds as in Furnace) or editable (patterns, instruments and effects converted, to keep editing in OpenMPT).\nworks with sample chips: Amiga and Generic PCM."
-msgstr "exportação S3M (Scream Tracker 3): até 99 samples e 32 canais, com coluna de volume.\nos padrões têm 64 linhas (uma linha por tique), então músicas longas podem não caber.\ndois modos: fiel (gravado tique a tique, soa como no Furnace) ou editável (padrões, instrumentos e efeitos convertidos, para continuar editando no OpenMPT).\nfunciona com chips de samples: Amiga e PCM genérico."
+msgid "S3M (Scream Tracker 3) export: up to 99 samples and 32 channels, with a volume column.\npatterns have 64 rows (one row per tick), so long songs may not fit.\ntwo modes: faithful (recorded tick by tick, sounds as in Furnace) or editable (patterns, instruments and effects converted, to keep editing in OpenMPT).\nworks with sample chips: Amiga, Generic PCM and ES5506 (songs imported from MOD, S3M, XM and IT)."
+msgstr "exportação S3M (Scream Tracker 3): até 99 samples e 32 canais, com coluna de volume.\nos padrões têm 64 linhas (uma linha por tique), então músicas longas podem não caber.\ndois modos: fiel (gravado tique a tique, soa como no Furnace) ou editável (padrões, instrumentos e efeitos convertidos, para continuar editando no OpenMPT).\nfunciona com chips de samples: Amiga, PCM genérico e ES5506 (músicas importadas de MOD, S3M, XM e IT)."
 
-msgid "XM (FastTracker 2) export: up to 128 samples (8 or 16-bit) and 32 channels, with a volume column and linear slides.\nruns up to 51 ticks per second with full pitch accuracy (102 with fine slides only).\ntwo modes: faithful (recorded tick by tick, sounds as in Furnace) or editable (patterns, instruments and effects converted, to keep editing in OpenMPT).\nworks with sample chips: Amiga and Generic PCM."
-msgstr "exportação XM (FastTracker 2): até 128 samples (8 ou 16 bits) e 32 canais, com coluna de volume e slides lineares.\naté 51 tiques por segundo com a afinação completa (102 só com slides finos).\ndois modos: fiel (gravado tique a tique, soa como no Furnace) ou editável (padrões, instrumentos e efeitos convertidos, para continuar editando no OpenMPT).\nfunciona com chips de samples: Amiga e PCM genérico."
+msgid "XM (FastTracker 2) export: up to 128 samples (8 or 16-bit) and 32 channels, with a volume column and linear slides.\nruns up to 51 ticks per second with full pitch accuracy (102 with fine slides only).\ntwo modes: faithful (recorded tick by tick, sounds as in Furnace) or editable (patterns, instruments and effects converted, to keep editing in OpenMPT).\nworks with sample chips: Amiga, Generic PCM and ES5506 (songs imported from MOD, S3M, XM and IT)."
+msgstr "exportação XM (FastTracker 2): até 128 samples (8 ou 16 bits) e 32 canais, com coluna de volume e slides lineares.\naté 51 tiques por segundo com a afinação completa (102 só com slides finos).\ndois modos: fiel (gravado tique a tique, soa como no Furnace) ou editável (padrões, instrumentos e efeitos convertidos, para continuar editando no OpenMPT).\nfunciona com chips de samples: Amiga, PCM genérico e ES5506 (músicas importadas de MOD, S3M, XM e IT)."
 
-msgid "IT (Impulse Tracker) export: up to 240 samples (8 or 16-bit; Impulse Tracker itself plays 99), 64 channels, ping-pong loops.\ntwo modes: faithful (recorded tick by tick, sounds as in Furnace) or editable (patterns, instruments and effects converted, to keep editing in OpenMPT).\nworks with sample chips: Amiga and Generic PCM."
-msgstr "exportação IT (Impulse Tracker): até 240 samples (8 ou 16 bits; o próprio Impulse Tracker toca 99), 64 canais, loops de ida e volta.\ndois modos: fiel (gravado tique a tique, soa como no Furnace) ou editável (padrões, instrumentos e efeitos convertidos, para continuar editando no OpenMPT).\nfunciona com chips de samples: Amiga e PCM genérico."
+msgid "IT (Impulse Tracker) export: up to 240 samples (8 or 16-bit; Impulse Tracker itself plays 99), 64 channels, ping-pong loops.\ntwo modes: faithful (recorded tick by tick, sounds as in Furnace) or editable (patterns, instruments and effects converted, to keep editing in OpenMPT).\nworks with sample chips: Amiga, Generic PCM and ES5506 (songs imported from MOD, S3M, XM and IT)."
+msgstr "exportação IT (Impulse Tracker): até 240 samples (8 ou 16 bits; o próprio Impulse Tracker toca 99), 64 canais, loops de ida e volta.\ndois modos: fiel (gravado tique a tique, soa como no Furnace) ou editável (padrões, instrumentos e efeitos convertidos, para continuar editando no OpenMPT).\nfunciona com chips de samples: Amiga, PCM genérico e ES5506 (músicas importadas de MOD, S3M, XM e IT)."
 
-msgid "MPTM (OpenMPT) export: like IT, but with bigger patterns (1024 rows) and tempo up to 1000, including fractional tempo, so any tick rate plays exactly.\ntwo modes: faithful (recorded tick by tick, sounds as in Furnace) or editable (patterns, instruments and effects converted, to keep editing in OpenMPT).\nworks with sample chips: Amiga and Generic PCM."
-msgstr "exportação MPTM (OpenMPT): como o IT, mas com padrões maiores (1024 linhas) e andamento até 1000, inclusive fracionário, então qualquer taxa de tique toca exata.\ndois modos: fiel (gravado tique a tique, soa como no Furnace) ou editável (padrões, instrumentos e efeitos convertidos, para continuar editando no OpenMPT).\nfunciona com chips de samples: Amiga e PCM genérico."
+msgid "MPTM (OpenMPT) export: like IT, but with bigger patterns (1024 rows) and tempo up to 1000, including fractional tempo, so any tick rate plays exactly.\ntwo modes: faithful (recorded tick by tick, sounds as in Furnace) or editable (patterns, instruments and effects converted, to keep editing in OpenMPT).\nworks with sample chips: Amiga, Generic PCM and ES5506 (songs imported from MOD, S3M, XM and IT)."
+msgstr "exportação MPTM (OpenMPT): como o IT, mas com padrões maiores (1024 linhas) e andamento até 1000, inclusive fracionário, então qualquer taxa de tique toca exata.\ndois modos: fiel (gravado tique a tique, soa como no Furnace) ou editável (padrões, instrumentos e efeitos convertidos, para continuar editando no OpenMPT).\nfunciona com chips de samples: Amiga, PCM genérico e ES5506 (músicas importadas de MOD, S3M, XM e IT)."
 
 msgid "faithful (sounds as in Furnace)"
 msgstr "fiel (soa como no Furnace)"
@@ -24271,3 +24271,12 @@ msgstr "+ coluna de efeito##pr"
 
 msgid "grid step (in rows): new notes start on the step and are one step long;\nmoving and stretching also stick to it. 1 = free"
 msgstr "passo da grade (em linhas): nota nova começa no passo e tem um passo de tamanho;\nmover e esticar também grudam nele. 1 = livre"
+
+msgid "Standard MIDI File (type 1): one track per channel with the notes, instruments (as General MIDI programs), volumes and panning.\nworks with any song. instruments named after General MIDI programs or drums (as the MIDI import names them) go back to that program or drum, so a MIDI file imported here comes back out close to the original; other instruments use Lead 1 (square).\nchip effects (macros, timbre, filters) can't go to MIDI: only the notes."
+msgstr "Arquivo MIDI padrão (tipo 1): uma trilha por canal com as notas, os instrumentos (como programas General MIDI), volumes e pan.\nfunciona com qualquer música. instrumentos com nome de programa ou de bateria do General MIDI (como a importação de MIDI nomeia) voltam para esse programa ou tambor, então um MIDI importado aqui sai de novo quase igual ao original; os outros instrumentos usam Lead 1 (square).\nos efeitos do chip (macros, timbre, filtros) não vão para o MIDI: só as notas."
+
+msgid "MIDI files"
+msgstr "arquivos MIDI"
+
+msgid "the song has no notes to export"
+msgstr "a música não tem notas para exportar"

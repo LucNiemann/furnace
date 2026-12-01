@@ -291,6 +291,7 @@ class DivPlatformES5506: public DivDispatch, public es550x_intf {
 
   friend void putDispatchChip(void*,int);
   friend void putDispatchChan(void*,int,int);
+  friend class DivExportModule; // RG: exportação para módulos lê o estado dos canais
 
   public:
     virtual void e_pin(bool state) override;     // E output

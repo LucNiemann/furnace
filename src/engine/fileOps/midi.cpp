@@ -35,7 +35,7 @@
 #include <map>
 #include <vector>
 
-static const char* midiGMInstrumentNames[128]={
+const char* midiGMInstrumentNames[128]={ // RG: também usada na exportação para MIDI
   "Acoustic Grand Piano", "Bright Acoustic Piano", "Electric Grand Piano", "Honky-tonk Piano",
   "Electric Piano 1", "Electric Piano 2", "Harpsichord", "Clavinet",
   "Celesta", "Glockenspiel", "Music Box", "Vibraphone",
@@ -72,7 +72,7 @@ static const char* midiGMInstrumentNames[128]={
 
 #define MIDI_DRUM_FIRST 35
 #define MIDI_DRUM_LAST 81
-static const char* midiGMDrumNames[MIDI_DRUM_LAST-MIDI_DRUM_FIRST+1]={
+const char* midiGMDrumNames[MIDI_DRUM_LAST-MIDI_DRUM_FIRST+1]={ // RG: também usada na exportação para MIDI
   "Acoustic Bass Drum", "Bass Drum 1", "Side Stick", "Acoustic Snare",
   "Hand Clap", "Electric Snare", "Low Floor Tom", "Closed Hi-hat",
   "High Floor Tom", "Pedal Hi-hat", "Low Tom", "Open Hi-hat",

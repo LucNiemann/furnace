@@ -37,6 +37,7 @@
 #include "export/kss.h"
 #include "export/ay.h"
 #include "export/module.h"
+#include "export/midiexp.h"
 
 DivROMExport* DivEngine::buildROM(DivROMExportOptions sys) {
   DivROMExport* exporter=NULL;
@@ -106,6 +107,9 @@ DivROMExport* DivEngine::buildROM(DivROMExportOptions sys) {
       break;
     case DIV_ROM_MPTM:
       exporter=new DivExportModule(RG_FMT_MPTM);
+      break;
+    case DIV_ROM_MIDI:
+      exporter=new DivExportMIDI();
       break;
     default:
       exporter=new DivROMExport;

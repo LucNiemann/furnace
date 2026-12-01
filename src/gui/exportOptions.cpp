@@ -18,6 +18,9 @@
  */
 
 #include "gui.h"
+
+// RG: modo padrão da exportação para módulos (engine/export/module.cpp)
+String rgModuleDefaultMode(DivEngine* e);
 #include "guiConst.h"
 #include "../fileutils.h"
 #include "misc/cpp/imgui_stdlib.h"
@@ -570,7 +573,7 @@ void FurnaceGUI::drawExportROM(bool onWindow) {
     case DIV_ROM_IT:
     case DIV_ROM_MPTM: {
       // Registro Gamer: module export mode
-      bool editable=(romConfig.getString("mode","faithful")=="editable");
+      bool editable=(romConfig.getString("mode",rgModuleDefaultMode(e))=="editable");
       if (ImGui::RadioButton(_("faithful (sounds as in Furnace)"),!editable)) {
         editable=false;
         altered=true;
