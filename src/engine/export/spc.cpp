@@ -152,6 +152,15 @@ void DivExportSPC::run() {
     if (a>=0x420 && a<0x420+8*144) return (a-0x420)/144;    // wavetable area of a voice
     return 8;
   };
+  // RG: se a música com loop não couber, corta (sem loop, com fade no rótulo, como os SPC ripados) e monta de novo
+  std::vector<unsigned char> rgRamSave=ram;
+  std::vector<bool> rgKnownSave=ramKnown;
+  std::vector<unsigned char> rgPoolSave=pool;
+  std::map<Tok,unsigned int> rgPoolIdxSave=poolIdx;
+  int rgCutTries=0;
+  bool rgCut=false;
+rgRetry:
+  if (rgCut) { ram=rgRamSave; ramKnown=rgKnownSave; pool=rgPoolSave; poolIdx=rgPoolIdxSave; }
   // RG: vibrato feito pelo driver. a altura (registradores 2/3 da voz) depois de cada tique; um trecho em que o vibrato
   // está ligado com a mesma velocidade, a posição anda como o driver anda (velocidade + fração com acumulador) e cada
   // posição sempre dá a mesma altura vira "$86 tabela velocidade fração posição acumulador" (a tabela tem a altura de
@@ -454,6 +463,17 @@ void DivExportSPC::run() {
       ar.used+=sSize[k];
     }
   }
+  if (!allFit && (loopTick>=0 || rgCut) && rgCutTries<12 && ticks.size()>tickRate*20) {
+    double ratio=(double)cap/(double)total;
+    size_t n=(size_t)(ticks.size()*MIN(0.97,ratio*0.97));
+    if (n<(size_t)(tickRate*20)) n=(size_t)(tickRate*20);
+    ticks.resize(n);
+    loopTick=-1;
+    rgCut=true;
+    rgCutTries++;
+    logAppendf("a música com loop não cabe (%d bytes de %d): tentando cortada em %d s, com fade",(int)total,(int)cap,(int)(n/tickRate));
+    goto rgRetry;
+  }
   for (int k: order) {
     bool placed=allFit;
     if (!placed) {
@@ -500,7 +520,9 @@ void DivExportSPC::run() {
   // header
   double secs=(double)ticks.size()/tickRate;
   if (looping) secs=(double)ticks.size()/tickRate+(double)(ticks.size()-loopTick)/tickRate;
-  int isecs=(int)(secs+1);
+  // cortada para caber: toca até o corte, apagando nos últimos 10 s (o player faz o fade pelo rótulo)
+  if (rgCut) { secs=MAX(1.0,(double)ticks.size()/tickRate-10.0); logAppendf("SPC cortado em %d s com fade de 10 s para caber nos 64 KB; o SNSF leva a música inteira, com loop",(int)(ticks.size()/tickRate)); }
+  int isecs=(int)(secs+(rgCut?0:1));
   if (isecs>999) isecs=999;
   unsigned char hdr[256];
   memset(hdr,0,256);
@@ -517,7 +539,7 @@ void DivExportSPC::run() {
   putText(&hdr[0x6e],"Registro Gamer",16);
   putText(&hdr[0x7e],"Furnace (Registro Gamer Tracker)",32);
   putText(&hdr[0xa9],fmt::sprintf("%d",isecs),3);
-  putText(&hdr[0xac],looping?"10000":"0",5);
+  putText(&hdr[0xac],(looping || rgCut)?"10000":"0",5);
   putText(&hdr[0xb1],e->song.author,32);
 
   SafeWriter* w=new SafeWriter;

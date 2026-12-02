@@ -211,6 +211,23 @@ void DivPlatformSNES::tick(bool sysTick) {
     }
   }
   for (int i=0; i<8; i++) {
+    // RG: troca de sample sem KEY ON: só a entrada do diretório (início e loop do sample novo)
+    if (chan[i].rgSwapDir && !chan[i].keyOn) {
+      DivSample* s=parent->getSample(chan[i].sample);
+      if (chan[i].sample>=0 && chan[i].sample<parent->song.sampleLen) {
+        unsigned short tabAddr=sampleTableAddr(i);
+        unsigned int start=sampleOff[chan[i].sample];
+        unsigned int end=MIN(start+MAX(s->lengthBRR+((s->loop && s->depth!=DIV_SAMPLE_DEPTH_BRR)?9:0),1),getSampleMemCapacity());
+        unsigned int loop=MAX(start,end-1);
+        if (s->isLoopable()) loop=((s->depth!=DIV_SAMPLE_DEPTH_BRR)?9:0)+start+((s->loopStart/16)*9);
+        sampleMem[tabAddr+0]=start&0xff;
+        sampleMem[tabAddr+1]=start>>8;
+        sampleMem[tabAddr+2]=loop&0xff;
+        sampleMem[tabAddr+3]=loop>>8;
+        if (dumpWrites) for (int k=0; k<4; k++) addWrite(0x10000+tabAddr+k,(unsigned char)sampleMem[tabAddr+k]);
+      }
+      chan[i].rgSwapDir=false;
+    }
     // TODO: if wavetable length is higher than 32, we lose precision!
     if (chan[i].freqChanged || chan[i].keyOn || chan[i].keyOff) {
       DivSample* s=parent->getSample(chan[i].sample);
@@ -248,6 +265,7 @@ void DivPlatformSNES::tick(bool sysTick) {
         kon|=(1<<i);
         koff|=(1<<i);
         chan[i].keyOn=false;
+        chan[i].rgSwapDir=false;
       }
       if (chan[i].keyOff) {
         if (!chan[i].state.sus) {
@@ -479,6 +497,25 @@ int DivPlatformSNES::dispatch(DivCommand c) {
       break;
     }
     case DIV_CMD_LEGATO: {
+      // RG: legato com outro instrumento: troca o sample sem novo ataque (como o jogo que muda o SRCN no meio da nota:
+      // o chip passa para o sample novo quando o atual chega ao fim/loop) e o envelope do instrumento novo
+      if (chan[c.chan].insChanged && chan[c.chan].active) {
+        DivInstrument* ins=parent->getIns(chan[c.chan].ins,DIV_INS_SNES);
+        if (!ins->amiga.useWave && !chan[c.chan].useWave) {
+          int ns=ins->amiga.getSample(c.value);
+          if (ns>=0 && ns<parent->song.sampleLen && ns!=chan[c.chan].sample) {
+            chan[c.chan].sample=ns;
+            chan[c.chan].pitchTable=samplePitchTable.get(ns);
+            chan[c.chan].sampleNote=c.value;
+            chan[c.chan].sampleNoteDelta=ins->amiga.getFreq(c.value)-c.value;
+            chan[c.chan].rgSwapDir=true;
+          }
+        }
+        chan[c.chan].state=ins->snes;
+        chan[c.chan].shallWriteEnv=true;
+        chan[c.chan].macroInit(ins);
+        chan[c.chan].insChanged=false;
+      }
       chan[c.chan].baseFreq=chan[c.chan].calcBaseFreq(c.value+chan[c.chan].sampleNoteDelta+((HACKY_LEGATO_MESS)?(chan[c.chan].std.arp.val):(0)));
       chan[c.chan].freqChanged=true;
       chan[c.chan].note=c.value;

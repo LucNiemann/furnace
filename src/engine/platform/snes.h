@@ -31,6 +31,8 @@ class DivPlatformSNES: public DivDispatch {
     int sample, wave;
     int panL, panR;
     bool useWave, setPos, noise, echo, pitchMod, invertL, invertR, shallWriteVol, shallWriteEnv;
+    // RG: troca de sample sem KEY ON (legato com outro instrumento): reescreve só a entrada do diretório
+    bool rgSwapDir;
     int wtLen;
     DivInstrumentSNES state;
     DivWaveSynth ws;
@@ -50,6 +52,7 @@ class DivPlatformSNES: public DivDispatch {
       invertR(false),
       shallWriteVol(false),
       shallWriteEnv(false),
+      rgSwapDir(false),
       wtLen(16) {} 
   };
   Channel chan[8];
