@@ -409,7 +409,7 @@ rgRetry:
   std::vector<Area> areas;
   if (freeEnd>dataStart) areas.push_back({dataStart,freeEnd,0});
   areas.push_back({SPCDRV2_ORG+sizeof(spcDriver2),0x10000,0});   // RG: a 2ª parte do driver (vibrato) fica no começo
-  areas.push_back({SPC_DRV+sizeof(spcDriver)+3,SPC_TAB,0});
+  areas.push_back({SPC_DRV+MAX(sizeof(spcDriver),sizeof(spcDriver60))+3,SPC_TAB,0});
   size_t cap=0;
   for (Area& ar: areas) cap+=ar.end-ar.start;
 
@@ -499,9 +499,17 @@ rgRetry:
   }
 
   // player
-  memcpy(&ram[SPC_DRV],spcDriver,sizeof(spcDriver));
-  memcpy(&ram[SPCDRV2_ORG],spcDriver2,sizeof(spcDriver2));
+  // até 120 Hz o driver de sempre; acima, o que pula as trilhas em espera (tiques rápidos cabem no tempo do SPC700)
+  if (tickRate<=120.5) {
+    memcpy(&ram[SPC_DRV],spcDriver60,sizeof(spcDriver60));
+    memcpy(&ram[SPCDRV2_ORG],spcDriver2_60,sizeof(spcDriver2_60));
+  } else {
+    memcpy(&ram[SPC_DRV],spcDriver,sizeof(spcDriver));
+    memcpy(&ram[SPCDRV2_ORG],spcDriver2,sizeof(spcDriver2));
+  }
   memset(&ram[0x100],0,64);   // estado do vibrato das 8 vozes (a pilha fica no alto da página 1)
+  // RG: acima de ~300 Hz o SPC700 não dá conta dos tiques cheios (arpejo/slide a cada tique): o andamento escorrega
+  if (tickRate>300) logAppendf("AVISO: tique de %d Hz; acima de ~300 Hz o driver do SPC pode atrasar em trechos com efeitos a cada tique (testado: até 250 Hz igual ao Furnace)",(int)tickRate);
   int timer=(int)(8000.0/tickRate+0.5);
   if (timer<1) timer=1;
   if (timer>256) {

@@ -54,6 +54,13 @@ TICK:
   mov y,#0
 tl:
   mov YSAV,y
+  ; RG: trilha esperando só desconta a espera (sem copiar o estado): tiques rápidos (250-1000 Hz) cabem no tempo
+  mov a,!SAVE+2+y
+  beq tlrun
+  dec a
+  mov !SAVE+2+y,a
+  bra tlnext
+tlrun:
   mov x,#0
 ld:
   mov a,!SAVE+y
@@ -63,7 +70,6 @@ ld:
   cmp x,#20
   bne ld
   call !FRAME
-  call !LFO
   mov y,YSAV
   mov x,#0
 sv:
@@ -73,6 +79,12 @@ sv:
   inc y
   cmp x,#20
   bne sv
+tlnext:
+  call !LFO
+  mov a,YSAV
+  clrc
+  adc a,#20
+  mov y,a
   asl VBIT
   inc SIDX
   mov a,SIDX
