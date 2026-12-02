@@ -34,6 +34,7 @@
 // - $FE nn: end of tick, then wait nn more ticks
 // - $FF: jump to the loop point (or stop if the song ends)
 
+#include <functional>
 #include "spc.h"
 #include "../engine.h"
 #include "../ta-log.h"
@@ -304,21 +305,49 @@ void DivExportSPC::run() {
     total+=sSize[k];
   }
   logAppendf("samples: %d bytes; waves: %d bytes; log: %d commands -> %d bytes (%d bytes free)",(int)smpLen,(int)pool.size(),(int)nCmds,(int)total,(int)cap);
+  {
+    String sz="streams:";
+    for (int k=0; k<SPC_STREAMS; k++) sz+=fmt::sprintf(" %d",(int)sSize[k]);
+    sz+=" | areas:";
+    for (Area& ar: areas) sz+=fmt::sprintf(" %d",(int)(ar.end-ar.start));
+    logAppendf("%s",sz.c_str());
+  }
   // biggest stream first, each in the first area with room
   std::vector<int> order;
   for (int k=0; k<SPC_STREAMS; k++) order.push_back(k);
   std::sort(order.begin(),order.end(),[&](int x, int y) { return sSize[x]>sSize[y]; });
   std::vector<unsigned int> sStart(SPC_STREAMS,0), sLoop(SPC_STREAMS,0);
-  for (int k: order) {
-    bool placed=false;
-    for (Area& ar: areas) {
-      if (ar.end-ar.start-ar.used>=sSize[k]) {
-        sStart[k]=ar.start+ar.used;
-        ar.used+=sSize[k];
-        placed=true;
-        break;
-      }
+  // RG: cada trilha numa área livre; antes era "a maior primeiro, na primeira área que cabe", que falhava com o total
+  // cabendo (Torchkas: 32306 de 32403 bytes). agora testa as combinações (9 trilhas x 3 áreas, com poda)
+  std::vector<int> where(SPC_STREAMS,-1);
+  std::function<bool(size_t)> fit=[&](size_t i) -> bool {
+    if (i>=order.size()) return true;
+    int k=order[i];
+    if (sSize[k]==0) { where[k]=0; return fit(i+1); }
+    for (size_t a=0; a<areas.size(); a++) {
+      Area& ar=areas[a];
+      if (ar.end-ar.start-ar.used<sSize[k]) continue;
+      // áreas com o mesmo espaço livre dão o mesmo resultado: tenta só a primeira
+      bool dup=false;
+      for (size_t b=0; b<a; b++) if (areas[b].end-areas[b].start-areas[b].used==ar.end-ar.start-ar.used) { dup=true; break; }
+      if (dup) continue;
+      ar.used+=sSize[k]; where[k]=(int)a;
+      if (fit(i+1)) return true;
+      ar.used-=sSize[k]; where[k]=-1;
     }
+    return false;
+  };
+  bool allFit=fit(0);
+  if (allFit) {
+    for (Area& ar: areas) ar.used=0;
+    for (int k: order) {
+      Area& ar=areas[where[k]];
+      sStart[k]=ar.start+ar.used;
+      ar.used+=sSize[k];
+    }
+  }
+  for (int k: order) {
+    bool placed=allFit;
     if (!placed) {
       fail(fmt::sprintf(_("the song does not fit in the SNES sound RAM: the log needs %d bytes but only %d are free after the samples and the echo buffer.\nexport it as SNSF instead (Chip tab, format \"SNES SNSF\"): there the song stays in the ROM and only the samples need to fit."),(int)total,(int)cap));
       return;

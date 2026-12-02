@@ -1219,6 +1219,11 @@ int main(int argc, char** argv) {
                 if (f!=NULL) {
                   fwrite(i.data->getFinalBuf(),1,i.data->size(),f);
                   fclose(f);
+                  // RG: com RG_EXPORT_LOG=1 mostra o registro da exportação também quando dá certo (tamanhos, espaço livre)
+                  if (getenv("RG_EXPORT_LOG")) {
+                    std::lock_guard<std::mutex> lk(pendingExport->logLock);
+                    for (String& l: pendingExport->exportLog) printf("%s\n",l.c_str());
+                  }
                 } else {
                   reportError(fmt::sprintf(_("could not open file! (%s)"),strerror(errno)));
                 }
