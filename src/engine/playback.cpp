@@ -671,6 +671,7 @@ void DivEngine::processRowPre(int i) {
 // 6. note on
 // 7. post-effects
 void DivEngine::processRow(int i, bool afterDelay) {
+  chan[i].rgVibPhase=-1;
   // if this is after delay, use the order/row where delay occurred
   int whatOrder=afterDelay?chan[i].delayOrder:curOrder;
   int whatRow=afterDelay?chan[i].delayRow:curRow;
@@ -1559,6 +1560,14 @@ void DivEngine::processRow(int i, bool afterDelay) {
         chan[i].vibratoShape=effectVal;
         dispatchCmd(DivCommand(DIV_CMD_HINT_VIBRATO_SHAPE,i,chan[i].vibratoShape));
         break;
+      case 0xd5: // RG: vibrato speed fine (fração da velocidade do 04xy, em 1/256)
+        chan[i].vibratoRateFine=effectVal;
+        break;
+      case 0xd6: // RG: vibrato position (fase: 00-3F)
+        chan[i].vibratoPos=effectVal&63;
+        chan[i].vibratoAcc=0;
+        chan[i].rgVibPhase=effectVal&63;
+        break;
       case 0xe4: // vibrato fine
         // this sets the multiplier for vibrato depth
         chan[i].vibratoFine=effectVal;
@@ -1774,6 +1783,8 @@ void DivEngine::processRow(int i, bool afterDelay) {
     if (!song.compatFlags.continuousVibrato) {
       // RG: no BambooTracker a nota recomeça o vibrato e o tick da nota não avança a fase
       chan[i].vibratoPos=song.compatFlags.rgBTNative?-1:0;
+      chan[i].vibratoAcc=0;
+      if (chan[i].rgVibPhase>=0) chan[i].vibratoPos=chan[i].rgVibPhase;
     }
     // send pitch now (why? didn't we do that already?)
     dispatchCmd(DivCommand(DIV_CMD_PITCH,i,chan[i].pitch+RG_VIBVAL(i)));
@@ -2616,11 +2627,18 @@ bool DivEngine::nextTick(bool noAccum, bool inhibitLowLat) {
           }
         } else if (chan[i].vibratoDepth>0) {
           chan[i].vibratoPos+=chan[i].vibratoRate;
+          // RG: velocidade fracionária (D5xx): a cada 256 acumulados anda mais uma posição
+          int rgVibExtra=0;
+          if (chan[i].vibratoRateFine) {
+            chan[i].vibratoAcc+=chan[i].vibratoRateFine;
+            while (chan[i].vibratoAcc>=256) { chan[i].vibratoAcc-=256; rgVibExtra++; }
+            chan[i].vibratoPos+=rgVibExtra;
+          }
           // clamp vibrato position
           while (chan[i].vibratoPos>=64) chan[i].vibratoPos-=64;
 
           // this is for the GUI's pattern visualizer
-          chan[i].vibratoPosGiant+=chan[i].vibratoRate;
+          chan[i].vibratoPosGiant+=chan[i].vibratoRate+rgVibExtra;
           while (chan[i].vibratoPosGiant>=512) chan[i].vibratoPosGiant-=512;
 
           // look-up table

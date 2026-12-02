@@ -112,6 +112,16 @@ void DivExportSPC::run() {
   }
   std::vector<int> sys;
   sys.push_back(sysSNES);
+  // RG: estado do vibrato de cada voz a cada tique (para o driver fazer o vibrato sozinho: $86/$87)
+  struct VibSt { short pos, acc, rate, fine, depth; };
+  std::vector<std::vector<VibSt>> vibAt;
+  tickHook=[&](int t) {
+    if ((int)vibAt.size()<=t) vibAt.resize(t+1,std::vector<VibSt>(8,VibSt{0,0,0,0,0}));
+    for (int v=0; v<8; v++) {
+      int pos=0, acc=0, rate=0, fine=0, depth=0;
+      if (vibState(sysSNES,v,pos,acc,rate,fine,depth)) vibAt[t][v]=VibSt{(short)pos,(short)acc,(short)rate,(short)fine,(short)depth};
+    }
+  };
   if (!capture(sys)) {
     fail("aborted");
     return;
@@ -142,6 +152,89 @@ void DivExportSPC::run() {
     if (a>=0x420 && a<0x420+8*144) return (a-0x420)/144;    // wavetable area of a voice
     return 8;
   };
+  // RG: vibrato feito pelo driver. a altura (registradores 2/3 da voz) depois de cada tique; um trecho em que o vibrato
+  // está ligado com a mesma velocidade, a posição anda como o driver anda (velocidade + fração com acumulador) e cada
+  // posição sempre dá a mesma altura vira "$86 tabela velocidade fração posição acumulador" (a tabela tem a altura de
+  // cada uma das 64 posições, guardada uma vez no pool) e "$87" no fim; as escritas da altura no trecho saem do registro.
+  // o vibrato que não se repete igual (velocidade com fração) deixava o registro enorme: Torchkas voz 6, 13,5 KB.
+  struct VibSeg { int t0, t1; unsigned int tab; int rate, fine, pos, acc; };
+  struct VibTab { int val[64]; unsigned int at; };
+  std::vector<VibTab> vibTabs;
+  std::vector<std::vector<VibSeg>> vibSegs(8);
+  std::vector<std::vector<char>> inVib(8,std::vector<char>(ticks.size(),0));
+  {
+    std::vector<std::vector<int>> pAt(8,std::vector<int>(ticks.size(),0));
+    unsigned char rg[128];
+    memset(rg,0,128);
+    for (size_t t=0; t<ticks.size(); t++) {
+      for (RGWrite& w: ticks[t]) if (w.addr<0x80) rg[w.addr]=w.val;
+      for (int v=0; v<8; v++) pAt[v][t]=((rg[v*16+3]&0x3f)<<8)|rg[v*16+2];
+    }
+    int nT=(int)ticks.size();
+    for (int v=0; v<8; v++) {
+      int t=0;
+      while (t<nT-1) {
+        if (t>=(int)vibAt.size() || vibAt[t][v].depth<=0 || (vibAt[t][v].rate<=0 && vibAt[t][v].fine<=0)) { t++; continue; }
+        VibSt s0=vibAt[t][v];
+        int tab[64];
+        for (int k=0; k<64; k++) tab[k]=-1;
+        int pos=s0.pos, acc=s0.acc, u=t;
+        while (u<nT-1 && u<(int)vibAt.size()) {
+          VibSt& x=vibAt[u][v];
+          if (u>t && u==loopTick) break;
+          if (x.depth<=0 || x.rate!=s0.rate || x.fine!=s0.fine) break;
+          if (u>t) {
+            int a2=acc+s0.fine, c=0;
+            while (a2>=256) { a2-=256; c++; }
+            int p2=(pos+s0.rate+c)&63;
+            if (x.pos!=p2 || x.acc!=a2) break;
+            pos=p2; acc=a2;
+          } else if (x.pos<0 || x.pos>63) break;
+          if (tab[pos]>=0 && tab[pos]!=pAt[v][u]) break;
+          tab[pos]=pAt[v][u];
+          u++;
+        }
+        if (u-t>=16 && !getenv("RG_SPC_NOVIB")) {
+          // tabela: só as posições que o trecho visita são conhecidas; reaproveita uma tabela que concorde nelas
+          // (e completa as que faltavam nela)
+          unsigned int at=0;
+          bool found=false;
+          for (VibTab& vt: vibTabs) {
+            bool ok=true;
+            for (int k=0; k<64 && ok; k++) if (tab[k]>=0 && vt.val[k]>=0 && vt.val[k]!=tab[k]) ok=false;
+            if (!ok) continue;
+            for (int k=0; k<64; k++) if (tab[k]>=0) vt.val[k]=tab[k];
+            at=vt.at; found=true;
+            break;
+          }
+          if (!found) {
+            VibTab vt;
+            for (int k=0; k<64; k++) vt.val[k]=tab[k];
+            vt.at=pool.size();
+            pool.insert(pool.end(),128,0);
+            vibTabs.push_back(vt);
+            at=vt.at;
+          }
+          vibSegs[v].push_back(VibSeg{t,u-1,(unsigned int)(poolBase+at),s0.rate,s0.fine,s0.pos,s0.acc});
+          for (int k=t; k<u; k++) inVib[v][k]=1;
+          t=u;
+        } else t++;
+      }
+    }
+    // grava as tabelas no pool (posição nunca visitada: repete a vizinha, qualquer valor serve)
+    for (VibTab& vt: vibTabs) {
+      int last=-1;
+      for (int k=0; k<64; k++) if (vt.val[k]>=0) { last=vt.val[k]; break; }
+      for (int k=0; k<64; k++) {
+        if (vt.val[k]>=0) last=vt.val[k];
+        pool[vt.at+k*2]=last&0xff;
+        pool[vt.at+k*2+1]=(last>>8)&0xff;
+      }
+    }
+    int nSeg=0; for (int v=0; v<8; v++) nSeg+=(int)vibSegs[v].size();
+    if (nSeg) logAppendf("vibrato no driver: %d trechos, %d tabelas",nSeg,(int)vibTabs.size());
+  }
+  std::vector<size_t> vibNext(8,0);
   std::vector<std::vector<Tok>> tok(SPC_STREAMS);
   std::vector<int> pending(SPC_STREAMS,0), loopTok(SPC_STREAMS,-1);
   int maxEDL=0;
@@ -157,6 +250,19 @@ void DivExportSPC::run() {
       for (size_t k=0; k<ramKnown.size(); k++) ramKnown[k]=false;
     }
     std::vector<std::vector<Tok>> f(SPC_STREAMS);
+    for (int v=0; v<8; v++) {
+      // fim do trecho anterior (antes de qualquer escrita deste tique) e começo de um novo
+      if (t>0 && inVib[v][t-1] && !inVib[v][t]) f[v].push_back(Tok(1,0x87));
+      if (vibNext[v]<vibSegs[v].size() && vibSegs[v][vibNext[v]].t0==(int)t) {
+        VibSeg& sg=vibSegs[v][vibNext[v]];
+        if (t>0 && inVib[v][t-1]) f[v].push_back(Tok(1,0x87));
+        Tok c;
+        c.push_back(0x86); c.push_back(sg.tab&0xff); c.push_back(sg.tab>>8);
+        c.push_back(sg.rate); c.push_back(sg.fine); c.push_back(sg.pos); c.push_back(sg.acc);
+        f[v].push_back(c);
+        vibNext[v]++;
+      }
+    }
     Tok run;
     unsigned int runStart=0, runNext=0;
     // a run of RAM writes: long ones (wavetables) are kept once in the pool and copied from there;
@@ -234,6 +340,8 @@ void DivExportSPC::run() {
           }
           continue;
         }
+        // altura de uma voz num trecho de vibrato: quem escreve é o driver
+        if (((w.addr&15)==2 || (w.addr&15)==3) && inVib[w.addr>>4][t]) { lastDSP[w.addr]=w.val; continue; }
         bool always=(w.addr==0x7c);
         std::map<unsigned int,unsigned int>::iterator it=lastDSP.find(w.addr);
         if (!always && it!=lastDSP.end() && it->second==w.val) continue;
@@ -291,7 +399,7 @@ void DivExportSPC::run() {
   };
   std::vector<Area> areas;
   if (freeEnd>dataStart) areas.push_back({dataStart,freeEnd,0});
-  areas.push_back({0xf808,0x10000,0});
+  areas.push_back({SPCDRV2_ORG+sizeof(spcDriver2),0x10000,0});   // RG: a 2ª parte do driver (vibrato) fica no começo
   areas.push_back({SPC_DRV+sizeof(spcDriver)+3,SPC_TAB,0});
   size_t cap=0;
   for (Area& ar: areas) cap+=ar.end-ar.start;
@@ -372,6 +480,8 @@ void DivExportSPC::run() {
 
   // player
   memcpy(&ram[SPC_DRV],spcDriver,sizeof(spcDriver));
+  memcpy(&ram[SPCDRV2_ORG],spcDriver2,sizeof(spcDriver2));
+  memset(&ram[0x100],0,64);   // estado do vibrato das 8 vozes (a pilha fica no alto da página 1)
   int timer=(int)(8000.0/tickRate+0.5);
   if (timer<1) timer=1;
   if (timer>256) {

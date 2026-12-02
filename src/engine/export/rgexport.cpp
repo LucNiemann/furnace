@@ -138,6 +138,17 @@ bool DivExportRG::capture(const std::vector<int>& sys) {
   return ok;
 }
 
+bool DivExportRG::vibState(int sys, int voice, int& pos, int& acc, int& rate, int& fine, int& depth) {
+  int n=e->getTotalChannelCount();
+  for (int c=0; c<n; c++) {
+    if (e->song.dispatchOfChan[c]!=sys || e->song.dispatchChanOfChan[c]!=voice) continue;
+    DivChannelState& ch=e->chan[c];
+    pos=ch.vibratoPos; acc=ch.vibratoAcc; rate=ch.vibratoRate; fine=ch.vibratoRateFine; depth=ch.vibratoDepth;
+    return true;
+  }
+  return false;
+}
+
 DivDispatch* DivExportRG::dispatchOf(int sys) {
   return e->disCont[sys].dispatch;
 }

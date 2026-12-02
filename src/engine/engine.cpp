@@ -109,6 +109,10 @@ const char* DivEngine::getEffectDesc(unsigned char effect, int chan, bool notNul
       return _("D4xx: Volume portamento (fast)");
     case 0xdc:
       return _("DCxx: Delayed mute");
+    case 0xd5:
+      return _("D5xx: Set vibrato speed fine (adds xx/256 to the 04xy speed)");
+    case 0xd6:
+      return _("D6xx: Set vibrato position (00-3F)");
     case 0xe0:
       return _("E0xx: Set arp speed");
     case 0xe1:

@@ -288,6 +288,10 @@ struct DivChannelState {
   // - 11: half sine donw
   // vibratoFine: sets the vibrato range. 15 is ±1 semitone at depth 15.
   int vibratoDepth, vibratoRate, vibratoPos, vibratoPosGiant, vibratoShape, vibratoFine;
+  // RG: vibratoRateFine: parte fracionária da velocidade (D5xx, em 1/256); vibratoAcc acumula até virar 1 posição
+  int vibratoRateFine, vibratoAcc;
+  // RG: rgVibPhase: posição pedida pelo D6xx nesta linha (-1: nenhuma); vale também se a linha tem nota (que zeraria a posição)
+  int rgVibPhase;
   // tremoloDepth: depth of tremolo effect. ±128 volume units at depth 15... I think.
   // tremoloRate: tremolo effect rate. one tremolo cycle has a duration of 128 ticks on rate 1.
   // tremoloPos: position in current tremolo cycle.
@@ -366,6 +370,9 @@ struct DivChannelState {
     vibratoPosGiant(0),
     vibratoShape(0),
     vibratoFine(15),
+    vibratoRateFine(0),
+    vibratoAcc(0),
+    rgVibPhase(-1),
     tremoloDepth(0),
     tremoloRate(0),
     tremoloPos(0),

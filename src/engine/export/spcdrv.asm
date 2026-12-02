@@ -3,6 +3,36 @@
 ; comandos: 00-7F vv escreve vv no registrador do DSP · 82 lo hi nn dados… copia para a RAM · 83 dl dh sl sh nn copia de sh:sl
 ; 84 liga esta voz (KON) · 85 desliga esta voz (KOFF: pulso no fim do tique, antes do KON) · E0 lo hi nl nh toca nh:nl bytes de hi:lo e volta (até 3 níveis)
 ; F0-FD fim do tique e espera cmd-F0 tiques · FE nn espera nn · FF volta à repetição (ou acaba)
+; constantes (antes passadas por fora ao montador; conferidas byte a byte com o driver anterior)
+TIMER = $85
+WORK = $00
+PTR = $00
+PTRH = $01
+WAIT = $02
+DEPTH = $03
+RCNT = $04
+RCNTH = $05
+LOOPL = $06
+LOOPH = $07
+STK = $08
+STK1 = $09
+STK2 = $0A
+STK3 = $0B
+BLO = $14
+BHI = $15
+BCNT = $16
+TLO = $17
+THI = $18
+LLO = $19
+LHI = $1A
+CNT = $1B
+SIDX = $1C
+KONM = $1D
+KOFFM = $1E
+VBIT = $1F
+YSAV = $20
+SAVE = $30
+; RG: vibrato feito pelo driver (segunda parte em $F808, spcdrv2.asm): LFOON/LFOOFF/LFO vêm de lá
 .org $0200
 INIT:
   mov $F1,#$00
@@ -33,6 +63,7 @@ ld:
   cmp x,#20
   bne ld
   call !FRAME
+  call !LFO
   mov y,YSAV
   mov x,#0
 sv:
@@ -114,7 +145,17 @@ nwait:
   beq cpy
   cmp a,#$E0
   beq ref
+  cmp a,#$86
+  beq c86
+  cmp a,#$87
+  beq c87
   bra next
+c86:
+  call !LFOON
+  jmp !next
+c87:
+  call !LFOOFF
+  jmp !next
 kon:
   mov a,VBIT
   or a,KONM

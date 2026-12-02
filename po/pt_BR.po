@@ -4057,6 +4057,12 @@ msgstr ""
 msgid "DCxx: Delayed mute"
 msgstr ""
 
+msgid "D5xx: Set vibrato speed fine (adds xx/256 to the 04xy speed)"
+msgstr "D5xx: Ajuste fino da velocidade do vibrato (soma xx/256 à velocidade do 04xy)"
+
+msgid "D6xx: Set vibrato position (00-3F)"
+msgstr "D6xx: Posição do vibrato (fase, 00-3F)"
+
 #: src/engine/engine.cpp:109
 msgid "E0xx: Set arp speed"
 msgstr ""

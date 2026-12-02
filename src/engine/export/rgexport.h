@@ -60,6 +60,8 @@ class DivExportRG: public DivROMExport {
     bool capture(const std::vector<int>& sys);
     // dispatch of a system
     DivDispatch* dispatchOf(int sys);
+    // RG: estado do vibrato do canal 'voice' do sistema 'sys' (posição, acumulador da fração, velocidade, fração, profundidade)
+    bool vibState(int sys, int voice, int& pos, int& acc, int& rate, int& fine, int& depth);
     // sample memory of a system (after capture)
     const unsigned char* sampleMem(int sys, int index, size_t& len);
     // compresses a list of player commands: repeated runs become $E0 lo hi [hh] len_lo len_hi,
