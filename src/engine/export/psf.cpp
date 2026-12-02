@@ -218,6 +218,8 @@ void DivExportPSF::run() {
   tags+=(loopOut>=0)?"fade=10\n":"fade=0\n";
   tags+="utf8=1\n";
   tags+="psfby=Registro Gamer Tracker (Furnace)\n";
+  // RG: velocidade do tique, para a importação de volta usar a mesma (o tempo das escritas sozinho não separa 60 de 120 Hz)
+  tags+=fmt::sprintf("rgtick=%.4f\n",tickRate);
   w->writeText(tags);
 
   output.push_back(DivROMExportOutput("export.psf",w));
