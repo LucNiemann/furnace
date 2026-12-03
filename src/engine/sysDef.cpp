@@ -2762,6 +2762,10 @@ void DivEngine::registerSystems() {
     },
     {
       {0x12, {DIV_CMD_SNES_ECHO, _("12xx: Toggle reverb on this channel")}},
+      {0x20, {DIV_CMD_PSX_ADSR1_HI, _("20xx: Set ADSR1 high byte (bit 7: exponential attack; bits 0-6: attack rate)")}},
+      {0x21, {DIV_CMD_PSX_ADSR1_LO, _("21xy: Set ADSR1 low byte (x: decay rate; y: sustain level)")}},
+      {0x22, {DIV_CMD_PSX_ADSR2_HI, _("22xx: Set ADSR2 high byte (bit 7: exponential sustain; bit 6: sustain decreases; bits 0-4: sustain rate high bits)")}},
+      {0x23, {DIV_CMD_PSX_ADSR2_LO, _("23xx: Set ADSR2 low byte (bits 6-7: sustain rate low bits; bit 5: exponential release; bits 0-4: release rate)")}},
     }
   );
 

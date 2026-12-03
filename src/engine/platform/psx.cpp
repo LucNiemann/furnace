@@ -611,6 +611,23 @@ int DivPlatformPSX::dispatch(DivCommand c) {
     case DIV_CMD_SNES_ECHO:
       chan[c.chan].reverb=c.value;
       break;
+    // ADSR no meio da nota, um byte por vez; vale até a próxima nota (que volta ao envelope do instrumento)
+    case DIV_CMD_PSX_ADSR1_HI:
+      chan[c.chan].adsr1=(chan[c.chan].adsr1&0x00ff)|((c.value&0xff)<<8);
+      vWrite(c.chan,8,chan[c.chan].adsr1);
+      break;
+    case DIV_CMD_PSX_ADSR1_LO:
+      chan[c.chan].adsr1=(chan[c.chan].adsr1&0xff00)|(c.value&0xff);
+      vWrite(c.chan,8,chan[c.chan].adsr1);
+      break;
+    case DIV_CMD_PSX_ADSR2_HI:
+      chan[c.chan].adsr2=(chan[c.chan].adsr2&0x00ff)|((c.value&0xff)<<8);
+      vWrite(c.chan,10,chan[c.chan].adsr2);
+      break;
+    case DIV_CMD_PSX_ADSR2_LO:
+      chan[c.chan].adsr2=(chan[c.chan].adsr2&0xff00)|(c.value&0xff);
+      vWrite(c.chan,10,chan[c.chan].adsr2);
+      break;
     case DIV_CMD_SNES_ECHO_ENABLE:
       rvMaster=c.value;
       rWrite(0x1aa,rvMaster?0xc080:0xc000);

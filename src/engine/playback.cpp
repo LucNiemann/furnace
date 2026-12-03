@@ -344,7 +344,11 @@ const char* cmdName[]={
 
   "TEST_REG",
 
-  "ES5506_SURROUND"
+  "ES5506_SURROUND",
+  "PSX_ADSR1_HI",
+  "PSX_ADSR1_LO",
+  "PSX_ADSR2_HI",
+  "PSX_ADSR2_LO"
 };
 
 // RG: vibrato do FamiTracker/0CC (tabela de 1/4 de seno com 16 profundidades; fase 0-63)

@@ -24385,3 +24385,75 @@ msgstr "Direita##RevVolR"
 
 msgid "use effect 12xx on a channel to send it to the reverb. the reverb work area takes the end of the 512KB sound RAM."
 msgstr "use o efeito 12xx num canal para mandá-lo ao reverb. a área de trabalho do reverb ocupa o fim dos 512KB da RAM de som."
+
+msgid "Custom envelope (ADSR)"
+msgstr "Envelope próprio (ADSR)"
+
+msgid "without a custom envelope the note uses the chip's default (fast attack, full sustain, short release)."
+msgstr "sem envelope próprio a nota usa o padrão do chip (ataque rápido, sustentação cheia, soltura curta)."
+
+msgid "attack rate (0: fastest, 127: slowest)"
+msgstr "velocidade do ataque (0: mais rápido, 127: mais lento)"
+
+msgid "decay rate (0: fastest)"
+msgstr "velocidade do decaimento (0: mais rápido)"
+
+msgid "sustain level (15: full)"
+msgstr "nível de sustentação (15: cheio)"
+
+msgid "sustain rate (127: stays still)"
+msgstr "velocidade da sustentação (127: fica parado)"
+
+msgid "release rate (0: fastest, 31: slowest)"
+msgstr "velocidade da soltura (0: mais rápido, 31: mais lento)"
+
+msgid "Attack:"
+msgstr "Ataque:"
+
+msgid "Sustain:"
+msgstr "Sustentação:"
+
+msgid "Release:"
+msgstr "Soltura:"
+
+msgid "linear##PSXA0"
+msgstr "linear##PSXA0"
+
+msgid "exponential##PSXA1"
+msgstr "exponencial##PSXA1"
+
+msgid "decreasing##PSXS0"
+msgstr "descendo##PSXS0"
+
+msgid "increasing##PSXS1"
+msgstr "subindo##PSXS1"
+
+msgid "linear##PSXR0"
+msgstr "linear##PSXR0"
+
+msgid "exponential##PSXR1"
+msgstr "exponencial##PSXR1"
+
+msgid "Reverb:"
+msgstr "Reverb:"
+
+msgid "channel decides (12xx)"
+msgstr "o canal decide (12xx)"
+
+msgid "on##PSXRv1"
+msgstr "ligado##PSXRv1"
+
+msgid "off##PSXRv0"
+msgstr "desligado##PSXRv0"
+
+msgid "20xx: Set ADSR1 high byte (bit 7: exponential attack; bits 0-6: attack rate)"
+msgstr "20xx: Byte alto do ADSR1 (bit 7: ataque exponencial; bits 0-6: velocidade do ataque)"
+
+msgid "21xy: Set ADSR1 low byte (x: decay rate; y: sustain level)"
+msgstr "21xy: Byte baixo do ADSR1 (x: velocidade do decaimento; y: nível de sustentação)"
+
+msgid "22xx: Set ADSR2 high byte (bit 7: exponential sustain; bit 6: sustain decreases; bits 0-4: sustain rate high bits)"
+msgstr "22xx: Byte alto do ADSR2 (bit 7: sustentação exponencial; bit 6: sustentação descendo; bits 0-4: parte alta da velocidade da sustentação)"
+
+msgid "23xx: Set ADSR2 low byte (bits 6-7: sustain rate low bits; bit 5: exponential release; bits 0-4: release rate)"
+msgstr "23xx: Byte baixo do ADSR2 (bits 6-7: parte baixa da velocidade da sustentação; bit 5: soltura exponencial; bits 0-4: velocidade da soltura)"

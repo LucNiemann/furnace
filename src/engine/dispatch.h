@@ -356,6 +356,12 @@ enum DivDispatchCmds {
 
   DIV_CMD_ES5506_SURROUND, // (on) RG: inverte a fase do lado direito (surround do IT/S3M/OpenMPT)
 
+  // RG: envelope ADSR do SPU do PlayStation no meio da nota, um byte por vez (ADSR1 alto/baixo, ADSR2 alto/baixo)
+  DIV_CMD_PSX_ADSR1_HI,
+  DIV_CMD_PSX_ADSR1_LO,
+  DIV_CMD_PSX_ADSR2_HI,
+  DIV_CMD_PSX_ADSR2_LO,
+
   DIV_CMD_MAX
 };
 

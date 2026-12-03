@@ -3232,6 +3232,7 @@ class FurnaceGUI {
   void insEditGB(DivInstrument* ins);
   void insEditC64(DivInstrument* ins);
   void insEditGenericSample(DivInstrument* ins);
+  void insEditPSX(DivInstrument* ins);
   void insEditPCE(DivInstrument* ins);
   void insEditAY(DivInstrument* ins);
   void insEditAY8930(DivInstrument* ins);
