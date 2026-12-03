@@ -2184,6 +2184,58 @@ bool FurnaceGUI::drawSysConf(int chan, int sysPos, DivSystem type, DivConfig& fl
       }
       break;
     }
+    case DIV_SYSTEM_PSX: {
+      // Registro Gamer: reverb do SPU do PlayStation
+      bool reverb=flags.getBool("reverb",false);
+      bool reverbMaster=flags.getBool("reverbMaster",true);
+      int reverbPreset=flags.getInt("reverbPreset",0);
+      int reverbVolL=flags.getInt("reverbVolL",0x3000);
+      int reverbVolR=flags.getInt("reverbVolR",0x3000);
+      const char* presetNames[11]={
+        _("Room"),_("Studio (small)"),_("Studio (medium)"),_("Studio (large)"),_("Hall"),
+        _("Half echo"),_("Space echo"),_("Chaos echo"),_("Delay"),_("Off"),_("Custom (imported)")
+      };
+      int presetSel=(reverbPreset>=0 && reverbPreset<10)?reverbPreset:10;
+
+      if (ImGui::Checkbox(_("Enable reverb"),&reverb)) {
+        altered=true;
+      }
+      ImGui::BeginDisabled(!reverb);
+      if (ImGui::Combo(_("Reverb type"),&presetSel,presetNames,11)) {
+        if (presetSel<10) {
+          reverbPreset=presetSel;
+          altered=true;
+        }
+      }
+      if (ImGui::Checkbox(_("Write to the reverb buffer (master)"),&reverbMaster)) {
+        altered=true;
+      }
+      ImGui::Text(_("Reverb volume:"));
+      if (CWSliderInt(_("Left##RevVolL"),&reverbVolL,-32768,32767)) {
+        if (reverbVolL<-32768) reverbVolL=-32768;
+        if (reverbVolL>32767) reverbVolL=32767;
+        altered=true;
+      } rightClickable
+      if (CWSliderInt(_("Right##RevVolR"),&reverbVolR,-32768,32767)) {
+        if (reverbVolR<-32768) reverbVolR=-32768;
+        if (reverbVolR>32767) reverbVolR=32767;
+        altered=true;
+      } rightClickable
+      ImGui::TextWrapped(_("use effect 12xx on a channel to send it to the reverb. the reverb work area takes the end of the 512KB sound RAM."));
+      ImGui::EndDisabled();
+
+      if (altered) {
+        e->lockSave([&]() {
+          flags.set("reverb",reverb);
+          flags.set("reverbMaster",reverbMaster);
+          flags.set("reverbPreset",reverbPreset);
+          flags.set("reverbVolL",reverbVolL);
+          flags.set("reverbVolR",reverbVolR);
+        });
+      }
+      supportsCustomRate=false;
+      break;
+    }
     case DIV_SYSTEM_SNES: {
       char temp[64];
       int vsL=127-(flags.getInt("volScaleL",0)&127);

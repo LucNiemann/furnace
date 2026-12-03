@@ -148,6 +148,8 @@ void DivExportPSF::run() {
   std::vector<unsigned char> smp;
   if (smpMem!=NULL && smpLen>PSX_SPU_SAMPLES) smp.assign(smpMem+PSX_SPU_SAMPLES,smpMem+smpLen);
   while (smp.size()&63) smp.push_back(0);
+  // (reverb: a área de trabalho não vai na imagem; mandar 512KB zerados pela transferência manual atrasava o começo
+  // da música em ~0,5 s. os players começam com a RAM da SPU zerada)
 
   // program image
   std::vector<unsigned char> text(sizeof(psfDriver),0);

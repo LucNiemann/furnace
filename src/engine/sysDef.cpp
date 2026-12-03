@@ -2754,8 +2754,15 @@ void DivEngine::registerSystems() {
       DivChanDef(_("Channel 23"), "23", DIV_CH_PCM, DIV_INS_AMIGA),
       DivChanDef(_("Channel 24"), "24", DIV_CH_PCM, DIV_INS_AMIGA)
     }),
-    {},
-    {}
+    {
+      {0x18, {DIV_CMD_SNES_ECHO_ENABLE, _("18xx: Enable reverb buffer writes (0: off; 1: on)")}},
+      {0x19, {DIV_CMD_SNES_ECHO_DELAY, _("19xx: Set reverb type (0 room, 1-3 studio S/M/L, 4 hall, 5 half echo, 6 space echo, 7 chaos echo, 8 delay, 9 off)")}},
+      {0x1a, {DIV_CMD_SNES_ECHO_VOL_LEFT, _("1Axx: Set left reverb volume (signed)")}},
+      {0x1b, {DIV_CMD_SNES_ECHO_VOL_RIGHT, _("1Bxx: Set right reverb volume (signed)")}},
+    },
+    {
+      {0x12, {DIV_CMD_SNES_ECHO, _("12xx: Toggle reverb on this channel")}},
+    }
   );
 
   sysDefs[DIV_SYSTEM_5E01]=new DivSysDef(

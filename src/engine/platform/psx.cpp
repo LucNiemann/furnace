@@ -39,6 +39,33 @@
 static const int psxF0[5]={0,60,115,98,122};
 static const int psxF1[5]={0,0,-52,-55,-60};
 
+// reverb: os exemplos do psx-spx ("SPU Reverb Examples"; os mesmos da biblioteca da Sony): tamanho da área em bytes e os
+// 32 registradores 1C0h-1FEh (dAPF1 dAPF2 vIIR vCOMB1-4 vWALL vAPF1 vAPF2 mLSAME mRSAME mLCOMB1 mRCOMB1 mLCOMB2 mRCOMB2
+// dLSAME dRSAME mLDIFF mRDIFF mLCOMB3 mRCOMB3 mLCOMB4 mRCOMB4 dLDIFF dRDIFF mLAPF1 mRAPF1 mLAPF2 mRAPF2 vLIN vRIN)
+static const unsigned int psxReverbSize[10]={0x26c0,0x1f40,0x4840,0x6fe0,0xade0,0x3c00,0xf6c0,0x18040,0x18040,0x10};
+static const unsigned short psxReverbPreset[10][32]={
+  {0x007D,0x005B,0x6D80,0x54B8,0xBED0,0x0000,0x0000,0xBA80,0x5800,0x5300,0x04D6,0x0333,0x03F0,0x0227,0x0374,0x01EF,
+   0x0334,0x01B5,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x01B4,0x0136,0x00B8,0x005C,0x8000,0x8000},
+  {0x0033,0x0025,0x70F0,0x4FA8,0xBCE0,0x4410,0xC0F0,0x9C00,0x5280,0x4EC0,0x03E4,0x031B,0x03A4,0x02AF,0x0372,0x0266,
+   0x031C,0x025D,0x025C,0x018E,0x022F,0x0135,0x01D2,0x00B7,0x018F,0x00B5,0x00B4,0x0080,0x004C,0x0026,0x8000,0x8000},
+  {0x00B1,0x007F,0x70F0,0x4FA8,0xBCE0,0x4510,0xBEF0,0xB4C0,0x5280,0x4EC0,0x0904,0x076B,0x0824,0x065F,0x07A2,0x0616,
+   0x076C,0x05ED,0x05EC,0x042E,0x050F,0x0305,0x0462,0x02B7,0x042F,0x0265,0x0264,0x01B2,0x0100,0x0080,0x8000,0x8000},
+  {0x00E3,0x00A9,0x6F60,0x4FA8,0xBCE0,0x4510,0xBEF0,0xA680,0x5680,0x52C0,0x0DFB,0x0B58,0x0D09,0x0A3C,0x0BD9,0x0973,
+   0x0B59,0x08DA,0x08D9,0x05E9,0x07EC,0x04B0,0x06EF,0x03D2,0x05EA,0x031D,0x031C,0x0238,0x0154,0x00AA,0x8000,0x8000},
+  {0x01A5,0x0139,0x6000,0x5000,0x4C00,0xB800,0xBC00,0xC000,0x6000,0x5C00,0x15BA,0x11BB,0x14C2,0x10BD,0x11BC,0x0DC1,
+   0x11C0,0x0DC3,0x0DC0,0x09C1,0x0BC4,0x07C1,0x0A00,0x06CD,0x09C2,0x05C1,0x05C0,0x041A,0x0274,0x013A,0x8000,0x8000},
+  {0x0017,0x0013,0x70F0,0x4FA8,0xBCE0,0x4510,0xBEF0,0x8500,0x5F80,0x54C0,0x0371,0x02AF,0x02E5,0x01DF,0x02B0,0x01D7,
+   0x0358,0x026A,0x01D6,0x011E,0x012D,0x00B1,0x011F,0x0059,0x01A0,0x00E3,0x0058,0x0040,0x0028,0x0014,0x8000,0x8000},
+  {0x033D,0x0231,0x7E00,0x5000,0xB400,0xB000,0x4C00,0xB000,0x6000,0x5400,0x1ED6,0x1A31,0x1D14,0x183B,0x1BC2,0x16B2,
+   0x1A32,0x15EF,0x15EE,0x1055,0x1334,0x0F2D,0x11F6,0x0C5D,0x1056,0x0AE1,0x0AE0,0x07A2,0x0464,0x0232,0x8000,0x8000},
+  {0x0001,0x0001,0x7FFF,0x7FFF,0x0000,0x0000,0x0000,0x8100,0x0000,0x0000,0x1FFF,0x0FFF,0x1005,0x0005,0x0000,0x0000,
+   0x1005,0x0005,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x1004,0x1002,0x0004,0x0002,0x8000,0x8000},
+  {0x0001,0x0001,0x7FFF,0x7FFF,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x1FFF,0x0FFF,0x1005,0x0005,0x0000,0x0000,
+   0x1005,0x0005,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x1004,0x1002,0x0004,0x0002,0x8000,0x8000},
+  {0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x0001,0x0001,0x0001,0x0001,0x0001,0x0001,
+   0x0000,0x0000,0x0001,0x0001,0x0001,0x0001,0x0001,0x0001,0x0000,0x0000,0x0001,0x0001,0x0001,0x0001,0x0000,0x0000}
+};
+
 const char* regCheatSheetPSX[]={
   "VxVolL", "x*10+0",
   "VxVolR", "x*10+2",
@@ -53,9 +80,13 @@ const char* regCheatSheetPSX[]={
   "KeyOn", "188",
   "KeyOff", "18C",
   "Noise", "194",
+  "ReverbVolL", "184",
+  "ReverbVolR", "186",
   "Reverb", "198",
   "EndX", "19C",
+  "ReverbBase", "1A2",
   "Control", "1AA",
+  "ReverbRegs", "1C0-1FE",
   NULL
 };
 
@@ -69,6 +100,73 @@ void PSXSPUCore::reset() {
   memset(regs,0,sizeof(regs));
   memset(v,0,sizeof(v));
   endx=0;
+  rvAddr=0;
+  rvInL=rvInR=rvOutL=rvOutR=0;
+  rvOdd=false;
+}
+
+// área do reverb: endereços relativos ao endereço atual, dando a volta dentro de ESA*8..7FFFFh
+static inline unsigned int psxRvWrap(unsigned int base, unsigned int a) {
+  unsigned int size=0x80000-base;
+  if (size==0) return base;
+  return base+((a-base)%size);
+}
+
+int PSXSPUCore::rvRead(unsigned int off) {
+  unsigned int base=((unsigned int)regs[0x1a2>>1]<<3)&0x7fffe;
+  unsigned int a=psxRvWrap(base,base+((rvAddr-base+off)&0x7ffff))&0x7fffe;
+  return (short)(ram[a]|(ram[a+1]<<8));
+}
+
+void PSXSPUCore::rvWrite(unsigned int off, int val) {
+  if (val>32767) val=32767;
+  if (val<-32768) val=-32768;
+  unsigned int base=((unsigned int)regs[0x1a2>>1]<<3)&0x7fffe;
+  unsigned int a=psxRvWrap(base,base+((rvAddr-base+off)&0x7ffff))&0x7fffe;
+  ram[a]=val&0xff;
+  ram[a+1]=(val>>8)&0xff;
+}
+
+// um passo do reverb (22050Hz), as duas metades juntas (no chip: esquerda num ciclo de 44100Hz e direita no seguinte)
+void PSXSPUCore::reverb(int inL, int inR) {
+  const unsigned short* r=&regs[0x1c0>>1];
+  #define RA(k) ((unsigned int)r[k]<<3)
+  #define RV(k) ((int)(short)r[k])
+  bool master=regs[0x1aa>>1]&0x80;
+  int vIIR=RV(2), vWALL=RV(7), vAPF1=RV(8), vAPF2=RV(9);
+  int Lin=(RV(30)*inL)>>15;
+  int Rin=(RV(31)*inR)>>15;
+  if (master) {
+    // reflexão do mesmo lado e do outro lado
+    int lsP=rvRead(RA(10)-2), rsP=rvRead(RA(11)-2), ldP=rvRead(RA(18)-2), rdP=rvRead(RA(19)-2);
+    rvWrite(RA(10),(((Lin+((rvRead(RA(16))*vWALL)>>15)-lsP)*vIIR)>>15)+lsP);
+    rvWrite(RA(11),(((Rin+((rvRead(RA(17))*vWALL)>>15)-rsP)*vIIR)>>15)+rsP);
+    rvWrite(RA(18),(((Lin+((rvRead(RA(25))*vWALL)>>15)-ldP)*vIIR)>>15)+ldP);
+    rvWrite(RA(19),(((Rin+((rvRead(RA(24))*vWALL)>>15)-rdP)*vIIR)>>15)+rdP);
+  }
+  // eco inicial (pente) e os dois passa-tudo
+  int Lout=(RV(3)*rvRead(RA(12))+RV(4)*rvRead(RA(14))+RV(5)*rvRead(RA(20))+RV(6)*rvRead(RA(22)))>>15;
+  int Rout=(RV(3)*rvRead(RA(13))+RV(4)*rvRead(RA(15))+RV(5)*rvRead(RA(21))+RV(6)*rvRead(RA(23)))>>15;
+  int t=rvRead(RA(26)-RA(0));
+  Lout-=(vAPF1*t)>>15; if (master) rvWrite(RA(26),Lout); Lout=((Lout*vAPF1)>>15)+t;
+  t=rvRead(RA(27)-RA(0));
+  Rout-=(vAPF1*t)>>15; if (master) rvWrite(RA(27),Rout); Rout=((Rout*vAPF1)>>15)+t;
+  t=rvRead(RA(28)-RA(1));
+  Lout-=(vAPF2*t)>>15; if (master) rvWrite(RA(28),Lout); Lout=((Lout*vAPF2)>>15)+t;
+  t=rvRead(RA(29)-RA(1));
+  Rout-=(vAPF2*t)>>15; if (master) rvWrite(RA(29),Rout); Rout=((Rout*vAPF2)>>15)+t;
+  if (Lout>32767) Lout=32767;
+  if (Lout<-32768) Lout=-32768;
+  if (Rout>32767) Rout=32767;
+  if (Rout<-32768) Rout=-32768;
+  rvOutL=(Lout*(int)(short)regs[0x184>>1])>>15;
+  rvOutR=(Rout*(int)(short)regs[0x186>>1])>>15;
+  // próximo endereço
+  unsigned int base=((unsigned int)regs[0x1a2>>1]<<3)&0x7fffe;
+  rvAddr=(rvAddr+2)&0x7fffe;
+  if (rvAddr<base) rvAddr=base;
+  #undef RA
+  #undef RV
 }
 
 void PSXSPUCore::decode(Voice& vo) {
@@ -125,6 +223,7 @@ void PSXSPUCore::write(unsigned short addr, unsigned short val) {
     case 0x18a: for (int i=0; i<8; i++) if (val&(1<<i)) keyOn(16+i); break;
     case 0x18c: for (int i=0; i<16; i++) if (val&(1<<i)) keyOff(i); break;
     case 0x18e: for (int i=0; i<8; i++) if (val&(1<<i)) keyOff(16+i); break;
+    case 0x1a2: rvAddr=((unsigned int)val<<3)&0x7fffe; break;
     default: break;
   }
 }
@@ -230,7 +329,8 @@ static inline int psxVol(unsigned short r) {
 }
 
 void PSXSPUCore::tick(int& outL, int& outR, int* chOut) {
-  int mixL=0, mixR=0;
+  int mixL=0, mixR=0, revL=0, revR=0;
+  unsigned int eon=regs[0x198>>1]|((unsigned int)(regs[0x19a>>1]&0xff)<<16);
   for (int i=0; i<24; i++) {
     Voice& vo=v[i];
     if (!vo.on) {
@@ -243,8 +343,14 @@ void PSXSPUCore::tick(int& outL, int& outR, int* chOut) {
     envelope(i);
     smp=(smp*vo.level)>>15;
     chOut[i]=smp;
-    mixL+=(smp*psxVol(regs[(i<<3)+0]))>>14;
-    mixR+=(smp*psxVol(regs[(i<<3)+1]))>>14;
+    int sl=(smp*psxVol(regs[(i<<3)+0]))>>14;
+    int sr=(smp*psxVol(regs[(i<<3)+1]))>>14;
+    mixL+=sl;
+    mixR+=sr;
+    if (eon&(1<<i)) {
+      revL+=sl;
+      revR+=sr;
+    }
     int pitch=regs[(i<<3)+2];
     if (pitch>0x3fff) pitch=0x3fff;
     vo.counter+=pitch;
@@ -254,6 +360,20 @@ void PSXSPUCore::tick(int& outL, int& outR, int* chOut) {
       if (!vo.on) break;
     }
   }
+  // reverb a 22050Hz: entra a média de dois quadros, a saída fica valendo nos dois
+  if (revL>32767) revL=32767;
+  if (revL<-32768) revL=-32768;
+  if (revR>32767) revR=32767;
+  if (revR<-32768) revR=-32768;
+  if (rvOdd) {
+    reverb((rvInL+revL)>>1,(rvInR+revR)>>1);
+  } else {
+    rvInL=revL;
+    rvInR=revR;
+  }
+  rvOdd=!rvOdd;
+  mixL+=rvOutL;
+  mixR+=rvOutR;
   if (!(regs[0x1aa>>1]&0x4000)) {
     mixL=0;
     mixR=0;
@@ -335,6 +455,10 @@ void DivPlatformPSX::tick(bool sysTick) {
       chan[i].panR=chan[i].std.panR.val&255;
       writeOutVol(i);
     }
+    // EX3: reverb desta voz (1 = liga, 0 = desliga)
+    if (chan[i].std.ex3.had) {
+      chan[i].reverb=chan[i].std.ex3.val&1;
+    }
     if (chan[i].freqChanged || chan[i].keyOn || chan[i].keyOff) {
       chan[i].freq=chan[i].calcFreq();
       if (chan[i].freq<0) chan[i].freq=0;
@@ -361,6 +485,14 @@ void DivPlatformPSX::tick(bool sysTick) {
         chan[i].freqChanged=false;
       }
     }
+  }
+  // vozes que vão para o reverb (EON)
+  rvMask=0;
+  for (int i=0; i<24; i++) if (chan[i].reverb) rvMask|=1U<<i;
+  if (rvMask!=rvMaskWritten) {
+    if ((rvMask^rvMaskWritten)&0xffff) rWrite(0x198,rvMask&0xffff);
+    if ((rvMask^rvMaskWritten)>>16) rWrite(0x19a,rvMask>>16);
+    rvMaskWritten=rvMask;
   }
   if (koffMask&0xffff) rWrite(0x18c,koffMask&0xffff);
   if (koffMask>>16) rWrite(0x18e,koffMask>>16);
@@ -475,6 +607,28 @@ int DivPlatformPSX::dispatch(DivCommand c) {
     case DIV_CMD_GET_VOLMAX:
       return 127;
       break;
+    // reverb: 12xx por voz, 18xx liga/desliga a escrita no buffer, 19xx troca o tipo, 1Axx/1Bxx volume de saída
+    case DIV_CMD_SNES_ECHO:
+      chan[c.chan].reverb=c.value;
+      break;
+    case DIV_CMD_SNES_ECHO_ENABLE:
+      rvMaster=c.value;
+      rWrite(0x1aa,rvMaster?0xc080:0xc000);
+      break;
+    case DIV_CMD_SNES_ECHO_DELAY:
+      if (c.value<10) {
+        reverbApplyPreset(c.value);
+        for (int i=0; i<32; i++) rWrite(0x1c0+i*2,rvRegs[i]);
+      }
+      break;
+    case DIV_CMD_SNES_ECHO_VOL_LEFT:
+      rvVolL=(short)((signed char)c.value*256);
+      rWrite(0x184,(unsigned short)rvVolL);
+      break;
+    case DIV_CMD_SNES_ECHO_VOL_RIGHT:
+      rvVolR=(short)((signed char)c.value*256);
+      rWrite(0x186,(unsigned short)rvVolR);
+      break;
     case DIV_CMD_MACRO_OFF:
       chan[c.chan].std.mask(c.value,true);
       break;
@@ -528,17 +682,25 @@ void DivPlatformPSX::reset() {
     chan[i]=DivPlatformPSX::Channel(parent->song.compatFlags.linearPitch);
     chan[i].std.setEngine(parent);
   }
-  rWrite(0x1aa,0xc000); // SPU on, unmuted
+  rvMaskWritten=0;
+  rvMask=0;
+  // reverb: área de trabalho zerada (sem lixo no começo) e a configuração do sistema
+  if (rvOn && rvBase*8<PSX_RAM) memset(sampleMem+rvBase*8,0,PSX_RAM-rvBase*8);
+  rWrite(0x1aa,(rvOn && rvMaster)?0xc080:0xc000); // SPU on, unmuted (+ reverb)
   rWrite(0x180,0x3fff); // main volume
   rWrite(0x182,0x3fff);
-  rWrite(0x184,0); // reverb out
-  rWrite(0x186,0);
+  rWrite(0x184,rvOn?(unsigned short)rvVolL:0); // reverb out
+  rWrite(0x186,rvOn?(unsigned short)rvVolR:0);
   rWrite(0x190,0); // pitch modulation
   rWrite(0x192,0);
   rWrite(0x194,0); // noise
   rWrite(0x196,0);
   rWrite(0x198,0); // reverb
   rWrite(0x19a,0);
+  if (rvOn) {
+    rWrite(0x1a2,rvBase);
+    for (int i=0; i<32; i++) rWrite(0x1c0+i*2,rvRegs[i]);
+  }
   for (int i=0; i<24; i++) {
     vWrite(i,0,0);
     vWrite(i,2,0);
@@ -721,7 +883,7 @@ void DivPlatformPSX::renderSamples(int sysID) {
       while (d.size()%28) d.push_back(0);
     }
     size_t blocks=d.size()/28;
-    if (memPos+blocks*16>PSX_RAM) {
+    if (memPos+blocks*16>(rvOn?rvBase*8:PSX_RAM)) {
       logW("out of PlayStation SPU memory for sample %d!",i);
       break;
     }
@@ -738,11 +900,40 @@ void DivPlatformPSX::renderSamples(int sysID) {
     memPos+=blocks*16;
   }
   sampleMemLen=memPos;
+  if (rvOn && rvBase*8<PSX_RAM) memCompo.entries.push_back(DivMemoryEntry(DIV_MEMORY_RESERVED,"Reverb",-1,rvBase*8,PSX_RAM));
   memCompo.capacity=PSX_RAM;
   memCompo.used=sampleMemLen;
 }
 
+void DivPlatformPSX::reverbApplyPreset(int preset) {
+  if (preset<0 || preset>9) return;
+  memcpy(rvRegs,psxReverbPreset[preset],sizeof(rvRegs));
+}
+
 void DivPlatformPSX::setFlags(const DivConfig& flags) {
+  // reverb: tipo (0-9 os exemplos da Sony; -1 = registradores próprios, vindos de uma música importada)
+  rvOn=flags.getBool("reverb",false);
+  rvMaster=flags.getBool("reverbMaster",true);
+  rvPreset=flags.getInt("reverbPreset",0);
+  rvVolL=(short)flags.getInt("reverbVolL",0x3000);
+  rvVolR=(short)flags.getInt("reverbVolR",0x3000);
+  if (rvPreset>=0 && rvPreset<10) {
+    reverbApplyPreset(rvPreset);
+    rvBase=(PSX_RAM-psxReverbSize[rvPreset])>>3;
+  } else {
+    reverbApplyPreset(9);
+    String rs=flags.getString("reverbRegs","");
+    int k=0;
+    size_t p=0;
+    while (k<32 && p<rs.size()) {
+      size_t q=rs.find(',',p);
+      if (q==String::npos) q=rs.size();
+      rvRegs[k++]=(unsigned short)strtoul(rs.substr(p,q-p).c_str(),NULL,16);
+      p=q+1;
+    }
+    rvBase=flags.getInt("reverbBase",0xfffe)&0xffff;
+  }
+  if (rvBase*8<PSX_SAMPLES) rvBase=PSX_SAMPLES>>3;
   chipClock=44100*32;
   CHECK_CUSTOM_CLOCK;
   rate=44100;
@@ -776,7 +967,16 @@ void DivPlatformPSX::quit() {
 }
 
 DivPlatformPSX::DivPlatformPSX():
-  DivDispatch() {
+  DivDispatch(),
+  rvOn(false),
+  rvMaster(true),
+  rvPreset(0),
+  rvBase(0xfffe),
+  rvVolL(0),
+  rvVolR(0),
+  rvMask(0),
+  rvMaskWritten(0) {
+  memset(rvRegs,0,sizeof(rvRegs));
   sampleOff=new unsigned int[32768];
   sampleLoaded=new bool[32768];
 }

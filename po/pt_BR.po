@@ -24322,3 +24322,66 @@ msgstr "\n... e mais %d"
 #: src/engine/export/spc.cpp src/engine/export/snsf.cpp
 msgid "the samples do not fit in the 64KB of SNES sound RAM: they need about %d bytes, but only %d are free (with this echo size). %d sample(s) would play silent:%s\n\nthis limit is the same for SPC and SNSF (the SNES only plays samples that are in its sound RAM). to fit: remove unused samples, shorten or lower the rate of the big ones, or reduce the echo delay."
 msgstr "os samples não cabem nos 64 KB de memória de som do SNES: precisam de uns %d bytes, mas só há %d livres (com este tamanho de eco). %d sample(s) tocariam mudos:%s\n\nesse limite é o mesmo no SPC e no SNSF (o SNES só toca samples que estão na memória de som). para caber: apague os samples que não são usados, encurte ou baixe a taxa dos grandes, ou diminua o atraso do eco."
+
+msgid "18xx: Enable reverb buffer writes (0: off; 1: on)"
+msgstr "18xx: Liga a escrita no buffer do reverb (0: desliga; 1: liga)"
+
+msgid "19xx: Set reverb type (0 room, 1-3 studio S/M/L, 4 hall, 5 half echo, 6 space echo, 7 chaos echo, 8 delay, 9 off)"
+msgstr "19xx: Tipo do reverb (0 sala, 1-3 estúdio P/M/G, 4 salão, 5 meio eco, 6 eco espacial, 7 eco caótico, 8 atraso, 9 desligado)"
+
+msgid "1Axx: Set left reverb volume (signed)"
+msgstr "1Axx: Volume do reverb na esquerda (com sinal)"
+
+msgid "1Bxx: Set right reverb volume (signed)"
+msgstr "1Bxx: Volume do reverb na direita (com sinal)"
+
+msgid "12xx: Toggle reverb on this channel"
+msgstr "12xx: Liga/desliga o reverb neste canal"
+
+msgid "Room"
+msgstr "Sala"
+
+msgid "Studio (small)"
+msgstr "Estúdio (pequeno)"
+
+msgid "Studio (medium)"
+msgstr "Estúdio (médio)"
+
+msgid "Studio (large)"
+msgstr "Estúdio (grande)"
+
+msgid "Hall"
+msgstr "Salão"
+
+msgid "Half echo"
+msgstr "Meio eco"
+
+msgid "Space echo"
+msgstr "Eco espacial"
+
+msgid "Chaos echo"
+msgstr "Eco caótico"
+
+msgid "Custom (imported)"
+msgstr "Próprio (importado)"
+
+msgid "Enable reverb"
+msgstr "Ligar reverb"
+
+msgid "Reverb type"
+msgstr "Tipo do reverb"
+
+msgid "Write to the reverb buffer (master)"
+msgstr "Escrever no buffer do reverb (geral)"
+
+msgid "Reverb volume:"
+msgstr "Volume do reverb:"
+
+msgid "Left##RevVolL"
+msgstr "Esquerda##RevVolL"
+
+msgid "Right##RevVolR"
+msgstr "Direita##RevVolR"
+
+msgid "use effect 12xx on a channel to send it to the reverb. the reverb work area takes the end of the 512KB sound RAM."
+msgstr "use o efeito 12xx num canal para mandá-lo ao reverb. a área de trabalho do reverb ocupa o fim dos 512KB da RAM de som."

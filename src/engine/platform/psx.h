@@ -42,6 +42,13 @@ struct PSXSPUCore {
   unsigned short regs[0x200];
   Voice v[24];
   unsigned int endx;
+  // reverb (psx-spx "SPU Reverb Formula"): roda a 22050Hz, com a área de trabalho no fim da RAM (ESA*8 até 7FFFFh)
+  unsigned int rvAddr;
+  int rvInL, rvInR, rvOutL, rvOutR;
+  bool rvOdd;
+  int rvRead(unsigned int off);
+  void rvWrite(unsigned int off, int val);
+  void reverb(int inL, int inR);
   void reset();
   void write(unsigned short addr, unsigned short val);
   void keyOn(int i);
@@ -61,6 +68,8 @@ class DivPlatformPSX: public DivDispatch {
     // envelope ADSR da voz (registradores +8/+A); macros EX1/EX2 do instrumento trocam (padrão: ataque instantâneo,
     // sustentação cheia, soltura curta). veio do PSF: cada nota com o envelope original do jogo
     unsigned short adsr1, adsr2;
+    // reverb desta voz (EON): efeito 12xx ou macro EX3 do instrumento (1 = liga)
+    bool reverb;
     Channel(bool linear=true):
       SharedChannel(127,linear),
       sample(-1),
@@ -68,7 +77,8 @@ class DivPlatformPSX: public DivDispatch {
       panR(255),
       macroVolMul(64),
       adsr1(0x000f),
-      adsr2(0x1fc8) {}
+      adsr2(0x1fc8),
+      reverb(false) {}
   };
   Channel chan[24];
   DivDispatchOscBuffer* oscBuf[24];
@@ -90,6 +100,14 @@ class DivPlatformPSX: public DivDispatch {
   DivMemoryComposition memCompo;
   unsigned short regPool[0x200];
   unsigned int konMask, koffMask;
+  // reverb do chip (configuração do sistema): registradores 1C0h-1FEh, início da área (ESA) e volumes de saída
+  bool rvOn, rvMaster;
+  int rvPreset;
+  unsigned short rvRegs[32];
+  unsigned int rvBase;
+  short rvVolL, rvVolR;
+  unsigned int rvMask, rvMaskWritten;
+  void reverbApplyPreset(int preset);
   friend void putDispatchChip(void*,int);
   friend void putDispatchChan(void*,int,int);
 
