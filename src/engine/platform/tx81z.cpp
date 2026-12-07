@@ -805,7 +805,7 @@ int DivPlatformTX81Z::dispatch(DivCommand c) {
       for (int i=0; i<4; i++) {
         unsigned short baseAddr=chanOffs[c.chan]|opOffs[i];
         DivInstrumentFM::Operator& op=chan[c.chan].state.op[i];
-        if (KVS(c.chan,c.value)) {
+        if (KVS(c.chan,i)) {
           rWrite(baseAddr+ADDR_TL,(127-VOL_SCALE_LOG_BROKEN(127-op.tl,chan[c.chan].outVol&0x7f,127))|(op.ksr?128:0));
         } else {
           rWrite(baseAddr+ADDR_TL,op.tl|(op.ksr?128:0));
@@ -844,7 +844,7 @@ int DivPlatformTX81Z::dispatch(DivCommand c) {
       if (isMuted[c.chan] || !op.enable) {
         rWrite(baseAddr+ADDR_TL,127|(op.ksr?128:0));
       } else {
-        if (KVS(c.chan,c.value)) {
+        if (KVS(c.chan,orderedOps[c.value])) {
           rWrite(baseAddr+ADDR_TL,(127-VOL_SCALE_LOG_BROKEN(127-op.tl,chan[c.chan].outVol&0x7f,127))|(op.ksr?128:0));
         } else {
           rWrite(baseAddr+ADDR_TL,op.tl|(op.ksr?128:0));

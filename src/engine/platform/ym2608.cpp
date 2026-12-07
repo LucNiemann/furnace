@@ -1472,7 +1472,7 @@ int DivPlatformYM2608::dispatch(DivCommand c) {
       if (isMuted[c.chan] || !op.enable) {
         rWrite(baseAddr+ADDR_TL,127);
       } else {
-        if (KVS(c.chan,c.value)) {
+        if (KVS(c.chan,orderedOps[c.value])) {
           rWrite(baseAddr+ADDR_TL,127-VOL_SCALE_LOG_BROKEN(127-op.tl,chan[c.chan].outVol&0x7f,127));
         } else {
           rWrite(baseAddr+ADDR_TL,op.tl);
