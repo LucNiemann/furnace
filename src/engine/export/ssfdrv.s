@@ -120,9 +120,11 @@ longw:  move.w  %d1,0x418(%a1)
         subi.l  #256,%d0
         move.l  %d0,remain
 | (tst com endereço relativo ao PC não existe no 68000: o move existe)
-dowait: stop    #0x2000
-        move.w  done,%d5
-        beq.s   dowait
+| espera em laço, sem stop: no Highly Theoretical, um stop com a interrupção já pendente (o tique levou mais que o
+| tempo do Timer A, como a 1000 Hz) entrava na interrupção mas deixava o 68000 parado para sempre
+dowait: move.w  #0x2000,%sr
+wloop:  move.w  done,%d5
+        beq.s   wloop
         move.w  #0x2700,%sr
         bra.w   cmd
 doloop: move.l  hdr_loop,%d0
