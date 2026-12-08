@@ -22,6 +22,7 @@
 #include "fmshared_OPM.h"
 #include "../../../extern/opm/opm.h"
 #include "sound/ymfm/ymfm_opm.h"
+#include "sound/rgvgm/rgvgm.h"
 extern "C" {
   #include "../../../extern/YM2151-LLE/fmopm.h"
 }
@@ -52,6 +53,7 @@ class DivPlatformArcade: public DivPlatformOPM {
     unsigned char amDepth, pmDepth;
 
     ymfm::ym2151* fm_ymfm;
+    RGVgmChip fm_vgm; // núcleo do libvgm (MAME), o mesmo do Chiptune Player
     ymfm::ym2151::output_data out_ymfm;
     fmopm_t fm_lle;
     DivArcadeInterface iface;
@@ -74,6 +76,7 @@ class DivPlatformArcade: public DivPlatformOPM {
     void acquire_nuked(short** buf, size_t len);
     void acquire_ymfm(short** buf, size_t len);
     void acquire_lle(short** buf, size_t len);
+    void acquire_vgm(short** buf, size_t len);
 
     friend void putDispatchChan(void*,int,int);
     friend void putDispatchChip(void*,int);

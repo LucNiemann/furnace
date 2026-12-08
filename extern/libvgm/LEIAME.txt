@@ -1,0 +1,4 @@
+Núcleos de emulação do libvgm (https://github.com/ValleyBell/libvgm, versão b27cbcd), os mesmos que o Chiptune
+Player do Registro Gamer usa. Só os arquivos dos chips usados entraram (YM2151 do MAME, YM2612 do Genesis Plus GX,
+OPN do MAME, EMU2149, SN76496 do MAME, SegaPCM, OKIM6295), sem alterações. Cada núcleo mantém a licença do seu autor
+(cabeçalho de cada arquivo). A ponte com o Furnace fica em src/engine/platform/sound/rgvgm/.

@@ -632,6 +632,23 @@ extern/adpcm-xq-s/adpcm-lib.c
 extern/opn/ym3438.c
 extern/Nuked-PSG/ympsg.c
 extern/opm/opm.c
+extern/libvgm/emu/panning.c
+extern/libvgm/emu/logging.c
+extern/libvgm/emu/cores/ym2151.c
+extern/libvgm/emu/cores/2151intf.c
+extern/libvgm/emu/cores/2612intf.c
+extern/libvgm/emu/cores/ym2612.c
+extern/libvgm/emu/cores/fmopn.c
+extern/libvgm/emu/cores/ymdeltat.c
+extern/libvgm/emu/cores/opnintf.c
+extern/libvgm/emu/cores/emu2149.c
+extern/libvgm/emu/cores/ayintf.c
+extern/libvgm/emu/cores/sn76496.c
+extern/libvgm/emu/cores/sn764intf.c
+extern/libvgm/emu/cores/segapcm.c
+extern/libvgm/emu/cores/okim6295.c
+extern/libvgm/emu/cores/okiadpcm.c
+src/engine/platform/sound/rgvgm/rgvgm.cpp
 extern/Nuked-OPLL/opll.c
 extern/opl/opl3.c
 extern/Nuked-OPL2-Lite/opl2.c
@@ -1598,5 +1615,8 @@ if (NOT ANDROID OR TERMUX)
 endif()
 
 target_compile_definitions(${FURNACE} PRIVATE ${DEPENDENCIES_DEFINES})
+# Registro Gamer: núcleos do libvgm (os mesmos do Chiptune Player)
+set_source_files_properties(extern/libvgm/emu/panning.c extern/libvgm/emu/logging.c extern/libvgm/emu/cores/ym2151.c extern/libvgm/emu/cores/2151intf.c extern/libvgm/emu/cores/2612intf.c extern/libvgm/emu/cores/ym2612.c extern/libvgm/emu/cores/fmopn.c extern/libvgm/emu/cores/ymdeltat.c extern/libvgm/emu/cores/opnintf.c extern/libvgm/emu/cores/emu2149.c extern/libvgm/emu/cores/ayintf.c extern/libvgm/emu/cores/sn76496.c extern/libvgm/emu/cores/sn764intf.c extern/libvgm/emu/cores/segapcm.c extern/libvgm/emu/cores/okim6295.c extern/libvgm/emu/cores/okiadpcm.c src/engine/platform/sound/rgvgm/rgvgm.cpp
+  PROPERTIES COMPILE_DEFINITIONS "SNDDEV_SELECT;EC_YM2151_MAME;EC_YM2612_GPGX;EC_AY8910_EMU2149;EC_SN76496_MAME;SNDDEV_YM2203;SNDDEV_YM2608;SNDDEV_YM2610;SNDDEV_YM2612;VGM_LITTLE_ENDIAN;HAVE_STDINT_H")
 
 message(STATUS "License: ${FURNACE_LICENSE}")

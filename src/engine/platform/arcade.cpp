@@ -280,6 +280,57 @@ void DivPlatformArcade::acquire(short** buf, size_t len) {
     acquire_nuked(buf,len);
   } else if (selCore==2) {
     acquire_lle(buf,len);
+  } else if (selCore==3) {
+    acquire_vgm(buf,len);
+  }
+}
+
+// Registro Gamer: YM2151 do libvgm (MAME), o mesmo núcleo do Chiptune Player (o osciloscópio
+// de cada canal vem de um ymfm que anda junto); a saída é a do chip do libvgm.
+void DivPlatformArcade::acquire_vgm(short** buf, size_t len) {
+  thread_local int l[1], r[1];
+  for (int i=0; i<8; i++) {
+    oscBuf[i]->begin(len);
+  }
+  for (size_t h=0; h<len; h++) {
+    if (!writes.empty()) {
+      if (--delay<1) {
+        QueuedWrite& w=writes.front();
+        if (w.addr==0xfffffffe) {
+          delay=w.val;
+        } else {
+          rgvgm_write(&fm_vgm,0,w.addr&0xff);
+          rgvgm_write(&fm_vgm,1,w.val);
+          if (fm_ymfm) {   // o ymfm anda junto só para o osciloscópio de cada canal
+            fm_ymfm->write(0x0+((w.addr>>8)<<1),w.addr);
+            fm_ymfm->write(0x1+((w.addr>>8)<<1),w.val);
+          }
+          regPool[w.addr&0xff]=w.val;
+          delay=1;
+        }
+        writes.pop_front();
+      }
+    }
+    if (fm_vgm.data) {
+      rgvgm_render(&fm_vgm,1,l,r);
+    } else {
+      l[0]=0; r[0]=0;
+    }
+    buf[0][h]=CLAMP(l[0],-32768,32767);
+    buf[1][h]=CLAMP(r[0],-32768,32767);
+    if (fm_ymfm) {
+      fm_ymfm->generate(&out_ymfm);
+      ymfm::ym2151::fm_engine* fme=fm_ymfm->debug_engine();
+      for (int i=0; i<8; i++) {
+        int chOut=fme->debug_channel(i)->debug_output(0)+fme->debug_channel(i)->debug_output(1);
+        oscBuf[i]->putSample(h,CLAMP(chOut,-32768,32767));
+      }
+    } else {
+      for (int i=0; i<8; i++) oscBuf[i]->putSample(h,0);
+    }
+  }
+  for (int i=0; i<8; i++) {
+    oscBuf[i]->end(len);
   }
 }
 
@@ -1120,6 +1171,11 @@ void DivPlatformArcade::reset() {
     case 0: // ymfm
       fm_ymfm->reset();
       break;
+    case 3: // libvgm (MAME) + ymfm para o osciloscópio
+      rgvgm_stop(&fm_vgm);
+      rgvgm_start(&fm_vgm,RGVGM_YM2151,chipClock);
+      if (fm_ymfm) fm_ymfm->reset();
+      break;
     case 1: // Nuked
       memset(&fm,0,sizeof(opm_t));
       OPM_Reset(&fm,chipType?opm_flags_ym2164:0);
@@ -1244,6 +1300,7 @@ void DivPlatformArcade::quit() {
     delete fm_ymfm;
     fm_ymfm=NULL;
   }
+  rgvgm_stop(&fm_vgm);
 }
 
 DivPlatformArcade::~DivPlatformArcade() {

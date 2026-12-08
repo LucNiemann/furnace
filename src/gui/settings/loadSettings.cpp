@@ -520,8 +520,8 @@ void FurnaceGUI::readConfig(DivConfig& conf, FurnaceGUISettingGroups groups) {
   }
 
   if (groups&GUI_SETTINGS_EMULATION) {
-    settings.arcadeCore=conf.getInt("arcadeCore",0);
-    settings.ym2612Core=conf.getInt("ym2612Core",0);
+    settings.arcadeCore=conf.getInt("arcadeCore",3);
+    settings.ym2612Core=conf.getInt("ym2612Core",3);
     settings.snCore=conf.getInt("snCore",0);
     settings.nesCore=conf.getInt("nesCore",0);
     settings.fdsCore=conf.getInt("fdsCore",0);
@@ -544,8 +544,8 @@ void FurnaceGUI::readConfig(DivConfig& conf, FurnaceGUISettingGroups groups) {
     settings.pnQuality=conf.getInt("pnQuality",3);
     settings.saaQuality=conf.getInt("saaQuality",3);
 
-    settings.arcadeCoreRender=conf.getInt("arcadeCoreRender",1);
-    settings.ym2612CoreRender=conf.getInt("ym2612CoreRender",0);
+    settings.arcadeCoreRender=conf.getInt("arcadeCoreRender",3);
+    settings.ym2612CoreRender=conf.getInt("ym2612CoreRender",3);
     settings.snCoreRender=conf.getInt("snCoreRender",0);
     settings.nesCoreRender=conf.getInt("nesCoreRender",0);
     settings.fdsCoreRender=conf.getInt("fdsCoreRender",1);
@@ -588,8 +588,8 @@ void FurnaceGUI::readConfig(DivConfig& conf, FurnaceGUISettingGroups groups) {
   clampSetting(settings.audioBufSize,32,4096);
   clampSetting(settings.audioRate,8000,384000);
   clampSetting(settings.audioChans,1,16);
-  clampSetting(settings.arcadeCore,0,2);
-  clampSetting(settings.ym2612Core,0,2);
+  clampSetting(settings.arcadeCore,0,3);
+  clampSetting(settings.ym2612Core,0,3);
   clampSetting(settings.snCore,0,1);
   clampSetting(settings.nesCore,0,1);
   clampSetting(settings.fdsCore,0,1);
@@ -610,8 +610,8 @@ void FurnaceGUI::readConfig(DivConfig& conf, FurnaceGUISettingGroups groups) {
   clampSetting(settings.gbQuality,0,5);
   clampSetting(settings.pnQuality,0,5);
   clampSetting(settings.saaQuality,0,5);
-  clampSetting(settings.arcadeCoreRender,0,2);
-  clampSetting(settings.ym2612CoreRender,0,2);
+  clampSetting(settings.arcadeCoreRender,0,3);
+  clampSetting(settings.ym2612CoreRender,0,3);
   clampSetting(settings.snCoreRender,0,1);
   clampSetting(settings.nesCoreRender,0,1);
   clampSetting(settings.fdsCoreRender,0,1);

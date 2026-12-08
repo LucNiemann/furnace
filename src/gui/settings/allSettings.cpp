@@ -90,13 +90,15 @@ static const char* specificControls[18]={
 static const char* arcadeCores[]={
   "ymfm",
   "Nuked-OPM",
-  "YM2151-LLE"
+  "YM2151-LLE",
+  "libvgm (MAME)"
 };
 
 static const char* ym2612Cores[]={
   "Nuked-OPN2",
   "ymfm",
-  "YMF276-LLE"
+  "YMF276-LLE",
+  "libvgm (Genesis Plus GX)"
 };
 
 static const char* snCores[]={

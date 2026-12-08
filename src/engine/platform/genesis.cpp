@@ -270,6 +270,10 @@ void DivPlatformGenesis::acquire_ymfm(short** buf, size_t len) {
         } else {
           fm_ymfm->write(0x0+((w.addr>>8)<<1),w.addr);
           fm_ymfm->write(0x1+((w.addr>>8)<<1),w.val);
+          if (useYMFM==3) {
+            rgvgm_write(&fm_vgm,0x0+((w.addr>>8)<<1),w.addr&0xff);
+            rgvgm_write(&fm_vgm,0x1+((w.addr>>8)<<1),w.val);
+          }
           regPool[w.addr&0x1ff]=w.val;
         }
         writes.pop_front();
@@ -311,6 +315,11 @@ void DivPlatformGenesis::acquire_ymfm(short** buf, size_t len) {
     iface.clock();
     os[0]=out_ymfm.data[0];
     os[1]=out_ymfm.data[1];
+    if (useYMFM==3 && fm_vgm.data) {   // libvgm: a saída é a dele; o ymfm fica para o osciloscópio
+      thread_local int vl[1], vr[1];
+      rgvgm_render(&fm_vgm,1,vl,vr);
+      os[0]=vl[0]; os[1]=vr[0];
+    }
     //OPN2_Write(&fm,0,0);
 
     for (int i=0; i<6; i++) {
@@ -650,7 +659,7 @@ void DivPlatformGenesis::acquire_nuked276(short** buf, size_t len) {
 void DivPlatformGenesis::acquire(short** buf, size_t len) {
   if (useYMFM==2) {
     acquire_nuked276(buf,len);
-  } else if (useYMFM==1) {
+  } else if (useYMFM==1 || useYMFM==3) {
     acquire_ymfm(buf,len);
   } else {
     acquire_nuked(buf,len);
@@ -1839,8 +1848,12 @@ void DivPlatformGenesis::reset() {
       FMOPN2_Clock(&fm_276,0);
       FMOPN2_Clock(&fm_276,1);
     }
-  } else if (useYMFM==1) {
+  } else if (useYMFM==1 || useYMFM==3) {
     fm_ymfm->reset();
+    if (useYMFM==3) {
+      rgvgm_stop(&fm_vgm);
+      rgvgm_start(&fm_vgm,RGVGM_YM2612,chipClock);
+    }
   }
   OPN2_Reset(&fm);
   switch (chipType) {
@@ -1993,7 +2006,7 @@ void DivPlatformGenesis::setFlags(const DivConfig& flags) {
   }
   OPN2_SetMSW(&fm,msw?1:0);
   CHECK_CUSTOM_CLOCK;
-  if (useYMFM==1) {
+  if (useYMFM==1 || useYMFM==3) {
     if (fm_ymfm!=NULL) delete fm_ymfm;
     if (chipType==1) {
       fm_ymfm=new ymfm::ym2612(iface);
@@ -2041,6 +2054,7 @@ void DivPlatformGenesis::quit() {
     delete oscBuf[i];
   }
   if (fm_ymfm!=NULL) delete fm_ymfm;
+  rgvgm_stop(&fm_vgm);
   samplePitchTable.destroy<Channel>(chan,10);
 }
 

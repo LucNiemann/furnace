@@ -229,8 +229,8 @@ void FurnaceGUI::commitSettings() {
     settings.mu5Path!=e->getConfString("mu5Path","");
 
   bool coresChanged=(
-    settings.arcadeCore!=e->getConfInt("arcadeCore",0) ||
-    settings.ym2612Core!=e->getConfInt("ym2612Core",0) ||
+    settings.arcadeCore!=e->getConfInt("arcadeCore",3) ||
+    settings.ym2612Core!=e->getConfInt("ym2612Core",3) ||
     settings.snCore!=e->getConfInt("snCore",0) ||
     settings.nesCore!=e->getConfInt("nesCore",0) ||
     settings.fdsCore!=e->getConfInt("fdsCore",0) ||

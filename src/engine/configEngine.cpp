@@ -122,7 +122,17 @@ bool DivEngine::saveConf() {
 
 bool DivEngine::loadConf() {
   configFile=configPath+String(CONFIG_FILE);
-  return conf.loadFromFile(configFile.c_str(),true,true);
+  bool ret=conf.loadFromFile(configFile.c_str(),true,true);
+  // Registro Gamer: YM2151 e YM2612 tocam com os núcleos do libvgm (os mesmos do Chiptune Player); quem já tinha
+  // configuração salva passa para eles uma vez (depois vale o que a pessoa escolher)
+  if (conf.getInt("rgMotorV",0)<1) {
+    conf.set("arcadeCore",3);
+    conf.set("arcadeCoreRender",3);
+    conf.set("ym2612Core",3);
+    conf.set("ym2612CoreRender",3);
+    conf.set("rgMotorV",1);
+  }
+  return ret;
 }
 
 bool DivEngine::getConfBool(String key, bool fallback) {

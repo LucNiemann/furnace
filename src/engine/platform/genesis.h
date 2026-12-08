@@ -22,6 +22,7 @@
 
 #include "fmshared_OPN.h"
 #include "sound/ymfm/ymfm_opn.h"
+#include "sound/rgvgm/rgvgm.h"
 extern "C" {
 #include "../../../extern/YMF276-LLE/fmopn2.h"
 }
@@ -74,6 +75,7 @@ class DivPlatformGenesis: public DivPlatformOPN {
 
     bool extMode, softPCM, noExtMacros, sharedExtBlock, canWriteDAC, msw;
     unsigned char useYMFM;
+    RGVgmChip fm_vgm; // Registro Gamer: núcleo do libvgm (useYMFM==3), o mesmo do Chiptune Player
     unsigned char chipType;
     short dacWrite;
 
