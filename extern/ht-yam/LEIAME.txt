@@ -1,0 +1,6 @@
+SCSP (som do Sega Saturn) do Highly Theoretical, de Neill Corlett (GPLv3; versão do kode54), usado pelo chip
+"Sega Saturn SCSP" do Furnace (src/engine/platform/scsp.cpp) e pelo tocador de SSF do Chiptune Player
+(tools/ssf-player). Mudanças marcadas "Registro Gamer": sem regparm fora do x86 de 32 bits, máscara de canais calados
+e gancho das escritas nos registradores.
+
+Licença: o Highly Theoretical é GPLv3; o Furnace é "GPLv2 ou posterior", então o programa junto fica sob a GPLv3.

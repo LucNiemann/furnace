@@ -52,6 +52,7 @@ enum DivROMExportOptions {
   DIV_ROM_GSF,
   DIV_ROM_2SF,
   DIV_ROM_MIDI, // RG: arquivo MIDI (qualquer música)
+  DIV_ROM_SSF, // RG: Sega Saturn
 
   DIV_ROM_MAX
 };

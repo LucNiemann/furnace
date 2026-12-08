@@ -362,6 +362,8 @@ enum DivDispatchCmds {
   DIV_CMD_PSX_ADSR2_HI,
   DIV_CMD_PSX_ADSR2_LO,
 
+  DIV_CMD_SCSP_PARAM, // RG: (parâmetro, valor) registradores do slot do SCSP do Saturn
+
   DIV_CMD_MAX
 };
 

@@ -2236,6 +2236,37 @@ bool FurnaceGUI::drawSysConf(int chan, int sysPos, DivSystem type, DivConfig& fl
       supportsCustomRate=false;
       break;
     }
+    case DIV_SYSTEM_SCSP: {
+      // Registro Gamer: SCSP do Saturn (volume geral e o DSP de efeitos, que vem de uma música importada)
+      bool dsp=flags.getBool("dsp",false);
+      int mvol=flags.getInt("mvol",15);
+      int rbl=flags.getInt("dspRbl",0);
+      bool hasProg=!flags.getString("dspRegs","").empty();
+      if (CWSliderInt(_("Master volume (MVOL)"),&mvol,0,15)) {
+        if (mvol<0) mvol=0;
+        if (mvol>15) mvol=15;
+        altered=true;
+      } rightClickable
+      ImGui::BeginDisabled(!hasProg);
+      if (ImGui::Checkbox(_("Enable the effect DSP"),&dsp)) {
+        altered=true;
+      }
+      ImGui::EndDisabled();
+      if (hasProg) {
+        ImGui::Text(_("DSP ring buffer: %dKB at the end of the sound RAM"),16<<(rbl&3));
+        ImGui::TextWrapped(_("the DSP program came from an imported song. effects 23xx/24xx send a slot to it."));
+      } else {
+        ImGui::TextWrapped(_("no DSP program: import a Saturn song (SSF) to bring its effects."));
+      }
+      if (altered) {
+        e->lockSave([&]() {
+          flags.set("dsp",dsp);
+          flags.set("mvol",mvol);
+        });
+      }
+      supportsCustomRate=false;
+      break;
+    }
     case DIV_SYSTEM_SNES: {
       char temp[64];
       int vsL=127-(flags.getInt("volScaleL",0)&127);

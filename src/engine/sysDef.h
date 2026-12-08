@@ -283,6 +283,7 @@ enum DivSystem {
   DIV_SYSTEM_KLATTSCH,
   DIV_SYSTEM_SAA1099_NEW,
   DIV_SYSTEM_PSX, // Registro Gamer
+  DIV_SYSTEM_SCSP, // Registro Gamer
 
   DIV_SYSTEM_MAX
 };

@@ -649,6 +649,8 @@ extern/libvgm/emu/cores/segapcm.c
 extern/libvgm/emu/cores/okim6295.c
 extern/libvgm/emu/cores/okiadpcm.c
 src/engine/platform/sound/rgvgm/rgvgm.cpp
+extern/ht-yam/yam.c
+extern/ht-yam/scspcore.c
 extern/Nuked-OPLL/opll.c
 extern/opl/opl3.c
 extern/Nuked-OPL2-Lite/opl2.c
@@ -943,6 +945,7 @@ src/engine/platform/gbadma.cpp
 src/engine/platform/gbaminmod.cpp
 src/engine/platform/nds.cpp
 src/engine/platform/psx.cpp
+src/engine/platform/scsp.cpp
 src/engine/platform/bifurcator.cpp
 src/engine/platform/klattsch.cpp
 src/engine/platform/sid2.cpp
@@ -958,6 +961,7 @@ src/engine/export/rgexport.cpp
 src/engine/export/nsf.cpp
 src/engine/export/spc.cpp
 src/engine/export/psf.cpp
+src/engine/export/ssf.cpp
 src/engine/export/gsf.cpp
 src/engine/export/nds2sf.cpp
 src/engine/export/gbs.cpp
@@ -1618,5 +1622,7 @@ target_compile_definitions(${FURNACE} PRIVATE ${DEPENDENCIES_DEFINES})
 # Registro Gamer: núcleos do libvgm (os mesmos do Chiptune Player)
 set_source_files_properties(extern/libvgm/emu/panning.c extern/libvgm/emu/logging.c extern/libvgm/emu/cores/ym2151.c extern/libvgm/emu/cores/2151intf.c extern/libvgm/emu/cores/2612intf.c extern/libvgm/emu/cores/ym2612.c extern/libvgm/emu/cores/fmopn.c extern/libvgm/emu/cores/ymdeltat.c extern/libvgm/emu/cores/opnintf.c extern/libvgm/emu/cores/emu2149.c extern/libvgm/emu/cores/ayintf.c extern/libvgm/emu/cores/sn76496.c extern/libvgm/emu/cores/sn764intf.c extern/libvgm/emu/cores/segapcm.c extern/libvgm/emu/cores/okim6295.c extern/libvgm/emu/cores/okiadpcm.c src/engine/platform/sound/rgvgm/rgvgm.cpp
   PROPERTIES COMPILE_DEFINITIONS "SNDDEV_SELECT;EC_YM2151_MAME;EC_YM2612_GPGX;EC_AY8910_EMU2149;EC_SN76496_MAME;SNDDEV_YM2203;SNDDEV_YM2608;SNDDEV_YM2610;SNDDEV_YM2612;VGM_LITTLE_ENDIAN;HAVE_STDINT_H")
+set_source_files_properties(extern/ht-yam/yam.c extern/ht-yam/scspcore.c
+  PROPERTIES COMPILE_DEFINITIONS "EMU_COMPILE;EMU_LITTLE_ENDIAN")
 
 message(STATUS "License: ${FURNACE_LICENSE}")

@@ -299,6 +299,11 @@ void initSystemPresetsGameConsoles(std::vector<FurnaceGUISysCategory>& sysCatego
     }
   );
   ENTRY(
+    _("Sega Saturn"), {
+      CH(DIV_SYSTEM_SCSP, 1.0f, 0, "")
+    }
+  );
+  ENTRY(
     "Watara Supervision", {
       CH(DIV_SYSTEM_SUPERVISION, 1.0f, 0, "")
     },

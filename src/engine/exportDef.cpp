@@ -184,6 +184,19 @@ void DivEngine::registerROMExports() {
     false, DIV_REQPOL_LAX
   );
 
+  romExportDefs[DIV_ROM_SSF]=new DivROMExportDef(
+    "Sega Saturn SSF", "Registro Gamer",
+    "SSF (Saturn Sound Format) export.\n"
+    "plays on any SSF player (Highly Theoretical, foobar2000, the blog's Chiptune Player, etc.).\n"
+    "the 68000 player, the samples and the song share the 512KB of sound RAM.\n"
+    "register dump-based (the song is recorded tick by tick and compressed).",
+    "SSF files", ".ssf",
+    {
+      DIV_SYSTEM_SCSP
+    },
+    false, DIV_REQPOL_LAX
+  );
+
   romExportDefs[DIV_ROM_GSF]=new DivROMExportDef(
     "Game Boy Advance GSF", "Registro Gamer",
     "GSF (Game Boy Advance Sound Format) export: a GBA ROM that plays the song.\n"

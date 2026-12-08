@@ -183,6 +183,79 @@ void FurnaceGUI::insEditPSX(DivInstrument* ins) {
   if (ImGui::RadioButton(_("off##PSXRv0"),rv==2)) { m3.len=1; m3.val[0]=0; PARAMETER; }
 }
 
+static bool songHasSCSP(DivEngine* e) {
+  for (int i=0; i<e->song.systemLen; i++) {
+    if (e->song.system[i]==DIV_SYSTEM_SCSP) return true;
+  }
+  return false;
+}
+
+// Registro Gamer: envelope do SCSP do Saturn (macros EX1 = registrador +8, EX2 = +A)
+void FurnaceGUI::insEditSCSP(DivInstrument* ins) {
+  DivInstrumentMacro& m1=ins->std.ex1Macro;
+  DivInstrumentMacro& m2=ins->std.ex2Macro;
+  bool own=(m1.len>0 || m2.len>0);
+  if (ImGui::Checkbox(_("Custom envelope##SCSPEnv"),&own)) {
+    if (own) {
+      m1.len=1; m1.val[0]=0x001f;
+      m2.len=1; m2.val[0]=0x3c0e;
+    } else {
+      m1.len=0;
+      m2.len=0;
+    }
+    PARAMETER;
+  }
+  if (!own) {
+    ImGui::TextWrapped(_("without a custom envelope the note uses the chip's default (instant attack, no decay, short release)."));
+    return;
+  }
+  unsigned short e1=(m1.len>0)?(m1.val[0]&0xffff):0x001f;
+  unsigned short e2=(m2.len>0)?(m2.val[0]&0x7fff):0x3c0e;
+  int ar=e1&31, d1r=(e1>>6)&31, d2r=(e1>>11)&31, hold=(e1>>5)&1;
+  int rr=e2&31, dl=(e2>>5)&31, krs=(e2>>10)&15, lnk=(e2>>14)&1;
+  bool changed=false;
+  ImVec2 sliderSize=ImVec2(20.0f*dpiScale,128.0*dpiScale);
+  if (ImGui::BeginTable("SCSPEnvParams",6,ImGuiTableFlags_NoHostExtendX)) {
+    for (int i=0; i<6; i++) ImGui::TableSetupColumn("c",ImGuiTableColumnFlags_WidthFixed,sliderSize.x*1.5f);
+    ImGui::TableNextRow();
+    const char* heads[6]={"AR","D1R","DL","D2R","RR","KRS"};
+    for (int i=0; i<6; i++) {
+      ImGui::TableNextColumn();
+      CENTER_TEXT(heads[i]);
+      ImGui::TextUnformatted(heads[i]);
+    }
+    ImGui::TableNextRow();
+    ImGui::TableNextColumn();
+    if (CWVSliderInt("##SCSPAR",sliderSize,&ar,0,31)) changed=true;
+    if (ImGui::IsItemHovered()) ImGui::SetTooltip(_("attack rate (31: fastest)"));
+    ImGui::TableNextColumn();
+    if (CWVSliderInt("##SCSPD1R",sliderSize,&d1r,0,31)) changed=true;
+    if (ImGui::IsItemHovered()) ImGui::SetTooltip(_("decay rate (0: none)"));
+    ImGui::TableNextColumn();
+    if (CWVSliderInt("##SCSPDL",sliderSize,&dl,0,31)) changed=true;
+    if (ImGui::IsItemHovered()) ImGui::SetTooltip(_("decay level: where the decay stops (0: top)"));
+    ImGui::TableNextColumn();
+    if (CWVSliderInt("##SCSPD2R",sliderSize,&d2r,0,31)) changed=true;
+    if (ImGui::IsItemHovered()) ImGui::SetTooltip(_("sustain rate (0: stays still)"));
+    ImGui::TableNextColumn();
+    if (CWVSliderInt("##SCSPRR",sliderSize,&rr,0,31)) changed=true;
+    if (ImGui::IsItemHovered()) ImGui::SetTooltip(_("release rate (31: fastest)"));
+    ImGui::TableNextColumn();
+    if (CWVSliderInt("##SCSPKRS",sliderSize,&krs,0,15)) changed=true;
+    if (ImGui::IsItemHovered()) ImGui::SetTooltip(_("key rate scaling (15: off)"));
+    ImGui::EndTable();
+  }
+  bool bHold=hold, bLnk=lnk;
+  if (ImGui::Checkbox(_("Hold at the top (EGHOLD)"),&bHold)) { hold=bHold; changed=true; }
+  if (ImGui::Checkbox(_("Decay starts at the loop start (LPSLNK)"),&bLnk)) { lnk=bLnk; changed=true; }
+  ImGui::TextDisabled("+8: %.4X  +A: %.4X",e1,e2);
+  if (changed) {
+    m1.len=1; m1.val[0]=(d2r<<11)|(d1r<<6)|(hold<<5)|ar;
+    m2.len=1; m2.val[0]=(lnk<<14)|(krs<<10)|(dl<<5)|rr;
+    PARAMETER;
+  }
+}
+
 void FurnaceGUI::insEditGenericSample(DivInstrument* ins) {
   std::vector<FurnaceGUIMacroDesc> macroList;
 
@@ -190,6 +263,11 @@ void FurnaceGUI::insEditGenericSample(DivInstrument* ins) {
 
   if (songHasPSX(e) && ImGui::BeginTabItem("PlayStation")) {
     insEditPSX(ins);
+    ImGui::EndTabItem();
+  }
+
+  if (songHasSCSP(e) && ImGui::BeginTabItem("Saturn")) {
+    insEditSCSP(ins);
     ImGui::EndTabItem();
   }
 

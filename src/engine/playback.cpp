@@ -348,7 +348,8 @@ const char* cmdName[]={
   "PSX_ADSR1_HI",
   "PSX_ADSR1_LO",
   "PSX_ADSR2_HI",
-  "PSX_ADSR2_LO"
+  "PSX_ADSR2_LO",
+  "SCSP_PARAM"
 };
 
 // RG: vibrato do FamiTracker/0CC (tabela de 1/4 de seno com 16 profundidades; fase 0-63)
