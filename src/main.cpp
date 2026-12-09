@@ -717,7 +717,19 @@ EM_ASYNC_JS(void, rgWebMountHome, (), {
   FS.mount(IDBFS, {}, '/home/web_user/.config');
   await new Promise(function (ok) { FS.syncfs(true, function () { ok(); }); });
   ['Projetos', 'Exportados', 'Instrumentos'].forEach(function (d) { try { FS.mkdir('/home/web_user/' + d); } catch (e) {} });
-  if (!Module.rgSyncTimer) Module.rgSyncTimer = setInterval(function () { FS.syncfs(false, function () {}); }, 4000);
+  // grava as configurações no navegador a cada 4 s, mas só a aba aberta por último e só enquanto ela está visível:
+  // com o Tracker aberto em outra aba (ou uma aba antiga esquecida depois de uma atualização), cada aba regravava a
+  // sua cópia por cima da outra e o leiaute voltava quebrado mesmo depois de "redefinir leiaute"
+  Module.rgSyncOff = false;
+  try {
+    var bc = new BroadcastChannel('rg-furnace-config'), me = Date.now() + Math.random();
+    bc.onmessage = function (ev) { if (ev.data && ev.data.inicio && ev.data.inicio !== me) { Module.rgSyncOff = true; if (Module.rgSyncTimer) { clearInterval(Module.rgSyncTimer); Module.rgSyncTimer = 0; } } };
+    bc.postMessage({ inicio: me });
+    Module.rgSyncBC = bc;
+  } catch (e) {}
+  Module.rgSyncNow = function () { if (!Module.rgSyncOff) FS.syncfs(false, function () {}); };
+  if (!Module.rgSyncTimer) Module.rgSyncTimer = setInterval(function () { if (document.visibilityState === 'visible') Module.rgSyncNow(); }, 4000);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') Module.rgSyncNow(); });
   if (Module.onRgReady) Module.onRgReady();
 });
 #endif
@@ -725,6 +737,9 @@ EM_ASYNC_JS(void, rgWebMountHome, (), {
 #ifdef __EMSCRIPTEN__
 #include <SDL.h>
 // Registro Gamer: a página pergunta se há alterações não salvas (para avisar ao fechar)
+// Registro Gamer: grava as configurações no navegador agora (depois de redefinir o leiaute)
+EM_JS(void, rgWebSyncConfig, (), { if (Module.rgSyncNow) Module.rgSyncNow(); });
+void rgWebSyncConfigNow() { rgWebSyncConfig(); }
 extern "C" EMSCRIPTEN_KEEPALIVE int rg_web_modified() {
   return g.rgIsModified()?1:0;
 }

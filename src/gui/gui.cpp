@@ -63,6 +63,9 @@ EM_ASYNC_JS(void, rgWebWaitFrame, (), { await new Promise(function (r) { request
 #include <pwd.h>
 #include <sys/stat.h>
 #define LAYOUT_INI "/layout.ini"
+#ifdef __EMSCRIPTEN__
+void rgWebSyncConfigNow();
+#endif
 #define MOBILE_LAYOUT_INI "/mobileLayout.ini"
 #define BACKUPS_DIR "/backups"
 #endif
@@ -3367,6 +3370,9 @@ void FurnaceGUI::showWarning(String what, FurnaceGUIWarnings type) {
           if (!ImGui::SaveIniSettingsToDisk(finalLayoutPath,true)) {
             reportError(fmt::sprintf(_("could NOT save layout! %s"),strerror(errno)));
           }
+#ifdef __EMSCRIPTEN__
+          rgWebSyncConfigNow(); // RG: grava no navegador na hora
+#endif
           settingsChanged=true;
         },true},
         {tNo,kNo,[]{}},
