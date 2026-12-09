@@ -9,6 +9,12 @@ official Furnace. Same license: GNU GPL v2 or later.
 
 ### What's new
 
+- **Conversion of original chip formats for editing in Furnace** — the main focus of the project. Game music ripped
+  from the consoles (VGM/VGZ, S98, NSF/NSFE, SPC, PSF, SSF, GSF, 2SF, GBS, HES, KSS, AY, SID) becomes an editable Furnace
+  module: notes, instruments, samples and effects, not just register dumps. Every chip family is tested by round trip
+  (module with every effect at its extreme → export → import → compare channel by channel) and with real game songs.
+  The converter runs in the browser, in the blog's Chiptune Studio
+  ([source](https://github.com/LucNiemann/registro-gamer/tree/main/tools)).
 - **New chips:** Sony PlayStation SPU (24 ADPCM voices, ADSR envelopes, reverb with the 10 Sony presets) and
   Sega Saturn SCSP (32 slots, Highly Theoretical core).
 - **Native console exports** (File → export → ROM), each with a small player written for the console's own CPU:
@@ -49,6 +55,12 @@ novidade, em cima do Furnace oficial. Mesma licença: GNU GPL versão 2 ou poste
 
 ### Novidades
 
+- **Conversão dos formatos originais dos chips para edição no Furnace** — o foco principal do projeto. Músicas
+  ripadas dos consoles (VGM/VGZ, S98, NSF/NSFE, SPC, PSF, SSF, GSF, 2SF, GBS, HES, KSS, AY, SID) viram módulos editáveis
+  do Furnace: notas, instrumentos, samples e efeitos, não só registradores. Cada família de chips é testada em ida e
+  volta (módulo com todos os efeitos ao extremo → exportar → importar → comparar canal por canal) e com músicas reais.
+  O conversor roda no navegador, no Chiptune Studio do blog
+  ([código](https://github.com/LucNiemann/registro-gamer/tree/main/tools)).
 - **Chips novos:** Sony PlayStation SPU (24 vozes ADPCM, envelopes ADSR, reverb com os 10 tipos da Sony) e
   Sega Saturn SCSP (32 slots, núcleo do Highly Theoretical).
 - **Exportação nos formatos dos consoles** (Arquivo → exportar → ROM), cada um com um pequeno programa para o
