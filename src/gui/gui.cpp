@@ -66,6 +66,8 @@ EM_ASYNC_JS(void, rgWebWaitFrame, (), { await new Promise(function (r) { request
 #ifdef __EMSCRIPTEN__
 void rgWebSyncConfigNow();
 #endif
+// RG: aumentar quando as cores/fontes de alguma skin mudarem (o navegador reaplica a skin escolhida)
+#define RG_SKIN_VER 2
 #define MOBILE_LAYOUT_INI "/mobileLayout.ini"
 #define BACKUPS_DIR "/backups"
 #endif
@@ -9414,9 +9416,14 @@ void FurnaceGUI::syncState() {
   // RG: a página manda a skin guardada no navegador (vale também para o Studio); aplica se for outra
   {
     String cur=rgCurrentSkin();
+    bool asked=false;
     for (int i=0; i<rgSkinCount(); i++) {
-      if (rgWebSkinIs(rgSkinId(i)) && cur!=rgSkinId(i)) rgRequestSkin(rgSkinId(i));
+      if (rgWebSkinIs(rgSkinId(i)) && cur!=rgSkinId(i)) { rgRequestSkin(rgSkinId(i)); asked=true; }
     }
+    // as cores da skin ficam guardadas nas configurações: quando uma versão nova muda as cores de uma skin, o navegador
+    // que já tinha o Tracker continuava com as antigas (misturadas). Versão nova das skins: aplica de novo uma vez.
+    if (!asked && e->getConfInt("rgSkinVer",0)!=RG_SKIN_VER) rgRequestSkin(cur);
+    e->setConf("rgSkinVer",RG_SKIN_VER);
   }
 #endif
 #ifdef __EMSCRIPTEN__
