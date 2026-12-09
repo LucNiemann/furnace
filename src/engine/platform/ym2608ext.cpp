@@ -81,6 +81,9 @@ int DivPlatformYM2608Ext::dispatch(DivCommand c) {
   }
   switch (c.cmd) {
     case DIV_CMD_NOTE_ON: {
+      // RG: operador que nunca recebeu instrumento (a nota anterior foi no modo normal e o Tracker só manda o instrumento
+      // quando ele muda; o 18xx com o modo desligado passa pelo canal normal) usa o do canal 3, não o instrumento padrão
+      if (opChan[ch].ins<0) opChan[ch].ins=chan[extChanOffs].ins;
       DivInstrument* ins=parent->getIns(opChan[ch].ins,DIV_INS_FM);
 
       if (noExtMacros) {
