@@ -27,6 +27,7 @@
 class DivPlatformYM2608Ext: public DivPlatformYM2608 {
   OPNOpChannelStereo opChan[4];
   bool isOpMuted[4];
+  int rgNormOwner=0; // RG: canal de operador que tocou a nota no modo normal
   friend void putDispatchChip(void*,int);
   inline void commitStateExt(int ch, DivInstrument* ins);
   public:

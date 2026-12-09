@@ -602,6 +602,16 @@ bool DivEngine::perSystemEffect(int ch, unsigned char effect, unsigned char effe
   return dispatchCmd(DivCommand(handler.dispatchCmd,ch,val,val2));
 }
 
+// RG: 18xx (modo especial do canal 3 do OPN, bateria do OPL) fica entre os efeitos "post" do Furnace, que rodam depois da
+// nota da linha: a nota da mesma linha ia para o modo antigo (Hang-On: a 1ª nota depois de sair do modo especial sumia,
+// porque entrava como nota de operador e o modo desligava em seguida). Agora vale antes da nota.
+static bool rgIsExtChEffect(DivSysDef* sysDef, unsigned char effect) {
+  if (sysDef==NULL) return false;
+  auto iter=sysDef->postEffectHandlers.find(effect);
+  if (iter==sysDef->postEffectHandlers.end()) return false;
+  return iter->second.dispatchCmd==DIV_CMD_FM_EXTCH;
+}
+
 // this handles per-chip post effects...
 bool DivEngine::perSystemPostEffect(int ch, unsigned char effect, unsigned char effectVal) {
   // don't process invalid chips
@@ -1027,6 +1037,10 @@ void DivEngine::processRow(int i, bool afterDelay) {
         dispatchCmd(DivCommand(DIV_CMD_PRE_PORTA,i,false,0));
         if (chan[i].keyOn) chan[i].doNote=true;
       }
+    }
+    if (rgIsExtChEffect(sysDefs[song.sysOfChan[i]],effect)) {
+      perSystemPostEffect(i,effect,effectVal);
+      continue;
     }
     if (!perSystemEffect(i,effect,effectVal)) switch (effect) {
       /// PANNING
@@ -1884,6 +1898,9 @@ void DivEngine::processRow(int i, bool afterDelay) {
     // an empty effect value is treated as zero
     if (effectVal==-1) effectVal=0;
     effectVal&=255;
+
+    // RG: 18xx já foi antes da nota
+    if (rgIsExtChEffect(sysDefs[song.sysOfChan[i]],effect)) continue;
 
     // per-system post-effects
     // if there isn't one, try with normal effects

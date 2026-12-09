@@ -293,21 +293,24 @@ void DivPlatformArcade::acquire_vgm(short** buf, size_t len) {
     oscBuf[i]->begin(len);
   }
   for (size_t h=0; h<len; h++) {
+    // RG: as escritas do tique entram todas na mesma amostra, como no player de VGM (antes uma por amostra: canais
+    // em uníssono começavam com a fase defasada e somavam menos; Splash Wave saía 2 dB mais baixo)
     if (!writes.empty()) {
-      if (--delay<1) {
+      if (delay>0) delay--;
+      while (!writes.empty() && delay<1) {
         QueuedWrite& w=writes.front();
         if (w.addr==0xfffffffe) {
           delay=w.val;
-        } else {
-          rgvgm_write(&fm_vgm,0,w.addr&0xff);
-          rgvgm_write(&fm_vgm,1,w.val);
-          if (fm_ymfm) {   // o ymfm anda junto só para o osciloscópio de cada canal
-            fm_ymfm->write(0x0+((w.addr>>8)<<1),w.addr);
-            fm_ymfm->write(0x1+((w.addr>>8)<<1),w.val);
-          }
-          regPool[w.addr&0xff]=w.val;
-          delay=1;
+          writes.pop_front();
+          break;
         }
+        rgvgm_write(&fm_vgm,0,w.addr&0xff);
+        rgvgm_write(&fm_vgm,1,w.val);
+        if (fm_ymfm) {   // o ymfm anda junto só para o osciloscópio de cada canal
+          fm_ymfm->write(0x0+((w.addr>>8)<<1),w.addr);
+          fm_ymfm->write(0x1+((w.addr>>8)<<1),w.val);
+        }
+        regPool[w.addr&0xff]=w.val;
         writes.pop_front();
       }
     }

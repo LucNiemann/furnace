@@ -72,6 +72,14 @@ int DivPlatformYM2610BExt::dispatch(DivCommand c) {
   int ch=c.chan-extChanOffs;
   int ordch=orderedOps[ch];
   if (!extMode) {
+    // RG: no modo normal os 4 canais de operador tocam o canal 3 inteiro; o fim de nota de um operador que não tocou a
+    // nota não corta a nota de outro (Hang-On: os operadores soltos na linha seguinte à volta ao modo normal cortavam a
+    // nota nova)
+    if (c.cmd==DIV_CMD_NOTE_ON) {
+      rgNormOwner=ch;
+    } else if ((c.cmd==DIV_CMD_NOTE_OFF || c.cmd==DIV_CMD_NOTE_OFF_ENV || c.cmd==DIV_CMD_ENV_RELEASE) && ch!=rgNormOwner) {
+      return 0;
+    }
     c.chan=extChanOffs;
     return DivPlatformYM2610B::dispatch(c);
   }
