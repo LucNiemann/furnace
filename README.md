@@ -1,3 +1,70 @@
+# Furnace — Registro Gamer fork
+
+**English** · [Português](#português)
+
+A fork of [Furnace](https://github.com/tildearrow/furnace), the multi-system chiptune tracker by **tildearrow** and contributors,
+made for the **Chiptune Studio** of the [Registro Gamer](https://lucniemanngames.blogspot.com) blog. All changes are in the
+[`registro-gamer`](https://github.com/LucNiemann/furnace/tree/registro-gamer) branch, one commit per feature, on top of the
+official Furnace. Same license: GNU GPL v2 or later.
+
+### What's new
+
+- **New chips:** Sony PlayStation SPU (24 ADPCM voices, ADSR envelopes, reverb with the 10 Sony presets) and
+  Sega Saturn SCSP (32 slots, Highly Theoretical core).
+- **Native console exports** (File → export → ROM), each with a small player written for the console's own CPU:
+  NSF (NES + FDS/VRC6/VRC7/N163/MMC5/5B), SPC and SNSF (SNES), PSF (PlayStation), SSF (Saturn), GBS (Game Boy),
+  GSF (Game Boy Advance), 2SF (Nintendo DS), SID (Commodore 64, up to 3 SIDs), HES (PC Engine), KSS (MSX) and AY (ZX Spectrum).
+- **Module export:** MOD, S3M, XM, IT and MPTM; **MIDI export** with pitch bend from vibrato, slides and arpeggios.
+- **Import:** VGM Music Maker (.vge) and BambooTracker (.btm), played by their original engines;
+  FamiTracker/0CC/Dn-FamiTracker modules with the Dn-FamiTracker 0.5.3 APU.
+- **Accuracy:** YM2151 and YM2612 with the libvgm cores; FamiTracker mode for expansion chips; tracker-faithful
+  playback of imported modules.
+- **Piano roll** (pencil, box select, move/copy, transpose, quantize, ghost notes, per-note effects).
+- **Skins:** Registro Gamer, Chiptune Studio, FamiTracker and OpenMPT looks.
+- **Sample editor tools:** DC removal, click removal, automatic tuning, loop tools.
+- **Web version** (Emscripten): runs in the browser with a phone mode, Web MIDI input and a full Brazilian Portuguese
+  translation.
+- **Headless player** (`rgplayer`) used by the blog's Chiptune Player.
+
+### Building
+
+Same as Furnace (see below), from the `registro-gamer` branch:
+
+```sh
+git clone -b registro-gamer --recursive https://github.com/LucNiemann/furnace
+```
+
+The web build also needs one change to SDL: `cd extern/SDL && git am ../../rg/SDL-web.patch`.
+Web build flags are in [`tools/furnace-fork/README.md`](https://github.com/LucNiemann/registro-gamer/tree/main/tools/furnace-fork)
+of the blog repository, together with the change history (PROGRESSO.md).
+
+---
+
+## Português
+
+Fork do [Furnace](https://github.com/tildearrow/furnace), o tracker de chiptune multi-sistema criado por **tildearrow** e
+colaboradores, feito para o **Chiptune Studio** do blog [Registro Gamer](https://lucniemanngames.blogspot.com). Todas as
+mudanças estão no branch [`registro-gamer`](https://github.com/LucNiemann/furnace/tree/registro-gamer), um commit por
+novidade, em cima do Furnace oficial. Mesma licença: GNU GPL versão 2 ou posterior.
+
+### Novidades
+
+- **Chips novos:** Sony PlayStation SPU (24 vozes ADPCM, envelopes ADSR, reverb com os 10 tipos da Sony) e
+  Sega Saturn SCSP (32 slots, núcleo do Highly Theoretical).
+- **Exportação nos formatos dos consoles** (Arquivo → exportar → ROM), cada um com um pequeno programa para o
+  processador do próprio console: NSF, SPC, SNSF, PSF, SSF, GBS, GSF, 2SF, SID, HES, KSS e AY.
+- **Exportação de módulos** (MOD, S3M, XM, IT, MPTM) e **MIDI** com pitch bend.
+- **Importação** de VGM Music Maker (.vge) e BambooTracker (.btm); FamiTracker/0CC/Dn-FamiTracker com o APU do Dn.
+- **Piano roll**, **skins**, **ferramentas no editor de samples** e **versão para navegador** com modo celular e
+  tradução completa para o português.
+
+Compilação: igual ao Furnace (abaixo), a partir do branch `registro-gamer`; a versão web precisa da mudança no SDL
+em `rg/SDL-web.patch`.
+
+Obrigado, tildearrow, por criar o melhor tracker de todos os tempos!
+
+---
+
 # Furnace (chiptune tracker)
 
 ![screenshot](papers/screenshot3.png)
