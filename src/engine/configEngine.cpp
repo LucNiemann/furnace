@@ -39,7 +39,7 @@
 #define LAYOUT_INI "/layout.ini"
 #endif
 
-#ifdef IS_MOBILE
+#if defined(IS_MOBILE) && !defined(RGF_SHARED)   // Registro Gamer: o tocador do programa não usa SDL
 #ifdef HAVE_SDL2
 #include <SDL.h>
 #else
@@ -51,7 +51,7 @@ void DivEngine::initConfDir() {
 #ifdef _WIN32
   // maybe move this function in here instead?
   configPath=getWinConfigPath();
-#elif defined(IS_MOBILE)
+#elif defined(IS_MOBILE) && !defined(RGF_SHARED)
   configPath=SDL_GetPrefPath("tildearrow","furnace");
 #else
 #ifdef __HAIKU__
