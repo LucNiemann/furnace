@@ -29,6 +29,10 @@
 #ifdef __EMSCRIPTEN__
 #include <emscripten.h>
 #define RGF_EXPORT extern "C" EMSCRIPTEN_KEEPALIVE
+#elif defined(RGF_SHARED) && defined(_WIN32)
+#define RGF_EXPORT extern "C" __declspec(dllexport)
+#elif defined(RGF_SHARED)
+#define RGF_EXPORT extern "C" __attribute__((visibility("default")))
 #else
 #define RGF_EXPORT extern "C"
 #endif
@@ -57,6 +61,10 @@ RGF_EXPORT int rgf_init(int rate) {
   e->setView(DIV_STATUS_NOTHING);
   e->preInit(true);
   if (!e->init()) return 0;
+#ifdef RGF_SHARED
+  // programa Chiptune Player: sem arquivo de log (a thread dele travava o fechamento do programa)
+  finishLogFile();
+#endif
   // RG: teste de núcleos de emulação (RGF_CONF=chave=valor,chave=valor), só no binário nativo
 #ifndef __EMSCRIPTEN__
   if (getenv("RGF_CONF")) {
@@ -213,7 +221,7 @@ RGF_EXPORT const char* rgf_warnings() {
   return strBuf.c_str();
 }
 
-#ifndef __EMSCRIPTEN__
+#if !defined(__EMSCRIPTEN__) && !defined(RGF_SHARED)
 // native test: rgplayer file.ftm out.raw seconds
 #include <stdio.h>
 #include <stdlib.h>
