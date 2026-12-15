@@ -23,7 +23,7 @@
 
 #include "Types.h"
 #include "../Common.h"
-#include "../Blip_Buffer/blip_buffer.h"
+#include "../Blip_Buffer/blip_buffer_dn.h"   /* RG: nome diferente do Blip_Buffer.h (o Windows não separa maiúsculas) */
 
 #include <vector>		// !! !!
 #include <string>		// !! !!
