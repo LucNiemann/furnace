@@ -997,19 +997,25 @@ if (WITH_JSON)
   list(APPEND ENGINE_SOURCES src/engine/fileOps/json.cpp)
 endif()
 
+# RG: opções dos arquivos que precisam de C++17 (Dn-FamiTracker, BambooTracker...), no GCC/Clang e no Visual Studio
+if (MSVC)
+  set(RG_FLAGS_17 "/w /std:c++17")
+else()
+  set(RG_FLAGS_17 "-w -std=gnu++17")
+endif()
 # RG: áudio do Dn-FamiTracker (extern/dnft-apu): caminhos de inclusão só para o arquivo único dele
 set_source_files_properties(extern/dnft-apu/rgdn_unity.cpp PROPERTIES
   INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/extern/dnft-apu/Source;${CMAKE_CURRENT_SOURCE_DIR}/extern/dnft-apu/Source/APU;${CMAKE_CURRENT_SOURCE_DIR}/extern/dnft-apu/Source/APU/nsfplay"
-  COMPILE_FLAGS "-w -std=gnu++17"
+  COMPILE_FLAGS "${RG_FLAGS_17}"
   SKIP_PRECOMPILE_HEADERS ON)
 # RG: núcleo do BambooTracker (extern/bambootracker)
 set_source_files_properties(extern/bambootracker/rgbt_unity.cpp PROPERTIES
   INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/extern/bambootracker;${CMAKE_CURRENT_SOURCE_DIR}/extern/bambootracker/instrument;${CMAKE_CURRENT_SOURCE_DIR}/extern/bambootracker/module"
-  COMPILE_FLAGS "-w -std=gnu++17"
+  COMPILE_FLAGS "${RG_FLAGS_17}"
   SKIP_PRECOMPILE_HEADERS ON)
 # RG: núcleo do VGM Music Maker (extern/vgmmm)
 set_source_files_properties(extern/vgmmm/rgvge_unity.cpp PROPERTIES
-  COMPILE_FLAGS "-w -std=gnu++17"
+  COMPILE_FLAGS "${RG_FLAGS_17}"
   SKIP_PRECOMPILE_HEADERS ON)
 
 if (WIN32)
