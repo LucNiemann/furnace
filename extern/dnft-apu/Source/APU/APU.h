@@ -23,6 +23,7 @@
 
 //#define LOGGING
 
+#include <optional>   // RG: o MSVC não traz junto
 #include "../Common.h"
 // TODO switch to MixerCommon.h, with forward-declaration of CMixer, plus MixerConfig
 #include "Mixer.h"
