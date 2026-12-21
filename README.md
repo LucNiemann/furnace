@@ -15,11 +15,13 @@ official Furnace. Same license: GNU GPL v2 or later.
   (module with every effect at its extreme → export → import → compare channel by channel) and with real game songs.
   The converter runs in the browser, in the blog's Chiptune Studio
   ([source](https://github.com/LucNiemann/registro-gamer/tree/main/tools)).
-- **New chips:** Sony PlayStation SPU (24 ADPCM voices, ADSR envelopes, reverb with the 10 Sony presets) and
-  Sega Saturn SCSP (32 slots, Highly Theoretical core).
+- **New chips:** Sony PlayStation SPU (24 ADPCM voices, ADSR envelopes, reverb with the 10 Sony presets),
+  Sega Saturn SCSP (32 slots, Highly Theoretical core) and Sega Dreamcast AICA (64 channels).
 - **Native console exports** (File → export → ROM), each with a small player written for the console's own CPU:
   NSF (NES + FDS/VRC6/VRC7/N163/MMC5/5B), SPC and SNSF (SNES), PSF (PlayStation), SSF (Saturn), GBS (Game Boy),
-  GSF (Game Boy Advance), 2SF (Nintendo DS), SID (Commodore 64, up to 3 SIDs), HES (PC Engine), KSS (MSX) and AY (ZX Spectrum).
+  GSF (Game Boy Advance), 2SF (Nintendo DS), DSF (Dreamcast), WSR (WonderSwan), SID (Commodore 64, up to 3 SIDs, with
+  software PCM), HES (PC Engine), KSS (MSX), AY (ZX Spectrum, AY or beeper), PRG (VIC-20, PET, Plus/4), Casio PV-1000
+  and Watara Supervision ROMs and Enterprise programs; plus SMAF (Yamaha YMU759) and VGM for the SAM Coupé SAA1099.
 - **Module export:** MOD, S3M, XM, IT and MPTM; **MIDI export** with pitch bend from vibrato, slides and arpeggios.
 - **Import:** VGM Music Maker (.vge) and BambooTracker (.btm), played by their original engines;
   FamiTracker/0CC/Dn-FamiTracker modules with the Dn-FamiTracker 0.5.3 APU.
@@ -61,10 +63,12 @@ novidade, em cima do Furnace oficial. Mesma licença: GNU GPL versão 2 ou poste
   volta (módulo com todos os efeitos ao extremo → exportar → importar → comparar canal por canal) e com músicas reais.
   O conversor roda no navegador, no Chiptune Studio do blog
   ([código](https://github.com/LucNiemann/registro-gamer/tree/main/tools)).
-- **Chips novos:** Sony PlayStation SPU (24 vozes ADPCM, envelopes ADSR, reverb com os 10 tipos da Sony) e
-  Sega Saturn SCSP (32 slots, núcleo do Highly Theoretical).
+- **Chips novos:** Sony PlayStation SPU (24 vozes ADPCM, envelopes ADSR, reverb com os 10 tipos da Sony),
+  Sega Saturn SCSP (32 slots, núcleo do Highly Theoretical) e Sega Dreamcast AICA (64 canais).
 - **Exportação nos formatos dos consoles** (Arquivo → exportar → ROM), cada um com um pequeno programa para o
-  processador do próprio console: NSF, SPC, SNSF, PSF, SSF, GBS, GSF, 2SF, SID, HES, KSS e AY.
+  processador do próprio console: NSF, SPC, SNSF, PSF, SSF, GBS, GSF, 2SF, DSF, WSR, SID (com PCM por software), HES,
+  KSS, AY (AY ou beeper), PRG (VIC-20, PET, Plus/4), ROMs do Casio PV-1000 e do Watara Supervision e programas do
+  Enterprise; e ainda SMAF (Yamaha YMU759) e VGM do SAA1099 do SAM Coupé.
 - **Exportação de módulos** (MOD, S3M, XM, IT, MPTM) e **MIDI** com pitch bend.
 - **Importação** de VGM Music Maker (.vge) e BambooTracker (.btm); FamiTracker/0CC/Dn-FamiTracker com o APU do Dn.
 - **Piano roll**, **skins**, **ferramentas no editor de samples** e **versão para navegador** com modo celular e
