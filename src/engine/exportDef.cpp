@@ -184,6 +184,19 @@ void DivEngine::registerROMExports() {
     false, DIV_REQPOL_LAX
   );
 
+  romExportDefs[DIV_ROM_DSF]=new DivROMExportDef(
+    "Sega Dreamcast DSF", "Registro Gamer",
+    "DSF (Dreamcast Sound Format) export.\n"
+    "plays on any DSF player (Highly Theoretical, foobar2000, the blog's Chiptune Player, etc.).\n"
+    "the ARM7 player, the samples and the song share the 2MB of sound RAM.\n"
+    "register dump-based (the song is recorded tick by tick and compressed).",
+    "DSF files", ".dsf",
+    {
+      DIV_SYSTEM_AICA
+    },
+    false, DIV_REQPOL_LAX
+  );
+
   romExportDefs[DIV_ROM_SSF]=new DivROMExportDef(
     "Sega Saturn SSF", "Registro Gamer",
     "SSF (Saturn Sound Format) export.\n"

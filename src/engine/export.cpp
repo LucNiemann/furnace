@@ -29,6 +29,7 @@
 #include "export/spc.h"
 #include "export/psf.h"
 #include "export/ssf.h"
+#include "export/dsf.h"
 #include "export/gsf.h"
 #include "export/nds2sf.h"
 #include "export/gbs.h"
@@ -78,6 +79,9 @@ DivROMExport* DivEngine::buildROM(DivROMExportOptions sys) {
       break;
     case DIV_ROM_SSF:
       exporter=new DivExportSSF;
+      break;
+    case DIV_ROM_DSF:
+      exporter=new DivExportDSF;
       break;
     case DIV_ROM_GBS:
       exporter=new DivExportGBS;
