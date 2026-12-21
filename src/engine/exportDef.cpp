@@ -234,6 +234,28 @@ void DivEngine::registerROMExports() {
     false, DIV_REQPOL_LAX
   );
 
+  romExportDefs[DIV_ROM_PV1000]=new DivROMExportDef(
+    "Casio PV-1000 ROM", "Registro Gamer",
+    "cartridge ROM for the Casio PV-1000 (8 to 32KB) that plays the song.\n"
+    "register dump-based (the song is recorded tick by tick and compressed).",
+    "PV-1000 ROM files", ".pv",
+    {
+      DIV_SYSTEM_PV1000
+    },
+    false, DIV_REQPOL_LAX
+  );
+
+  romExportDefs[DIV_ROM_ENTERPRISE]=new DivROMExportDef(
+    "Enterprise program", "Registro Gamer",
+    "EXOS program (.com, file type 5) for the Enterprise 64/128 that plays the song (load it from the BASIC or EXOS).\n"
+    "register dump-based (the song is recorded tick by tick and compressed). the DAC mode (samples) is not exported.",
+    "Enterprise programs", ".com",
+    {
+      DIV_SYSTEM_DAVE
+    },
+    false, DIV_REQPOL_LAX
+  );
+
   romExportDefs[DIV_ROM_SSF]=new DivROMExportDef(
     "Sega Saturn SSF", "Registro Gamer",
     "SSF (Saturn Sound Format) export.\n"

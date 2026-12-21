@@ -57,6 +57,8 @@ enum DivROMExportOptions {
   DIV_ROM_WSR, // RG: WonderSwan
   DIV_ROM_SMAF, // RG: Yamaha YMU759 (MA-2)
   DIV_ROM_PRG, // RG: VIC-20, PET, Plus/4
+  DIV_ROM_PV1000, // RG: Casio PV-1000 cartridge
+  DIV_ROM_ENTERPRISE, // RG: Enterprise EXOS program
 
   DIV_ROM_MAX
 };

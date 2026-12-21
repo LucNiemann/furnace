@@ -33,6 +33,7 @@
 #include "export/wsr.h"
 #include "export/smaf.h"
 #include "export/prg.h"
+#include "export/z80rom.h"
 #include "export/gsf.h"
 #include "export/nds2sf.h"
 #include "export/gbs.h"
@@ -94,6 +95,12 @@ DivROMExport* DivEngine::buildROM(DivROMExportOptions sys) {
       break;
     case DIV_ROM_PRG:
       exporter=new DivExportPRG;
+      break;
+    case DIV_ROM_PV1000:
+      exporter=new DivExportZ80ROM(0);
+      break;
+    case DIV_ROM_ENTERPRISE:
+      exporter=new DivExportZ80ROM(1);
       break;
     case DIV_ROM_GBS:
       exporter=new DivExportGBS;
