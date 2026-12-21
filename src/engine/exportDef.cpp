@@ -197,6 +197,19 @@ void DivEngine::registerROMExports() {
     false, DIV_REQPOL_LAX
   );
 
+  romExportDefs[DIV_ROM_WSR]=new DivROMExportDef(
+    "WonderSwan WSR", "Registro Gamer",
+    "WSR (WonderSwan Sound Ripping format) export.\n"
+    "plays on any WSR player (in_wsr, foobar2000, the blog's Chiptune Player, etc.).\n"
+    "the V30MZ player, the PCM samples and the song share a ROM of up to 512KB.\n"
+    "register dump-based (the song is recorded tick by tick and compressed).",
+    "WSR files", ".wsr",
+    {
+      DIV_SYSTEM_SWAN
+    },
+    false, DIV_REQPOL_LAX
+  );
+
   romExportDefs[DIV_ROM_SSF]=new DivROMExportDef(
     "Sega Saturn SSF", "Registro Gamer",
     "SSF (Saturn Sound Format) export.\n"

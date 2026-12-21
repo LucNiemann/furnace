@@ -275,7 +275,8 @@ void DivPlatformSwan::tick(bool sysTick) {
   rWrite(0x10,sndCtrl);
 
   while (!postDACWrites.empty()) {
-    const DivRegWrite& w=postDACWrites.back();
+    // RG: na ordem em que entraram (o back() com pop(), que tira da frente, repetia a última e perdia o início do sample)
+    const DivRegWrite& w=postDACWrites.front();
     if (dumpWrites) addWrite(w.addr,w.val);
     postDACWrites.pop();
   }
@@ -289,6 +290,8 @@ int DivPlatformSwan::dispatch(DivCommand c) {
         if (ins->type==DIV_INS_AMIGA || ins->amiga.useSample) {
           pcm=true;
         } else {
+          // RG: o PCM parou (nota de onda no canal 2): avisa o exportador, senão o driver segue escrevendo na porta 89h
+          if (pcm && dumpWrites) postWrite(0xffff0002,0);
           pcm=false;
           chan[c.chan].sampleNote=DIV_NOTE_NULL;
           chan[c.chan].sampleNoteDelta=0;
@@ -448,6 +451,7 @@ int DivPlatformSwan::dispatch(DivCommand c) {
       break;
     case DIV_CMD_SAMPLE_MODE:
       if (c.chan==1) {
+        if (pcm && !c.value && dumpWrites) postWrite(0xffff0002,0);   // RG: PCM parou
         pcm=c.value;
         if (!pcm) {
           chan[c.chan].sampleNote=DIV_NOTE_NULL;
