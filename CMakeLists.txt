@@ -6,6 +6,12 @@ endif()
 
 project(furnace)
 
+# Registro Gamer: no navegador o Furnace usa exceções C++ (ao abrir um arquivo ele tenta ler como tabela de onda e captura o
+# erro antes de ler como projeto); sem -fexceptions na compilação o throw não é capturado e a abertura de .fur trava
+if (EMSCRIPTEN)
+  string(APPEND CMAKE_CXX_FLAGS " -fexceptions")
+endif()
+
 if (APPLE)
   enable_language(OBJC)
   enable_language(OBJCXX)
