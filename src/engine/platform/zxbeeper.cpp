@@ -124,6 +124,14 @@ void DivPlatformZXBeeper::tick(bool sysTick) {
       chan[i].freqChanged=false;
     }
   }
+  // RG: o beeper não tem registradores; para o exportador de AY (beeper), a frequência e a largura do pulso de
+  // cada voz a cada tique (largura 0 = voz calada)
+  if (dumpWrites) {
+    for (int i=0; i<6; i++) {
+      addWrite(i,chan[i].active?chan[i].freq:0);
+      addWrite(0x10+i,(chan[i].active && chan[i].outVol)?chan[i].duty:0);
+    }
+  }
 }
 
 int DivPlatformZXBeeper::dispatch(DivCommand c) {

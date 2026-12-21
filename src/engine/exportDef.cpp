@@ -210,6 +210,18 @@ void DivEngine::registerROMExports() {
     false, DIV_REQPOL_LAX
   );
 
+  romExportDefs[DIV_ROM_SMAF]=new DivROMExportDef(
+    "Yamaha SMAF (MA-2)", "Registro Gamer",
+    "SMAF (.mmf) export for the Yamaha YMU759 (MA-2), in the MA-1/MA-2 HandyPhone format.\n"
+    "SMAF is a score: notes with pitch bend, expression and panning, and the instruments as MA-2 FM voices.\n"
+    "plays on SMAF players and on phones with the MA-2 or later. the PCM channel is not exported.",
+    "SMAF files", ".mmf",
+    {
+      DIV_SYSTEM_YMU759
+    },
+    false, DIV_REQPOL_LAX
+  );
+
   romExportDefs[DIV_ROM_SSF]=new DivROMExportDef(
     "Sega Saturn SSF", "Registro Gamer",
     "SSF (Saturn Sound Format) export.\n"
@@ -315,13 +327,13 @@ void DivEngine::registerROMExports() {
 
   romExportDefs[DIV_ROM_AY]=new DivROMExportDef(
     "ZX Spectrum AY", "Registro Gamer",
-    "AY (ZXAYEMUL) export for the ZX Spectrum 128: one AY-3-8910.\n"
+    "AY (ZXAYEMUL) export for the ZX Spectrum 128: one AY-3-8910, or the beeper (6-voice engine).\n"
     "plays on AY players (foobar2000, AY_Emul, Game Music Emu, the blog's Chiptune Player, etc.).\n"
     "the song must fit in the Spectrum's memory (about 48KB, compressed).\n"
     "register dump-based (the song is recorded tick by tick).",
     "AY files", ".ay",
     {
-      DIV_SYSTEM_AY8910
+      DIV_SYSTEM_AY8910, DIV_SYSTEM_SFX_BEEPER
     },
     false, DIV_REQPOL_LAX
   );

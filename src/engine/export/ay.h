@@ -21,6 +21,7 @@
 
 class DivExportAY: public DivExportRG {
   void run();
+  void runBeeper(int sysB);
   public:
     ~DivExportAY() {}
 };
