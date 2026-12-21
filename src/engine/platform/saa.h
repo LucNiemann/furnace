@@ -78,6 +78,7 @@ class DivPlatformSAA1099: public DivDispatch {
 
   public:
     void acquire(short** buf, size_t len);
+    void fillStream(std::vector<DivDelayedWrite>& stream, int sRate, size_t len); // RG: os timers no VGM
     int dispatch(DivCommand c);
     SharedChannel* getChanState(int chan);
     DivMacroInt* getChanMacroInt(int ch);

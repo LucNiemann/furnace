@@ -239,10 +239,11 @@ void DivEngine::registerROMExports() {
     "SID (PSID) export for the Commodore 64.\n"
     "plays on any SID player (sidplayfp, foobar2000, etc.) and on a real C64.\n"
     "up to 3 SID chips; the song must fit in the C64's memory.\n"
+    "C64 with software PCM: the samples play in 4 bits on the volume register, through the CIA 2 NMI.\n"
     "register dump-based (the song is recorded tick by tick and compressed).",
     "SID files", ".sid",
     {
-      DIV_SYSTEM_C64_6581, DIV_SYSTEM_C64_8580
+      DIV_SYSTEM_C64_6581, DIV_SYSTEM_C64_8580, DIV_SYSTEM_C64_PCM
     },
     false, DIV_REQPOL_LAX
   );

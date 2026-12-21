@@ -350,6 +350,7 @@ void DivEngine::performVGMWrite(SafeWriter* w, DivSystem sys, DivRegWrite& write
       w->writeC(write.val);
       break;
     case DIV_SYSTEM_SAA1099:
+    case DIV_SYSTEM_SAA1099_NEW: // RG: o SAA1099 novo (SAM Coupé) é o mesmo chip
       w->writeC(0xbd);
       w->writeC(baseAddr2|(write.addr&0xff));
       w->writeC(write.val);
@@ -919,6 +920,7 @@ SafeWriter* DivEngine::saveVGM(bool* sysToExport, bool loop, int version, bool p
         break;
       }
       case DIV_SYSTEM_SAA1099:
+      case DIV_SYSTEM_SAA1099_NEW: // RG
         if (!hasSAA) {
           hasSAA=disCont[i].dispatch->chipClock;
           CHIP_VOL(35,1.0);
@@ -2170,6 +2172,18 @@ SafeWriter* DivEngine::saveVGM(bool* sysToExport, bool loop, int version, bool p
         }
       }
       writes.clear();
+    }
+
+    // RG: os timers do SAA1099 novo (SAM Coupé) mexem no envelope durante o tique
+    if (!directStream) {
+      for (int i=0; i<song.systemLen; i++) {
+        if (song.system[i]!=DIV_SYSTEM_SAA1099_NEW || !willExport[i]) continue;
+        disCont[i].dispatch->fillStream(delayedWrites[i],44100,totalWait);
+        for (DivDelayedWrite& j: delayedWrites[i]) {
+          sortedWrites.push_back(std::pair<int,DivDelayedWrite>(i,j));
+        }
+        delayedWrites[i].clear();
+      }
     }
 
     // handle direct stream writes

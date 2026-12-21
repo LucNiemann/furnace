@@ -94,6 +94,25 @@ void DivPlatformSAA1099::updateTimers() {
   }
 }
 
+// RG: no VGM, os timers (que mexem no envelope até 15625 vezes por segundo, durante o som) viram escritas com o
+// tempo certo dentro do tique; o exportador de VGM chama isto a cada tique
+void DivPlatformSAA1099::fillStream(std::vector<DivDelayedWrite>& stream, int sRate, size_t len) {
+  writes.clear();
+  for (size_t i=0; i<len; i++) {
+    timerCounter+=timerRate;
+    while (timerCounter>=sRate) {
+      timerCounter-=sRate;
+      updateTimers();
+    }
+    while (!writes.empty()) {
+      QueuedWrite& w=writes.front();
+      stream.push_back(DivDelayedWrite(i,w.addr,w.val));
+      writes.pop();
+    }
+  }
+  regWrites.clear();
+}
+
 #define FLUSH_WRITES \
   while (!writes.empty()) { \
     QueuedWrite w=writes.front(); \

@@ -70,7 +70,7 @@ static void writeBE16(SafeWriter* w, unsigned short v) {
 }
 
 // driver tables (see siddrv.asm): NS bytes each, then the ref stacks and the value history
-#define SID_NS 33
+#define SID_NS 34
 enum {
   ST_PTRL=0, ST_PTRH, ST_NEXT, ST_LOOPL, ST_LOOPH, ST_TYPE, ST_REG, ST_SP, ST_ENDL, ST_ENDH,
   ST_VALL, ST_VALH, ST_DL, ST_DH, ST_LAG, ST_HB, ST_HCNT, ST_APOS, ST_UPF, ST_ACT, ST_MODE, ST_REG1, ST_COUNT
@@ -82,10 +82,14 @@ enum {
 
 void DivExportSID::run() {
   std::vector<int> sys;
+  int pcmSid=-1;
   bool model8580=false, pal=true;
   for (int i=0; i<e->song.systemLen; i++) {
     DivSystem s=e->song.system[i];
-    if ((s==DIV_SYSTEM_C64_6581 || s==DIV_SYSTEM_C64_8580) && sys.size()<3) {
+    if ((s==DIV_SYSTEM_C64_6581 || s==DIV_SYSTEM_C64_8580 || s==DIV_SYSTEM_C64_PCM) && sys.size()<3) {
+      // C64 com PCM por software: o 4o canal (samples de 4 bits no volume, $D418) vai num fluxo a mais, tocado pelo
+      // NMI do timer A da CIA 2 (só um chip com PCM)
+      if (s==DIV_SYSTEM_C64_PCM && pcmSid<0) pcmSid=sys.size();
       if (sys.empty()) {
         model8580=(s==DIV_SYSTEM_C64_8580);
         pal=(e->song.systemFlags[i].getInt("clockSel",0)!=0);
@@ -107,7 +111,14 @@ void DivExportSID::run() {
   logAppend("packing the register log...");
 
   int nSID=sys.size();
-  int nStr=nSID*11;
+  int nStr=nSID*11+(pcmSid>=0?1:0);
+  int pcmK=(pcmSid>=0)?nSID*11:-1;
+  double clock=pal?985248.0:1022727.0;
+  // samples do PCM: o índice do Furnace vira o número do sample no driver (na ordem em que tocam)
+  std::map<int,int> pcmId;
+  std::vector<int> pcmOrder;
+  int lastPeriod=-1;
+  bool pcmFast=false;
   size_t nT=ticks.size();
   // stream layout of each SID: 0 freq 1 pulse 2 control/ADSR of voice 1, 3-5 voice 2, 6-8 voice 3, 9 cutoff, 10 res/volume
   std::vector<int> sType(nStr,0), sReg(nStr,0);
@@ -125,6 +136,10 @@ void DivExportSID::run() {
     }
     sType[n*11+9]=cutoffBits?2:1; sReg[n*11+9]=n*0x20+0x15;
     sType[n*11+10]=0; sReg[n*11+10]=n*0x20+0x17;
+  }
+  if (pcmK>=0) {
+    sType[pcmK]=0;
+    sReg[pcmK]=0x60;
   }
   auto sidOf=[&](int s) -> int {
     for (int k=0; k<nSID; k++) if (sys[k]==s) return k;
@@ -146,11 +161,52 @@ void DivExportSID::run() {
   std::vector<std::vector<int>> want(nStr);
   std::vector<std::vector<std::vector<Tok>>> perTick(nT);
   for (size_t t=0; t<nT; t++) {
+    perTick[t].resize(nStr);
     if ((int)t==loopTick) {
       for (int& x: lastB) x=-1;
+      lastPeriod=-1;
     }
-    perTick[t].resize(nStr);
     for (RGWrite& w: ticks[t]) {
+      if (pcmK>=0 && w.sys==sys[pcmSid] && (w.addr&0xffffff00)==0xffff0300) {
+        // PCM: $60 toca o sample, $61/$62 período do timer da CIA 2, $63 para
+        int sub=w.addr&0xff;
+        if (sub==0) {
+          int si=(int)w.val;
+          DivSample* smp=e->getSample(si);
+          if (si<0 || si>=e->song.sampleLen || smp==NULL || smp->samples<1 || smp->data8==NULL) continue;
+          if (!pcmId.count(si)) {
+            if (pcmOrder.size()>=42) {
+              logAppend("WARNING: more than 42 samples in the PCM channel; the rest is left out");
+              continue;
+            }
+            pcmId[si]=pcmOrder.size();
+            pcmOrder.push_back(si);
+          }
+          Tok c;
+          c.push_back(0);
+          c.push_back(pcmId[si]);
+          perTick[t][pcmK].push_back(c);
+        } else if (sub==1) {
+          // o Furnace toca o sample a 2x a frequência do canal
+          int per=(w.val>0)?(int)(clock/(2.0*(double)w.val)+0.5)-1:65535;
+          if (per<110) {
+            per=110;
+            pcmFast=true;
+          }
+          if (per>65535) per=65535;
+          if (per==lastPeriod) continue;
+          if (lastPeriod<0 || (per&0xff)!=(lastPeriod&0xff)) {
+            Tok c; c.push_back(1); c.push_back(per&0xff); perTick[t][pcmK].push_back(c);
+          }
+          if (lastPeriod<0 || (per>>8)!=(lastPeriod>>8)) {
+            Tok c; c.push_back(2); c.push_back(per>>8); perTick[t][pcmK].push_back(c);
+          }
+          lastPeriod=per;
+        } else if (sub==2) {
+          Tok c; c.push_back(3); c.push_back(0); perTick[t][pcmK].push_back(c);
+        }
+        continue;
+      }
       if (w.addr>0x18) continue;
       int n=sidOf(w.sys);
       int r=w.addr;
@@ -351,6 +407,33 @@ void DivExportSID::run() {
     depth[k]=d;
     loopOff[k]=lo;
   };
+  if (pcmFast) logAppend("WARNING: PCM faster than the player can go (about 9kHz); played slower");
+  // samples do PCM: 4 bits (os de cima do sample de 8 bits, como o Furnace toca), dois por byte (o baixo primeiro);
+  // a tabela tem início, fim e loop (lo e hi) de cada um
+  std::vector<std::vector<unsigned char>> pcmData;
+  std::vector<int> pcmEnd, pcmLoop;
+  for (int si: pcmOrder) {
+    DivSample* smp=e->getSample(si);
+    int n=smp->samples, lp=-1;
+    if (smp->isLoopable() && smp->loopEnd>0 && smp->loopEnd<=(int)smp->samples) {
+      n=smp->loopEnd;
+      lp=smp->loopStart&~1;
+      if (lp>=n) lp=-1;
+    }
+    std::vector<unsigned char> d((n+1)/2,0);
+    for (int i=0; i<(n+1)/2*2; i++) {
+      int x=(0x80+(signed char)smp->data8[MIN(i,n-1)])>>4;
+      d[i>>1]|=(i&1)?(x<<4):x;
+    }
+    pcmData.push_back(d);
+    pcmEnd.push_back(d.size());
+    pcmLoop.push_back(lp<0?-1:(lp>>1));
+  }
+  int nPcm=pcmData.size();
+  std::vector<unsigned int> pcmAt(nPcm,0);
+  unsigned int pcmTabAt=0;
+  size_t pcmBytes=nPcm?nPcm*6:0;
+  for (auto& d: pcmData) pcmBytes+=d.size();
   // the player keeps $01=$35, so the streams go after its tables up to $CFFF and from $E000 to $FFF9
   // (biggest first, each where it fits)
   struct Area {
@@ -358,19 +441,30 @@ void DivExportSID::run() {
   };
   std::vector<unsigned int> sStart(nStr,0);
   size_t total=0, cap=(0xd000-SID_DATA)+(SID_END-0xe000);
+  // fluxos (0..nStr-1), samples do PCM (nStr..) e a tabela do PCM (o último): os maiores primeiro, cada um onde cabe
   auto place=[&]() -> bool {
     std::vector<Area> areas;
     areas.push_back({SID_DATA,0xd000,0});
     areas.push_back({0xe000,SID_END,0});
     std::vector<int> order;
-    for (int k=0; k<nStr; k++) order.push_back(k);
-    std::sort(order.begin(),order.end(),[&](int x, int y) { return packed[x].size()>packed[y].size(); });
+    int nItems=nStr+nPcm+(nPcm?1:0);
+    auto sizeOf=[&](int x) -> size_t {
+      if (x<nStr) return packed[x].size();
+      if (x<nStr+nPcm) return pcmData[x-nStr].size();
+      return nPcm*6;
+    };
+    for (int k=0; k<nItems; k++) order.push_back(k);
+    std::sort(order.begin(),order.end(),[&](int x, int y) { return sizeOf(x)>sizeOf(y); });
     for (int k: order) {
       bool placed=false;
+      size_t sz=sizeOf(k);
       for (Area& ar: areas) {
-        if (ar.end-ar.start-ar.used>=packed[k].size()) {
-          sStart[k]=ar.start+ar.used;
-          ar.used+=packed[k].size();
+        if (ar.end-ar.start-ar.used>=sz) {
+          unsigned int at=ar.start+ar.used;
+          if (k<nStr) sStart[k]=at;
+          else if (k<nStr+nPcm) pcmAt[k-nStr]=at;
+          else pcmTabAt=at;
+          ar.used+=sz;
           placed=true;
           break;
         }
@@ -398,7 +492,7 @@ void DivExportSID::run() {
       maxD[big]=depth[big]-1;
       packOne(big,0);
     }
-    total=0;
+    total=pcmBytes;
     for (int k=0; k<nStr; k++) total+=packed[k].size();
     fits=place();
   }
@@ -455,8 +549,30 @@ void DivExportSID::run() {
     memcpy(&img[at],packed[k].data(),packed[k].size());
   }
 
+  // PCM: os samples e a tabela (início, fim, loop; lo e hi; nPcm bytes cada)
+  for (int i=0; i<nPcm; i++) {
+    size_t at=pcmAt[i]-SID_LOAD;
+    if (img.size()<at+pcmData[i].size()) img.resize(at+pcmData[i].size(),0);
+    memcpy(&img[at],pcmData[i].data(),pcmData[i].size());
+  }
+  if (nPcm) {
+    size_t at=pcmTabAt-SID_LOAD;
+    if (img.size()<at+nPcm*6) img.resize(at+nPcm*6,0);
+    for (int i=0; i<nPcm; i++) {
+      unsigned int st=pcmAt[i], en=pcmAt[i]+pcmEnd[i], lp=(pcmLoop[i]<0)?0:(pcmAt[i]+pcmLoop[i]);
+      img[at+i]=st&0xff;
+      img[at+nPcm+i]=st>>8;
+      img[at+nPcm*2+i]=en&0xff;
+      img[at+nPcm*3+i]=(en>>8)&0xff;
+      img[at+nPcm*4+i]=lp&0xff;
+      img[at+nPcm*5+i]=lp>>8;
+    }
+    img[SIDDRIVER_PCMTL-SID_LOAD]=pcmTabAt&0xff;
+    img[SIDDRIVER_PCMTH-SID_LOAD]=pcmTabAt>>8;
+    img[SIDDRIVER_PCMN-SID_LOAD]=nPcm;
+    logAppendf("PCM: %d samples, %d bytes",nPcm,(int)pcmBytes);
+  }
   img[SIDDRIVER_NSTR-SID_LOAD]=nStr;
-  double clock=pal?985248.0:1022727.0;
   int timer=(int)(clock/tickRate+0.5)-1;
   if (timer>65535) {
     timer=65535;

@@ -415,6 +415,8 @@ int DivPlatformC64::dispatch(DivCommand c) {
           chan[c.chan].pcmPos=0;
         }
         chan[c.chan].pcmPeriod=0;
+        // RG: o exportador de SID grava o início do sample (o fim, quando para sozinho, o próprio player sabe)
+        if (dumpWrites) addWrite(0xffff0000+(c.chan<<8),chan[c.chan].sample);
         if (c.value!=DIV_NOTE_NULL) {
           chan[c.chan].baseFreq=chan[c.chan].calcBaseFreq(c.value);
           chan[c.chan].freqChanged=true;
@@ -474,6 +476,7 @@ int DivPlatformC64::dispatch(DivCommand c) {
       break;
     }
     case DIV_CMD_NOTE_OFF:
+      if (dumpWrites && chan[c.chan].sample>=0 && (chan[c.chan].pcm || c.chan>2)) addWrite(0xffff0002+(c.chan<<8),0);   // RG: PCM para
       chan[c.chan].sample=-1;
       chan[c.chan].pcm=false;
       chan[c.chan].active=false;

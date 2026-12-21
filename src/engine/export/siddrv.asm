@@ -37,7 +37,8 @@ T1 = $E5
 T2 = $E6
 T3 = $E7
 B01 = $E8
-NS = 33
+PTAB = $EA
+NS = 34
 
 .org $0800
   jmp INIT
@@ -47,7 +48,27 @@ TIMERLO: .byte 0
 TIMERHI: .byte 0
 MARGIN: .byte 0
 ROOM: .byte 0
+PCMTL: .byte 0   ; PCM por software (C64 com PCM): tabela dos samples (início, fim e loop, lo e hi, PCMN bytes cada)
+PCMTH: .byte 0
+PCMN: .byte 0    ; quantos samples (0: sem PCM)
 INIT:
+  lda PCMN
+  beq in1
+  lda PCMTL       ; o NMI da CIA 2 toca o PCM: o vetor do KERNAL ($0318) e o da RAM ($FFFA, quando o PLAY
+  sta PTAB        ; esconde o KERNAL) apontam para ele
+  lda PCMTH
+  sta PTAB+1
+  lda #<NMI
+  sta $0318
+  sta $FFFA
+  lda #>NMI
+  sta $0319
+  sta $FFFB
+  lda #$7F
+  sta $DD0D
+  lda #0
+  sta $DD0E
+in1:
   lda TIMERLO
   sta $DC04
   lda TIMERHI
@@ -85,9 +106,26 @@ pl1:
 fl:
   lda BREG,y
   bmi fle
+  cmp #$60
+  bcs flp
   tax
   lda BVAL,y
   sta $D400,x
+  cpx #$18        ; filtro/volume: o NMI do PCM usa os 4 bits altos; os baixos (volume) voltam quando o PCM para
+  bne fln
+  tax
+  and #$F0
+  sta FHI
+  lda PON
+  bne fln
+  txa
+  and #$0F
+  sta VOLL
+fln:
+  iny
+  jmp fl
+flp:
+  jsr PCMCTL
   iny
   jmp fl
 fle:
@@ -713,6 +751,152 @@ PUSH:
   sta HISH,y
   rts
 
+; registradores do PCM (fila de escritas, $60-$63): $60 toca o sample n, $61/$62 período do timer A da CIA 2
+; (lo, hi), $63 para
+PCMCTL:
+  sty PY
+  ldx BVAL,y
+  cmp #$61
+  beq prlo
+  cmp #$62
+  beq prhi
+  cmp #$63
+  beq pstp
+  lda #0
+  sta $DD0E
+  txa
+  tay
+  lda (PTAB),y
+  sta NSA+1
+  sta NSB+1
+  jsr pnx
+  lda (PTAB),y
+  sta NSA+2
+  sta NSB+2
+  jsr pnx
+  lda (PTAB),y
+  sta PENL
+  jsr pnx
+  lda (PTAB),y
+  sta PENH
+  jsr pnx
+  lda (PTAB),y
+  sta PLPL
+  jsr pnx
+  lda (PTAB),y
+  sta PLPH
+  lda #0
+  sta NPH+1
+  lda $DD0D
+  lda #$81
+  sta $DD0D
+  lda #$11
+  sta $DD0E
+  sta PON
+  ldy PY
+  rts
+pnx:
+  tya
+  clc
+  adc PCMN
+  tay
+  rts
+prlo:
+  stx $DD04
+  ldy PY
+  rts
+prhi:
+  stx $DD05
+  ldy PY
+  rts
+pstp:
+  lda #0
+  sta $DD0E
+  lda #$7F
+  sta $DD0D
+  jsr PVOL
+  ldy PY
+  rts
+PVOL:
+  lda #0
+  sta PON
+  lda FHI
+  ora VOLL
+  sta $D418
+  rts
+
+; NMI do timer A da CIA 2: um sample de 4 bits (dois por byte: o baixo primeiro) nos 4 bits baixos de $D418
+NMI:
+  pha
+  lda $01
+  pha
+  lda #$35
+  sta $01
+  lda $DD0D
+NPH:
+  lda #0
+  bne nhi
+  inc NPH+1
+NSA:
+  lda $1000
+  and #$0F
+  ora FHI
+  sta $D418
+  pla
+  sta $01
+  pla
+  rti
+nhi:
+  dec NPH+1
+NSB:
+  lda $1000
+  lsr
+  lsr
+  lsr
+  lsr
+  ora FHI
+  sta $D418
+  inc NSA+1
+  inc NSB+1
+  bne nck
+  inc NSA+2
+  inc NSB+2
+nck:
+  lda NSA+1
+  cmp PENL
+  bne nrt
+  lda NSA+2
+  cmp PENH
+  bne nrt
+  lda PLPH
+  beq nst
+  sta NSA+2
+  sta NSB+2
+  lda PLPL
+  sta NSA+1
+  sta NSB+1
+  jmp nrt
+nst:
+  lda #0
+  sta $DD0E
+  sta PON
+  lda FHI
+  ora VOLL
+  sta $D418
+nrt:
+  pla
+  sta $01
+  pla
+  rti
+
+FHI: .byte 0
+VOLL: .byte 15
+PON: .byte 0
+PY: .byte 0
+PENL: .byte 0
+PENH: .byte 0
+PLPL: .byte 0
+PLPH: .byte 0
 GPOS: .byte 0
 TICK: .byte 0
 NACT: .byte 0
