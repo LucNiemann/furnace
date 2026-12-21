@@ -149,6 +149,10 @@ RGF_EXPORT const char* rgf_info(int what) {
     case 3: strBuf=e->song.systemName; break;
     case 4: strBuf=e->curSubSong->name; break;
     case 5: strBuf=fmt::sprintf("%.2f",e->song.tuning); break;
+    case 6: // chips da musica, um por um (o player descobre a plataforma por eles): "Yamaha YM2612 (OPN2)|TI SN76489"
+      strBuf="";
+      for (int i=0; i<e->song.systemLen; i++) { if (i>0) strBuf+="|"; strBuf+=e->getSystemName(e->song.system[i]); }
+      break;
     default: strBuf=""; break;
   }
   return strBuf.c_str();
