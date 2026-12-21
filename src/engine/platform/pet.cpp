@@ -53,6 +53,7 @@ void DivPlatformPET::rWrite(unsigned int addr, unsigned char val) {
       break;
   }
   regPool[addr]=val;
+  if (dumpWrites) addWrite(addr,val);   // RG: para o exportador de PRG do PET
 }
 
 void DivPlatformPET::acquire(short** buf, size_t len) {
@@ -94,6 +95,9 @@ void DivPlatformPET::writeOutVol() {
     chan[0].enable=false;
     rWrite(11,0);
   }
+  // RG: para o exportador de PRG: liga/desliga o modo em que o programa gira o padrão a cada estouro do T2 e põe o
+  // bit no CB2 pelo PCR (as notas graves, com o byte alto do T2)
+  if (dumpWrites) addWrite(0xffff0000,(chan[0].enable && regPool[9]!=0)?1:0);
 }
 
 void DivPlatformPET::tick(bool sysTick) {

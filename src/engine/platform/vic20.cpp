@@ -22,7 +22,7 @@
 #include "../../ta-log.h"
 #include <math.h>
 
-#define rWrite(a,v) {regPool[(a)]=(v)&0xff; vic_sound_machine_store(vic,a,(v)&0xff);}
+#define rWrite(a,v) {regPool[(a)]=(v)&0xff; vic_sound_machine_store(vic,a,(v)&0xff); if (dumpWrites && !inAcquire) addWrite(a,(v)&0xff);}
 
 #define CHIP_DIVIDER 32
 #define SAMP_DIVIDER 4
@@ -41,6 +41,7 @@ const char** DivPlatformVIC20::getRegisterSheet() {
 }
 
 void DivPlatformVIC20::acquire(short** buf, size_t len) {
+  inAcquire=true;
   const unsigned char loadFreq[3] = {0x7e, 0x7d, 0x7b};
   const unsigned char wavePatterns[16] = {
     0b0,     0b10,    0b100,   0b110,   0b1000,  0b1010,   0b1011,   0b1110,
@@ -81,6 +82,7 @@ void DivPlatformVIC20::acquire(short** buf, size_t len) {
   for (int i=0; i<4; i++) {
     oscBuf[i]->end(len);
   }
+  inAcquire=false;
 }
 
 void DivPlatformVIC20::calcAndWriteOutVol(int ch, int env) {
@@ -158,6 +160,8 @@ void DivPlatformVIC20::tick(bool sysTick) {
           // 7*16 cycles to write 7 bits
           chan[i].waveWriteCycle=137*16-1;
           hasWaveWrite=true;
+          // RG: o carregamento da forma de onda (escritas no tempo certo) vai ao exportador como um evento
+          if (dumpWrites) addWrite(0xffff0000|i,((chan[i].wave&15)<<8)|((255-chan[i].freq)&0xff));
         } else {
           rWrite(10+i,255-chan[i].freq);
         }

@@ -38,6 +38,7 @@ class DivPlatformVIC20: public DivDispatch {
   DivPitchTable pitchTable;
   bool isMuted[4];
   bool hasWaveWrite;
+    bool inAcquire=false; // RG
   bool filterOff;
 
   unsigned char regPool[16];

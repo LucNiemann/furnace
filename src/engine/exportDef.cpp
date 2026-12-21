@@ -222,6 +222,18 @@ void DivEngine::registerROMExports() {
     false, DIV_REQPOL_LAX
   );
 
+  romExportDefs[DIV_ROM_PRG]=new DivROMExportDef(
+    "Commodore PRG (VIC-20, PET, Plus/4)", "Registro Gamer",
+    "PRG export for the VIC-20, the PET and the Plus/4 (C16): a program that plays the song (LOAD, then RUN).\n"
+    "VIC-20 at $1201 (8KB memory expansion or more), PET at $0401, Plus/4 at $1001.\n"
+    "register dump-based (the song is recorded tick by tick and compressed).",
+    "PRG files", ".prg",
+    {
+      DIV_SYSTEM_VIC20, DIV_SYSTEM_PET, DIV_SYSTEM_TED
+    },
+    false, DIV_REQPOL_LAX
+  );
+
   romExportDefs[DIV_ROM_SSF]=new DivROMExportDef(
     "Sega Saturn SSF", "Registro Gamer",
     "SSF (Saturn Sound Format) export.\n"

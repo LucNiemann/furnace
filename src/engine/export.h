@@ -56,6 +56,7 @@ enum DivROMExportOptions {
   DIV_ROM_DSF, // RG: Sega Dreamcast
   DIV_ROM_WSR, // RG: WonderSwan
   DIV_ROM_SMAF, // RG: Yamaha YMU759 (MA-2)
+  DIV_ROM_PRG, // RG: VIC-20, PET, Plus/4
 
   DIV_ROM_MAX
 };
