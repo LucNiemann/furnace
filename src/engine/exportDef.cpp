@@ -256,6 +256,17 @@ void DivEngine::registerROMExports() {
     false, DIV_REQPOL_LAX
   );
 
+  romExportDefs[DIV_ROM_SV]=new DivROMExportDef(
+    "Watara Supervision ROM", "Registro Gamer",
+    "cartridge ROM for the Watara Supervision (32 to 128KB) that plays the song, with its samples (DMA).\n"
+    "register dump-based (the song is recorded tick by tick and compressed).",
+    "Supervision ROM files", ".sv",
+    {
+      DIV_SYSTEM_SUPERVISION
+    },
+    false, DIV_REQPOL_LAX
+  );
+
   romExportDefs[DIV_ROM_SSF]=new DivROMExportDef(
     "Sega Saturn SSF", "Registro Gamer",
     "SSF (Saturn Sound Format) export.\n"
