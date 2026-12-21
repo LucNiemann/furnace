@@ -21,7 +21,7 @@
 // recorded tick by tick, like the MIDI export (note on/off, instrument, volume, panning, slides, vibrato,
 // arpeggio, volume macro), then written as HandyPhone events: 4 MTR tracks of 4 channels (the 16 FM voices),
 // notes with their length (gate), octave shift, pitch bend (+-2 semitones: a bigger slide plays the note again),
-// expression and panning. each instrument becomes an MA-2 FM voice (VMA exclusive, 2 operators: the fields of
+// expression and panning. each instrument becomes an MA-2 FM voice (VMA exclusive, 2 or 4 operators: the fields of
 // the YMU759 instrument are the same as the chip's). time base: 4 ms. the PCM channel is not exported.
 
 #include "smaf.h"
@@ -149,7 +149,7 @@ void DivExportSMAF::run() {
   };
   auto noteOn=[&](int c, int t, int note) {
     noteOff(c,t);
-    int key=note-48+12;   // Furnace note 60 (C-5... as the MIDI export: key = note-48) -> MIDI key
+    int key=note-48;   // Furnace note -> SMAF key (octave 0, C = key 36), as DefleMask writes it
     if (key<0 || key>127) return;
     int ins=curIns[c];
     if (ins>=0 && ins<e->song.insLen) {
@@ -304,10 +304,16 @@ void DivExportSMAF::run() {
     DivInstrument* in=e->song.ins[progIns[p]];
     std::vector<unsigned char> v;
     v.push_back(0x43); v.push_back(0x03); v.push_back(0x00); v.push_back(0x00); v.push_back(p);
-    v.push_back(((in->fm.fb&7)<<3)|(in->fm.alg&1));
+    // global: LFO (the instrument's FMS field) | FB | algorithm. 4-op instruments use the MA-2 4-op algorithms
+    // (OPL3 0: 1>2>3>4 = 4, 1: 1+(2>3>4) = 6, 2: (1>2)+(3>4) = 5, 3: 1+(2>3)+4 = 7) and the operators go in the
+    // chip's order (Furnace keeps the 4-op pairs as 1, 3, 2, 4)
+    bool four=(in->fm.ops==4);
+    static const unsigned char alg4[4]={4,6,5,7};
+    v.push_back(((in->fm.fms&3)<<6)|((in->fm.fb&7)<<3)|(four?alg4[in->fm.alg&3]:(in->fm.alg&1)));
     v.push_back(0x01);
-    for (int o=0; o<2; o++) {
-      const DivInstrumentFM::Operator& op=in->fm.op[o];
+    static const int ord4[4]={0,2,1,3};
+    for (int o=0; o<(four?4:2); o++) {
+      const DivInstrumentFM::Operator& op=in->fm.op[four?ord4[o]:o];
       v.push_back(((op.mult&15)<<4)|((op.vib&1)<<3)|((op.egt&1)<<2)|((op.sus&1)<<1)|(op.ksr&1));
       v.push_back(((op.rr&15)<<4)|(op.dr&15));
       v.push_back(((op.ar&15)<<4)|(op.sl&15));
