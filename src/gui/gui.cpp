@@ -7374,6 +7374,11 @@ bool FurnaceGUI::loop() {
     ImVec2 newSongMinSize=mobileUI?ImVec2(canvasW-(portrait?0:(60.0*dpiScale)),canvasH-60.0*dpiScale):ImVec2(400.0f*dpiScale,200.0f*dpiScale);
     ImVec2 newSongMaxSize=ImVec2(canvasW-((mobileUI && !portrait)?(60.0*dpiScale):0),canvasH-(mobileUI?(60.0*dpiScale):0));
     ImGui::SetNextWindowSizeConstraints(newSongMinSize,newSongMaxSize);
+    // Registro Gamer: no PC a janela abre grande (cabem as categorias e a lista de sistemas inteira); antes abria no
+    // tamanho mínimo, porque no navegador o tamanho guardado das janelas não fica de uma visita para outra
+    if (!mobileUI) {
+      ImGui::SetNextWindowSize(ImVec2(MIN(1000.0f*dpiScale,newSongMaxSize.x-40.0f*dpiScale),MIN(740.0f*dpiScale,newSongMaxSize.y-40.0f*dpiScale)),ImGuiCond_Appearing);
+    }
     if (ImGui::BeginPopupModal(_("New Song"),NULL,ImGuiWindowFlags_NoMove|ImGuiWindowFlags_NoScrollWithMouse|ImGuiWindowFlags_NoScrollbar)) {
       ImGui::SetWindowPos(ImVec2(((canvasW)-ImGui::GetWindowSize().x)*0.5,((canvasH)-ImGui::GetWindowSize().y)*0.5));
       if (ImGui::GetWindowSize().x<newSongMinSize.x || ImGui::GetWindowSize().y<newSongMinSize.y) {
