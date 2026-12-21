@@ -4,7 +4,7 @@
 #include "yam.h"
 #include "scspcore.h"
 
-extern uint32 yam_rg_mute;
+extern uint64 yam_rg_mute;
 extern sint16 *yam_rg_osc;
 extern uint32 yam_rg_osc_stride;
 
@@ -37,7 +37,7 @@ uint16_t scspcore_read(void* st, uint32_t addr) {
 }
 
 void scspcore_render(void* st, int16_t* out, uint32_t n, uint32_t mute, int16_t* osc) {
-  uint32 oldMute=yam_rg_mute;
+  uint64 oldMute=yam_rg_mute;
   yam_rg_mute=mute;
   if (osc) memset(osc,0,32*n*sizeof(int16_t));
   yam_rg_osc=osc;

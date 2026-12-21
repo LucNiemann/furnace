@@ -185,7 +185,7 @@ void FurnaceGUI::insEditPSX(DivInstrument* ins) {
 
 static bool songHasSCSP(DivEngine* e) {
   for (int i=0; i<e->song.systemLen; i++) {
-    if (e->song.system[i]==DIV_SYSTEM_SCSP) return true;
+    if (e->song.system[i]==DIV_SYSTEM_SCSP || e->song.system[i]==DIV_SYSTEM_AICA) return true;   // (o AICA do Dreamcast tem o mesmo envelope)
   }
   return false;
 }
@@ -266,7 +266,9 @@ void FurnaceGUI::insEditGenericSample(DivInstrument* ins) {
     ImGui::EndTabItem();
   }
 
-  if (songHasSCSP(e) && ImGui::BeginTabItem("Saturn")) {
+  bool soDreamcast=true;
+  for (int i=0; i<e->song.systemLen; i++) if (e->song.system[i]==DIV_SYSTEM_SCSP) soDreamcast=false;
+  if (songHasSCSP(e) && ImGui::BeginTabItem(soDreamcast?"Dreamcast":"Saturn")) {
     insEditSCSP(ins);
     ImGui::EndTabItem();
   }

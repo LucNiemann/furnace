@@ -2236,6 +2236,22 @@ bool FurnaceGUI::drawSysConf(int chan, int sysPos, DivSystem type, DivConfig& fl
       supportsCustomRate=false;
       break;
     }
+    case DIV_SYSTEM_AICA: {
+      // Registro Gamer: AICA do Dreamcast (volume geral)
+      int mvol=flags.getInt("mvol",15);
+      if (CWSliderInt(_("Master volume (MVOL)"),&mvol,0,15)) {
+        if (mvol<0) mvol=0;
+        if (mvol>15) mvol=15;
+        altered=true;
+      } rightClickable
+      if (altered) {
+        e->lockSave([&]() {
+          flags.set("mvol",mvol);
+        });
+      }
+      supportsCustomRate=false;
+      break;
+    }
     case DIV_SYSTEM_SCSP: {
       // Registro Gamer: SCSP do Saturn (volume geral e o DSP de efeitos, que vem de uma música importada)
       bool dsp=flags.getBool("dsp",false);

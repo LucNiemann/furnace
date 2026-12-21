@@ -92,6 +92,7 @@
 #include "platform/nds.h"
 #include "platform/psx.h"
 #include "platform/scsp.h"
+#include "platform/aica.h"
 #include "platform/bifurcator.h"
 #include "platform/klattsch.h"
 #include "platform/sid2.h"
@@ -769,6 +770,9 @@ void DivDispatchContainer::init(DivSystem sys, DivEngine* eng, int chanCount, do
       break;
     case DIV_SYSTEM_SCSP:
       dispatch=new DivPlatformSCSP;
+      break;
+    case DIV_SYSTEM_AICA:
+      dispatch=new DivPlatformAICA;
       break;
     case DIV_SYSTEM_5E01:
       dispatch=new DivPlatformNES;

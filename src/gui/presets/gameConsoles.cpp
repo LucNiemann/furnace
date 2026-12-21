@@ -304,6 +304,11 @@ void initSystemPresetsGameConsoles(std::vector<FurnaceGUISysCategory>& sysCatego
     }
   );
   ENTRY(
+    _("Sega Dreamcast"), {
+      CH(DIV_SYSTEM_AICA, 1.0f, 0, "")
+    }
+  );
+  ENTRY(
     "Watara Supervision", {
       CH(DIV_SYSTEM_SUPERVISION, 1.0f, 0, "")
     },

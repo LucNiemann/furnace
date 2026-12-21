@@ -153,7 +153,7 @@ static void convert_stereo_send_level(
 /////////////////////////////////////////////////////////////////////////////
 
 // Registro Gamer: canais calados (bit por canal) e registro das escritas nos registradores (importação no Tracker)
-uint32 yam_rg_mute = 0;
+uint64 yam_rg_mute = 0;   // 64 bits: o AICA do Dreamcast tem 64 canais (o SCSP, 32)
 // osciloscópio por canal (Furnace): yam_rg_osc[canal*yam_rg_osc_stride + posição], 16 bits, posição contada a partir
 // do yam_beginbuffer
 sint16 *yam_rg_osc = 0;
@@ -2333,7 +2333,7 @@ static void render_and_add_channel(
   if(!chan->disdl) { directout = NULL; }
   if(!chan->dsplevel) { fxout = NULL; }
   // Registro Gamer: canal calado no player (continua gerando, para a FM entre canais)
-  if((yam_rg_mute >> ((chan - state->chan) & 31)) & 1) { directout = NULL; fxout = NULL; }
+  if((yam_rg_mute >> ((chan - state->chan) & 63)) & 1) { directout = NULL; fxout = NULL; }
 
   // Generate samples
   rendersamples = generate_samples(
@@ -2346,7 +2346,7 @@ static void render_and_add_channel(
 
   // Registro Gamer: osciloscópio por canal
   if(yam_rg_osc && (directout || fxout || (state->version == 1 && !chan->stwinh))) {
-    sint16 *o = yam_rg_osc + ((chan - state->chan) & 31) * yam_rg_osc_stride + yam_rg_osc_pos;
+    sint16 *o = yam_rg_osc + ((chan - state->chan) & 63) * yam_rg_osc_stride + yam_rg_osc_pos;
     for(i = 0; i < rendersamples; i++) {
       sint32 v = localbuf[i] >> 4;
       if(v > 32767) v = 32767;

@@ -24457,3 +24457,144 @@ msgstr "22xx: Byte alto do ADSR2 (bit 7: sustentação exponencial; bit 6: suste
 
 msgid "23xx: Set ADSR2 low byte (bits 6-7: sustain rate low bits; bit 5: exponential release; bits 0-4: release rate)"
 msgstr "23xx: Byte baixo do ADSR2 (bits 6-7: parte baixa da velocidade da sustentação; bit 5: soltura exponencial; bits 0-4: velocidade da soltura)"
+
+msgid "Channel 33"
+msgstr "Canal 33"
+
+msgid "Channel 34"
+msgstr "Canal 34"
+
+msgid "Channel 35"
+msgstr "Canal 35"
+
+msgid "Channel 36"
+msgstr "Canal 36"
+
+msgid "Channel 37"
+msgstr "Canal 37"
+
+msgid "Channel 38"
+msgstr "Canal 38"
+
+msgid "Channel 39"
+msgstr "Canal 39"
+
+msgid "Channel 40"
+msgstr "Canal 40"
+
+msgid "Channel 41"
+msgstr "Canal 41"
+
+msgid "Channel 42"
+msgstr "Canal 42"
+
+msgid "Channel 43"
+msgstr "Canal 43"
+
+msgid "Channel 44"
+msgstr "Canal 44"
+
+msgid "Channel 45"
+msgstr "Canal 45"
+
+msgid "Channel 46"
+msgstr "Canal 46"
+
+msgid "Channel 47"
+msgstr "Canal 47"
+
+msgid "Channel 48"
+msgstr "Canal 48"
+
+msgid "Channel 49"
+msgstr "Canal 49"
+
+msgid "Channel 50"
+msgstr "Canal 50"
+
+msgid "Channel 51"
+msgstr "Canal 51"
+
+msgid "Channel 52"
+msgstr "Canal 52"
+
+msgid "Channel 53"
+msgstr "Canal 53"
+
+msgid "Channel 54"
+msgstr "Canal 54"
+
+msgid "Channel 55"
+msgstr "Canal 55"
+
+msgid "Channel 56"
+msgstr "Canal 56"
+
+msgid "Channel 57"
+msgstr "Canal 57"
+
+msgid "Channel 58"
+msgstr "Canal 58"
+
+msgid "Channel 59"
+msgstr "Canal 59"
+
+msgid "Channel 60"
+msgstr "Canal 60"
+
+msgid "Channel 61"
+msgstr "Canal 61"
+
+msgid "Channel 62"
+msgstr "Canal 62"
+
+msgid "Channel 63"
+msgstr "Canal 63"
+
+msgid "Channel 64"
+msgstr "Canal 64"
+
+msgid "Sega Dreamcast"
+msgstr "Sega Dreamcast"
+
+msgid "Sega Dreamcast AICA"
+msgstr "Sega Dreamcast AICA"
+
+msgid "Master volume (MVOL)"
+msgstr "Volume geral (MVOL)"
+
+msgid "the sound processor of the Sega Dreamcast: 64 channels of 8/16-bit PCM samples with envelopes, LFO and a low-pass filter each, plus an effect DSP, in 2MB of sound RAM."
+msgstr "o processador de som do Sega Dreamcast: 64 canais de samples PCM de 8/16 bits, cada um com envelope, LFO e filtro passa-baixa, mais um DSP de efeitos, em 2MB de RAM de som."
+
+msgid "21xx: Set direct output level (0: off; 1 to F)"
+msgstr "21xx: Nível da saída direta (0: desligada; 1 a F)"
+
+msgid "25xx: Set DSP input (0 to F)"
+msgstr "25xx: Entrada do DSP (0 a F)"
+
+msgid "26xx: Set DSP input level (0 to F)"
+msgstr "26xx: Nível da entrada do DSP (0 a F)"
+
+msgid "27xx: Set loop (0 off, 1 on; 2+: the sample's)"
+msgstr "27xx: Loop (0 desligado, 1 ligado; 2+: o da sample)"
+
+msgid "28xx: Set sound source (0 RAM, 1 noise)"
+msgstr "28xx: Fonte do som (0 RAM, 1 ruído)"
+
+msgid "30xx: Set low-pass filter (0: off; 1: on)"
+msgstr "30xx: Filtro passa-baixa (0: desligado; 1: ligado)"
+
+msgid "31xx: Set filter resonance (0 to 1F)"
+msgstr "31xx: Ressonância do filtro (0 a 1F)"
+
+msgid "32xx: Set filter cutoff at the start (0 to FF)"
+msgstr "32xx: Corte do filtro no início (0 a FF)"
+
+msgid "33xx: Set filter cutoff after the attack (0 to FF)"
+msgstr "33xx: Corte do filtro depois do ataque (0 a FF)"
+
+msgid "34xx: Set filter attack rate (0 to 1F)"
+msgstr "34xx: Velocidade do ataque do filtro (0 a 1F)"
+
+msgid "35xx: Set filter release rate (0 to 1F)"
+msgstr "35xx: Velocidade da soltura do filtro (0 a 1F)"
