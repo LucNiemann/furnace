@@ -973,6 +973,7 @@ src/engine/export/psf.cpp
 src/engine/export/ssf.cpp
 src/engine/export/dsf.cpp
 src/engine/export/wsr.cpp
+src/engine/export/smaf.cpp
 src/engine/export/gsf.cpp
 src/engine/export/nds2sf.cpp
 src/engine/export/gbs.cpp
