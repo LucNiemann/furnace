@@ -211,6 +211,7 @@ int DivPlatformGenesisExt::dispatch(DivCommand c) {
       break;
     }
     case DIV_CMD_SAMPLE_MODE: {
+      if (c.value2==7) break; // RG: 2Fxx is for channel 6 only
       // not ignored actually!
       if (!parent->song.compatFlags.ignoreDACModeOutsideIntendedChannel) {
         chan[5].dacMode=c.value;

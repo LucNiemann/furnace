@@ -518,6 +518,8 @@ void DivEngine::registerSystems() {
 
   EffectHandlerMap fmOPN2EffectHandlerMap(fmEffectHandlerMap);
   fmOPN2EffectHandlerMap.insert({
+    // RG: nota de FM no canal 6 sem interromper a batida do DAC (como no chip)
+    {0x2f, {DIV_CMD_SAMPLE_MODE, _("2Fxx: Play this FM note under the DAC sample (channel 6 only)"), effectVal, constVal<7>}},
     {0xdf, {DIV_CMD_SAMPLE_DIR, _("DFxx: Set sample playback direction (0: normal; 1: reverse)")}},
   });
 

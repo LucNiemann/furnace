@@ -888,6 +888,17 @@ void DivPlatformGenesis::tick(bool sysTick) {
     }
   }
 
+  // RG: 2Fxx: ataque da nota por baixo do DAC (o instrumento já saiu nas escritas acima)
+  if (chan[5].underKey) {
+    chan[5].underKey=false;
+    if (chan[5].dacMode && !softPCM) {
+      immWrite(0x28,0x00|konOffs[5]);
+      immWrite(chanOffs[5]+ADDR_FREQH,chan[5].underFreq>>8);
+      immWrite(chanOffs[5]+ADDR_FREQ,chan[5].underFreq&0xff);
+      immWrite(0x28,(chan[5].opMask<<4)|konOffs[5]);
+    }
+  }
+
   int hardResetElapsed=0;
   bool mustHardReset=false;
 
@@ -1117,6 +1128,30 @@ int DivPlatformGenesis::dispatch(DivCommand c) {
         chan[c.chan].active=true;
         break;
       }
+      // RG: 2Fxx: a nota de FM entra por baixo da batida: o DAC, o sample, a taxa e o volume dele não mudam
+      if (c.chan==5 && chan[5].underNext) {
+        chan[5].underNext=false;
+        if (!softPCM && chan[5].dacMode && ins->type==DIV_INS_FM && c.value!=DIV_NOTE_NULL) {
+          commitState(5,ins);
+          int baseF=NOTE_FNUM_BLOCK(c.value,11,chan[5].state.block);
+          if (c.value&DIV_NOTE_RAW_FLAG) {
+            chan[5].underFreq=baseF&0x3fff;
+          } else if (parent->song.compatFlags.linearPitch) {
+            chan[5].underFreq=parent->calcFreq(baseF,chan[5].pitch,0,false,false,2,0,chipClock,CHIP_FREQBASE,11,chan[5].state.block);
+          } else {
+            chan[5].underFreq=(baseF&0xf800)|MIN(2047,MAX(0,parent->calcFreq(baseF&0x7ff,chan[5].pitch,0,false,false,2,0,chipClock,CHIP_FREQBASE,11)));
+          }
+          if (chan[5].underFreq>0x3fff) chan[5].underFreq=0x3fff;
+          chan[5].underKey=true;
+          chan[5].fmUnder=true;
+          chan[5].active=true;
+          chan[5].vol=chan[5].outVol=chan[5].dacVol;
+          chan[5].pitch=chan[5].dacPitch;
+          chan[5].freqChanged=false;
+          chan[5].insChanged=true;
+          break;
+        }
+      }
       if (c.chan>=5) {
         // RG: a tecla do FM 6 continua presa enquanto o DAC toca por cima (como no chip); um legato para um instrumento de
         // FM religa a nota (ver DIV_CMD_LEGATO)
@@ -1174,6 +1209,9 @@ int DivPlatformGenesis::dispatch(DivCommand c) {
         if (!chan[c.chan].std.vol.will) {
           chan[c.chan].outVol=chan[c.chan].vol;
         }
+        chan[c.chan].dacVol=chan[c.chan].outVol;
+        chan[c.chan].dacPitch=chan[c.chan].pitch;
+        chan[c.chan].underKey=false;
 
         // ???
         //chan[c.chan].keyOn=true;
@@ -1350,6 +1388,10 @@ int DivPlatformGenesis::dispatch(DivCommand c) {
       break;
     }
     case DIV_CMD_SAMPLE_MODE: {
+      if (c.value2==7) { // RG: 2Fxx
+        if (c.chan==5) chan[5].underNext=true;
+        break;
+      }
       if (c.chan<5) c.chan=5;
       chan[c.chan].dacMode=c.value;
       rWrite(0x2b,c.value<<7);
