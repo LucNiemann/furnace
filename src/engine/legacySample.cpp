@@ -334,9 +334,15 @@ bool DivEngine::convertLegacySampleMode() {
                   } else {
                     sampleMode=1;
                   }
-                  // clear effect
-                  p->newData[k][DIV_PAT_FX(l)]=-1;
-                  p->newData[k][DIV_PAT_FXVAL(l)]=-1;
+                  if (song.sysOfChan[i]==DIV_SYSTEM_YM2612 || song.sysOfChan[i]==DIV_SYSTEM_YM2612_EXT || song.sysOfChan[i]==DIV_SYSTEM_YM2612_CSM) {
+                    // RG: no YM2612 ligar/desligar o DAC cala/solta a nota de FM na hora, antes da próxima nota: vira 2F11/2F10
+                    p->newData[k][DIV_PAT_FX(l)]=0x2f;
+                    p->newData[k][DIV_PAT_FXVAL(l)]=fxVal?0x11:0x10;
+                  } else {
+                    // clear effect
+                    p->newData[k][DIV_PAT_FX(l)]=-1;
+                    p->newData[k][DIV_PAT_FXVAL(l)]=-1;
+                  }
                 }
                 break;
               case 0xeb: // set sample bank

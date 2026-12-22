@@ -398,6 +398,10 @@ struct DivPitchTable {
   // RG: tabela exata nota a nota (como o FamiTracker calcula), usada se rgExact
   bool rgExact;
   int rgExactTab[192];
+  // RG: linearidade parcial da altura (ver DivCompatFlags::rgPartialPitch): pitch em 1/128 de semitom aplicado como razão
+  static bool rgPartial, rgPartialMacro;
+  static int rgGlobalPitch;
+  static int rgPartialGet(int base, int pitch1, int pitch2, bool period);
 
   /**
    * compute the frequency of a note. used by SharedChannel::calcFreq().
@@ -637,7 +641,7 @@ struct SharedChannel {
     if (rawFreq) return baseFreq+pitch2;
     if (pitchTable==NULL) return 0;
     if (!pitchTable->linearity) {
-      return pitchTable->get(baseFreq,pitch*pitchMult,pitch2);
+      return pitchTable->get(baseFreq,DivPitchTable::rgPartial?pitch:(pitch*pitchMult) /* RG: no modo parcial a altura fina é uma razão, igual em toda oitava */,pitch2);
     }
     if (fixedArp) {
       return pitchTable->get(baseNoteOverride<<7,pitch,pitch2);

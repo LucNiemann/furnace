@@ -68,10 +68,37 @@ DivPitchTableManager::~DivPitchTableManager() {
 
 // DivPitchTable
 
+// RG: linearidade parcial: a mesma conta do Furnace até a versão 0.6.8.3
+bool DivPitchTable::rgPartial=false;
+bool DivPitchTable::rgPartialMacro=true;
+int DivPitchTable::rgGlobalPitch=0;
+
+int DivPitchTable::rgPartialGet(int base, int pitch1, int pitch2, bool period) {
+  static int tab[4096], rtab[4096];
+  static bool ready=false;
+  if (!ready) {
+    for (int i=0; i<4096; i++) {
+      rtab[i]=round(1024.0*pow(2.0,(2048.0-(double)i)/(12.0*128.0)));
+      tab[i]=round(1024.0*pow(2.0,((double)i-2048.0)/(12.0*128.0)));
+    }
+    ready=true;
+  }
+  int mult=(1024+(rgGlobalPitch<<6)-(rgGlobalPitch<0?rgGlobalPitch-6:0));
+  if (mult<1) mult=1;
+  if (rgPartialMacro) pitch1+=pitch2;
+  pitch1=CLAMP(pitch1+2048,0,4095);
+  int ret=period?
+            (int)(((int64_t)base*rtab[pitch1])/mult):
+            (int)(((((int64_t)base*tab[pitch1])>>10)*mult)/1024);
+  if (!rgPartialMacro) ret+=period?(-pitch2):pitch2;
+  return ret;
+}
+
 int DivPitchTable::get(int base, int pitch1, int pitch2) {
   int offset=base+pitch1+pitch2;
 
   if (!linearity) {
+    if (rgPartial) return rgPartialGet(base,pitch1,pitch2,period);
     if (period) {
       return base-pitch1-pitch2;
     }

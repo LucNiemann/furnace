@@ -320,16 +320,27 @@ void FurnaceGUI::drawCompatFlags() {
       if (ImGui::BeginTabItem(_("Pitch/Playback"))) {
         ImGui::Text(_("Pitch linearity:"));
         ImGui::Indent();
-        if (ImGui::RadioButton(_("None"),!e->song.compatFlags.linearPitch)) {
+        if (ImGui::RadioButton(_("None"),!e->song.compatFlags.linearPitch && !e->song.compatFlags.rgPartialPitch)) {
           e->song.compatFlags.linearPitch=0;
+          e->song.compatFlags.rgPartialPitch=false;
           e->notifyPitchTable();
           MARK_MODIFIED;
         }
         if (ImGui::IsItemHovered()) {
           ImGui::SetTooltip(_("like ProTracker/FamiTracker"));
         }
+        if (ImGui::RadioButton(_("Partial"),!e->song.compatFlags.linearPitch && e->song.compatFlags.rgPartialPitch)) {
+          e->song.compatFlags.linearPitch=0;
+          e->song.compatFlags.rgPartialPitch=true;
+          e->notifyPitchTable();
+          MARK_MODIFIED;
+        }
+        if (ImGui::IsItemHovered()) {
+          ImGui::SetTooltip(_("like DefleMask (and older Furnace versions)\nvibrato and fine tune are linear, slides are not"));
+        }
         if (ImGui::RadioButton(_("Full"),e->song.compatFlags.linearPitch)) {
           e->song.compatFlags.linearPitch=1;
+          e->song.compatFlags.rgPartialPitch=false;
           e->notifyPitchTable();
           MARK_MODIFIED;
         }

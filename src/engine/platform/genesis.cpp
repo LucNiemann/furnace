@@ -941,7 +941,9 @@ void DivPlatformGenesis::tick(bool sysTick) {
       if (!chan[i].rawFreq) {
         if (chan[i].freq>0x3fff) chan[i].freq=0x3fff;
       }
-      if (i<6) {
+      if (i==5 && chan[5].dacMode && chan[5].legacyDac && !softPCM) {
+        // RG: batida do modo de sample antigo: não mexe na altura do FM 6, que volta a soar quando o DAC desliga
+      } else if (i<6) {
         immWrite(chanOffs[i]+ADDR_FREQH,chan[i].freq>>8);
         immWrite(chanOffs[i]+ADDR_FREQ,chan[i].freq&0xff);
          hardResetElapsed+=2;
@@ -962,6 +964,8 @@ void DivPlatformGenesis::tick(bool sysTick) {
         } else {
           chan[i].freq=parent->calcFreq(chan[i].baseFreq,chan[i].pitch,chan[i].fixedArp?chan[i].baseNoteOverride:chan[i].arpOff,chan[i].fixedArp,false,2,chan[i].pitch2,1,1);
           chan[i].dacRate=chan[i].freq*off;
+          // RG: no modo antigo a taxa era a do sample, sem afinação nem vibrato
+          if (chan[i].legacyDac && chan[i].dacSample>=0 && chan[i].dacSample<parent->song.sampleLen) chan[i].dacRate=parent->getSample(chan[i].dacSample)->centerRate;
         }
         if (chan[i].dacRate<1) chan[i].dacRate=1;
         if (dumpWrites && !isMuted[i]) addWrite(0xffff0001,chan[i].dacRate);
@@ -1160,6 +1164,7 @@ int DivPlatformGenesis::dispatch(DivCommand c) {
         } else if (!chan[c.chan].dacMode && chan[c.chan].active) {
           chan[c.chan].fmUnder=true;
         }
+        chan[c.chan].legacyDac=(ins->type==DIV_INS_AMIGA && ins->amiga.useNoteMap && ins->name.compare(0,14,"Legacy Samples")==0);
         if (ins->type==DIV_INS_AMIGA) {
           chan[c.chan].dacMode=1;
           rWrite(0x2b,1<<7);
@@ -1389,7 +1394,10 @@ int DivPlatformGenesis::dispatch(DivCommand c) {
     }
     case DIV_CMD_SAMPLE_MODE: {
       if (c.value2==7) { // RG: 2Fxx
-        if (c.chan==5) chan[5].underNext=true;
+        if (c.chan==5 && (c.value==0x10 || c.value==0x11)) { // RG: 2F10/2F11: desliga/liga o DAC na hora (17xx antigo)
+          chan[5].dacMode=c.value&1;
+          rWrite(0x2b,(c.value&1)<<7);
+        } else if (c.chan==5) chan[5].underNext=true;
         break;
       }
       if (c.chan<5) c.chan=5;
@@ -1866,6 +1874,8 @@ void DivPlatformGenesis::softReset() {
 
 void DivPlatformGenesis::reset() {
   writes.clear();
+  // RG: música do modo de altura antigo (.dmf, .fur até a 0.6.8.3): a mesma constante de afinação da época
+  fmFreqBase=parent->song.compatFlags.rgPartialPitch?9440540.0:9437184.0;
   memset(regPool,0,512);
   memset(rgVgeReg,0,512);
   for (int i=0; i<3; i++) {

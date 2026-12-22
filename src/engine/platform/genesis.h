@@ -47,6 +47,7 @@ class DivPlatformGenesis: public DivPlatformOPN {
       bool dacDirection;
       bool setPos;
       bool fmUnder; // RG: FM6 note still held under the DAC
+      bool legacyDac; // RG: drum from the old sample mode (17xx)
       bool underNext, underKey; // RG: 2Fxx
       int underFreq, dacVol, dacPitch;
       signed char dacOutput;
@@ -61,6 +62,7 @@ class DivPlatformGenesis: public DivPlatformOPN {
         dacDirection(false),
         setPos(false),
         fmUnder(false),
+        legacyDac(false),
         underNext(false),
         underKey(false),
         underFreq(0),

@@ -279,6 +279,10 @@ struct DivCompatFlags {
   bool rgBT;
   // RG: música convertida do BambooTracker: tempo, vibrato e slides de nota com a matemática do BambooTracker
   bool rgBTNative;
+  // RG: linearidade parcial da altura (o modo 1 antigo do Furnace, que todo .dmf e muitos .fur usam: vibrato e afinação
+  // fina lineares, deslizes na frequência do chip). O Furnace tirou esse modo em 2025-10 (29929beea) e as músicas feitas nele
+  // desafinavam. Com ele ligado, linearPitch fica em 0
+  bool rgPartialPitch;
   // RG: opções de áudio do Dn guardadas no módulo (.dnm): mixagem por hardware, timbres do VRC7, ajustes de nível
   bool rgDnSurvey;
   unsigned char rgDnVRC7Patch;

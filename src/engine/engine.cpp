@@ -2223,6 +2223,8 @@ int DivEngine::calcFreq(int base, int pitch, int arp, bool arpFixed, bool period
       return bf;
     }
   }
+  // RG: linearidade parcial
+  if (song.compatFlags.rgPartialPitch) return DivPitchTable::rgPartialGet(base,pitch,pitch2,period);
   // non-linear pitch
   return period?
            base-pitch-pitch2:
@@ -2495,13 +2497,16 @@ void DivEngine::reset() {
       }
     }
   }
+  DivPitchTable::rgPartial=song.compatFlags.rgPartialPitch && !song.compatFlags.linearPitch;
+  DivPitchTable::rgPartialMacro=song.compatFlags.pitchMacroIsLinear;
+  DivPitchTable::rgGlobalPitch=0;
   for (int i=0; i<DIV_MAX_CHANS; i++) {
     chan[i]=DivChannelState();
     if (i<song.chans && song.dispatchChanOfChan[i]>=0) {
       chan[i].volMax=(disCont[song.dispatchOfChan[i]].dispatch->dispatch(DivCommand(DIV_CMD_GET_VOLMAX,song.dispatchChanOfChan[i]))<<8)|0xff;
     }
     chan[i].volume=chan[i].volMax;
-    if (!song.compatFlags.linearPitch) chan[i].vibratoFine=4;
+    if (!song.compatFlags.linearPitch && !song.compatFlags.rgPartialPitch) chan[i].vibratoFine=4;
     chan[i].arpSpeed=MAX(1,curSubSong->arpLen);
     // RG: no vibrato antigo do FamiTracker a fase começa em 48 (vibrato parado = 0)
     if (song.compatFlags.rgFamiTracker && song.compatFlags.rgFTVibUp) chan[i].vibratoPos=48;

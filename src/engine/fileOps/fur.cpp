@@ -2453,7 +2453,9 @@ bool DivEngine::loadFur(unsigned char* file, size_t len, int variantID) {
     if (ds.compatFlags.linearPitch>1) {
       ds.compatFlags.linearPitch=1;
     } else if (ds.version<237 && ds.compatFlags.linearPitch!=0) {
-      addWarning(_("this song used partial pitch linearity, which has been removed from Furnace. you may have to adjust your song."));
+      // RG: em vez de converter para o modo linear (a música desafinava), liga o modo parcial antigo
+      ds.compatFlags.linearPitch=0;
+      ds.compatFlags.rgPartialPitch=true;
     }
     ds.recalcChans();
 

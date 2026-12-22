@@ -1679,6 +1679,9 @@ void DivEngine::processRow(int i, bool afterDelay) {
         extValuePresent=true;
         dispatchCmd(DivCommand(DIV_CMD_EXTERNAL,i,effectVal));
         break;
+      case 0xef: // RG: afinação geral (só na linearidade parcial, como no Furnace antigo)
+        if (song.compatFlags.rgPartialPitch) DivPitchTable::rgGlobalPitch+=(signed char)(effectVal-0x80);
+        break;
       case 0xf0: // set Hz by tempo
         // the resulting tick rate is effectVal*2/5
         // 125 BPM = 50Hz; 150 BPM = 60Hz...
@@ -2254,6 +2257,8 @@ void DivEngine::nextRow() {
 // returns whether the song has ended.
 bool DivEngine::nextTick(bool noAccum, bool inhibitLowLat) {
   bool ret=false;
+  DivPitchTable::rgPartial=song.compatFlags.rgPartialPitch && !song.compatFlags.linearPitch;   // RG
+  DivPitchTable::rgPartialMacro=song.compatFlags.pitchMacroIsLinear;
   // prevent a division by zero
   if (divider<1) divider=1;
 
