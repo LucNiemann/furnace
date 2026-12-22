@@ -46,6 +46,7 @@ class DivPlatformGenesis: public DivPlatformOPN {
       int dacDelay;
       bool dacDirection;
       bool setPos;
+      bool fmUnder; // RG: FM6 note still held under the DAC
       signed char dacOutput;
       Channel(bool linear=true):
         FMChannelStereo(linear),
@@ -57,6 +58,7 @@ class DivPlatformGenesis: public DivPlatformOPN {
         dacDelay(0),
         dacDirection(false),
         setPos(false),
+        fmUnder(false),
         dacOutput(0) {}
     };
     Channel chan[10];

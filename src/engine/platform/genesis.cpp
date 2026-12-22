@@ -878,7 +878,8 @@ void DivPlatformGenesis::tick(bool sysTick) {
 
   for (int i=0; i<512; i++) {
     if (pendingWrites[i]!=oldWrites[i]) {
-      if (i==0x2b && pendingWrites[i]!=0 && !parent->song.compatFlags.brokenDACMode) {
+      // RG: com nota de FM presa (fmUnder), a tecla fica: o DAC só cobre o canal, como no chip
+      if (i==0x2b && pendingWrites[i]!=0 && !parent->song.compatFlags.brokenDACMode && !chan[5].fmUnder) {
         if (chan[5].keyOn) chan[5].keyOn=false;
         chan[5].keyOff=true;
       }
@@ -1117,6 +1118,13 @@ int DivPlatformGenesis::dispatch(DivCommand c) {
         break;
       }
       if (c.chan>=5) {
+        // RG: a tecla do FM 6 continua presa enquanto o DAC toca por cima (como no chip); um legato para um instrumento de
+        // FM religa a nota (ver DIV_CMD_LEGATO)
+        if (ins->type!=DIV_INS_AMIGA) {
+          chan[c.chan].fmUnder=false;
+        } else if (!chan[c.chan].dacMode && chan[c.chan].active) {
+          chan[c.chan].fmUnder=true;
+        }
         if (ins->type==DIV_INS_AMIGA) {
           chan[c.chan].dacMode=1;
           rWrite(0x2b,1<<7);
@@ -1195,6 +1203,7 @@ int DivPlatformGenesis::dispatch(DivCommand c) {
     }
     case DIV_CMD_NOTE_OFF:
       if (c.chan>=5 && c.chan<csmChan) {
+        chan[c.chan].fmUnder=false;
         chan[c.chan].dacSample=-1;
         if (dumpWrites && !isMuted[c.chan]) addWrite(0xffff0002,0);
         if (parent->song.compatFlags.brokenDACMode) {
@@ -1208,6 +1217,7 @@ int DivPlatformGenesis::dispatch(DivCommand c) {
       break;
     case DIV_CMD_NOTE_OFF_ENV:
       if (c.chan>=5) {
+        chan[c.chan].fmUnder=false;
         chan[c.chan].dacSample=-1;
         if (dumpWrites && !isMuted[c.chan]) addWrite(0xffff0002,0);
       }
@@ -1358,6 +1368,21 @@ int DivPlatformGenesis::dispatch(DivCommand c) {
       if (dumpWrites && !isMuted[c.chan]) addWrite(0xffff0005,chan[c.chan].dacPos);
       break;
     case DIV_CMD_LEGATO: {
+      // RG: a nota de FM que ficou presa por baixo do DAC volta a soar, sem ataque novo
+      if (c.chan==5 && c.chan!=csmChan && !softPCM && chan[5].dacMode && chan[5].fmUnder && chan[5].insChanged) {
+        DivInstrument* ins=parent->getIns(chan[5].ins,DIV_INS_FM);
+        if (ins->type==DIV_INS_FM) {
+          chan[5].dacMode=0;
+          chan[5].fmUnder=false;
+          chan[5].dacSample=-1;
+          chan[5].sampleNote=DIV_NOTE_NULL;
+          chan[5].sampleNoteDelta=0;
+          if (dumpWrites && !isMuted[5]) addWrite(0xffff0002,0);
+          rWrite(0x2b,0);
+          chan[5].macroInit(ins);
+          chan[5].outVol=chan[5].vol;
+        }
+      }
       if (c.chan==csmChan) {
         chan[c.chan].baseFreq=chan[c.chan].calcBaseFreq(c.value);
       } else if (c.chan>=5 && chan[c.chan].dacMode) {
