@@ -217,6 +217,10 @@ int DivPlatformSMS::snCalcFreq(int ch) {
     if (ret<0) ret=0;
     return ret;
   }
+  // RG: DefleMask: com o vibrato o período é arredondado para cima
+  if (chan[ch].rgVib && parent->song.compatFlags.rgDefle()) {
+    return (int)(((double)chan[ch].baseFreq+0.99)*pow(2.0,-(double)chan[ch].pitch/1536.0));
+  }
   return chan[ch].calcFreq();
 }
 
@@ -377,6 +381,7 @@ int DivPlatformSMS::dispatch(DivCommand c) {
     case DIV_CMD_NOTE_ON:
       if (c.value!=DIV_NOTE_NULL) {
         chan[c.chan].baseFreq=NOTE_SN(c.chan,c.value);
+        chan[c.chan].portaPause=false;   // RG
         chan[c.chan].freqChanged=true;
         chan[c.chan].note=c.value;
         chan[c.chan].actualNote=c.value;
@@ -426,11 +431,36 @@ int DivPlatformSMS::dispatch(DivCommand c) {
       break;
     case DIV_CMD_PITCH:
       chan[c.chan].pitch=c.value;
+      chan[c.chan].rgVib=(c.value2==1);
       chan[c.chan].freqChanged=true;
       break;
     case DIV_CMD_NOTE_PORTA: {
       int destFreq=NOTE_SN(c.chan,c.value2);
       bool return2=false;
+      // RG: DefleMask: como no FM, o deslize espera um tick em cada dó: ao chegar nele (sem gravar) e ao subir
+      // a partir de uma nota dó
+      if (parent->song.compatFlags.rgDefle() && c.chan<3) {
+        if (chan[c.chan].portaPause) {
+          chan[c.chan].portaPause=false;
+        } else {
+          int rgDe=chan[c.chan].baseFreq;
+          int rgPara=(destFreq>rgDe)?MIN(destFreq,rgDe+c.value):MAX(destFreq,rgDe-c.value);
+          bool rgEspera=false;
+          for (int rgN=60; rgN<=180; rgN+=12) {
+            int rgDo=NOTE_SN(c.chan,rgN);
+            if (rgDo==rgDe && rgPara<rgDe) { rgEspera=true; break; }
+            if (rgPara!=destFreq && ((rgDe>rgDo && rgPara<=rgDo) || (rgDe<rgDo && rgPara>=rgDo))) {
+              chan[c.chan].baseFreq=rgDo;
+              rgEspera=true;
+              break;
+            }
+          }
+          if (rgEspera) {
+            chan[c.chan].portaPause=true;
+            break;
+          }
+        }
+      }
       if (destFreq>chan[c.chan].baseFreq) {
         chan[c.chan].baseFreq+=c.value;
         if (chan[c.chan].baseFreq>=destFreq) {

@@ -321,6 +321,9 @@ struct DivChannelState {
   unsigned char arp, arpStage, arpTicks, arpSpeed, panL, panR, panRL, panRR, lastVibrato, lastPorta, cutType;
   // RG: estado do arpejo usado neste tick (no modo FamiTracker arpStage guarda o próximo)
   unsigned char rgArpUse;
+  // RG: DefleMask: contador do arpejo (anda sempre, menos no tick de cada nota) e marca de nota neste tick
+  int rgDefleArp;
+  bool rgDefleNote;
   // doNote: whether a note is going to occur.
   // legato: whether legato (EAxx) is enabled.
   // portaStop: a compatibility thing.
@@ -384,6 +387,8 @@ struct DivChannelState {
     arp(0),
     arpStage(-1),
     rgArpUse(0),
+    rgDefleArp(0),
+    rgDefleNote(false),
     arpTicks(1),
     arpSpeed(1),
     panL(255),

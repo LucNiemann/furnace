@@ -94,6 +94,7 @@ String vgmOutName;
 String cmdOutName;
 String romOutName;
 String txtOutName;
+String rgFurOutName;   // RG: salvar como .fur pela linha de comando
 int benchMode=0;
 int subsong=-1;
 DivCSOptions csExportOptions;
@@ -618,6 +619,12 @@ TAParamResult pROMConf(String val) {
   return TA_PARAM_SUCCESS;
 }
 
+TAParamResult pFurOut(String val) {
+  rgFurOutName=val;
+  e.setAudio(DIV_AUDIO_DUMMY);
+  return TA_PARAM_SUCCESS;
+}
+
 TAParamResult pTxtOut(String val) {
   txtOutName=val;
   e.setAudio(DIV_AUDIO_DUMMY);
@@ -649,6 +656,7 @@ void initParams() {
   params.push_back(TAParam("C","cmdout",true,pCmdOut,"<filename>","output command stream"));
   params.push_back(TAParam("r","romout",true,pROMOut,"<filename|path>","export ROM file, or path for multi-file export"));
   params.push_back(TAParam("R","romconf",true,pROMConf,"<key>=<value>","set configuration parameter for ROM export"));
+  params.push_back(TAParam("","furout",true,pFurOut,"<filename>","save as Furnace module (.fur)"));
   params.push_back(TAParam("t","txtout",true,pTxtOut,"<filename>","export as text file"));
   params.push_back(TAParam("L","loglevel",true,pLogLevel,"debug|info|warning|error","set the log level (info by default)"));
   params.push_back(TAParam("v","view",true,pView,"pattern|commands|nothing","set visualization (nothing by default)"));
@@ -820,6 +828,7 @@ int main(int argc, char** argv) {
   cmdOutName="";
   romOutName="";
   txtOutName="";
+  rgFurOutName="";
 
   // load config for locale
   e.prePreInit();
@@ -992,7 +1001,7 @@ int main(int argc, char** argv) {
     return 1;
   }
 
-  const bool outputMode = outName!="" || vgmOutName!="" || cmdOutName!="" || romOutName!="" || txtOutName!="";
+  const bool outputMode = outName!="" || vgmOutName!="" || cmdOutName!="" || romOutName!="" || txtOutName!="" || rgFurOutName!="";
 
   if (fileName.empty() && (benchMode || infoMode || outputMode)) {
     logE("provide a file!");
@@ -1259,6 +1268,20 @@ int main(int argc, char** argv) {
         }
       } else {
         reportError(_("no matching ROM export target is available."));
+      }
+    }
+    if (rgFurOutName!="") {
+      SafeWriter* w=e.saveFur();
+      if (w!=NULL) {
+        FILE* f=ps_fopen(rgFurOutName.c_str(),"wb");
+        if (f!=NULL) {
+          fwrite(w->getFinalBuf(),1,w->size(),f);
+          fclose(f);
+        } else {
+          reportError(fmt::sprintf(_("could not open file! (%s)"),strerror(errno)));
+        }
+        w->finish();
+        delete w;
       }
     }
     if (txtOutName!="") {

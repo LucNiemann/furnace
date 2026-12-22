@@ -29,6 +29,9 @@ extern "C" {
 
 class DivPlatformGenesis: public DivPlatformOPN {
   protected:
+    // RG: DefleMask: nível cru posto por 12xx-15xx (-1: nenhum); vale até o canal regravar o nível do instrumento
+    short rgTLfx[6][4];
+    void rgPoeTLfx();
     const unsigned short chanOffs[6]={
       0x00, 0x01, 0x02, 0x100, 0x101, 0x102
     };

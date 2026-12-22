@@ -24,6 +24,18 @@
 #include "../../../extern/opn/ym3438.h"
 #include "sound/ymfm/ymfm_opn.h"
 
+// RG: vibrato do DefleMask: o 2º valor do DIV_CMD_PITCH traz (vibrato<<1)|1 em unidades de F-Num (0: sem vibrato).
+// com ele ligado, o dó (limite da oitava) passa para a oitava de baixo, e a oscilação cai pela metade (rgVibC: menos se o dó
+// foi alcançado num deslize subindo)
+#define RG_DEFLE_VIB(_targetChan) \
+  _targetChan.rgVib=0; \
+  if (c.value2&1) { \
+    _targetChan.rgVib=(c.value2-1)/2; \
+    if (!_targetChan.rgVibC && (_targetChan.baseFreq&0xf800)>0 && (_targetChan.baseFreq&0x7ff)<=(int)parent->calcBaseFreq(chipClock,CHIP_FREQBASE,60,false)) { \
+      _targetChan.baseFreq=((int)parent->calcBaseFreq(chipClock,CHIP_FREQBASE,72,false)-1)|((_targetChan.baseFreq-0x800)&0xf800); \
+    } \
+  }
+
 #define PLEASE_HELP_ME(_targetChan,blk) \
   int boundaryBottom=parent->calcBaseFreq(chipClock,CHIP_FREQBASE,60,false); \
   int boundaryTop=parent->calcBaseFreq(chipClock,CHIP_FREQBASE,72,false); \
@@ -40,6 +52,27 @@
       c.value*=2; \
     } else { \
       _targetChan.baseFreq=_targetChan.portaPauseFreq; \
+    } \
+  } else if (parent->song.compatFlags.rgDefle()) { \
+    /* RG: DefleMask: o dó já está no limite da oitava. subindo, espera um tick; descendo, troca de oitava na hora. */ \
+    /* no fundo da oitava 0 o passo que passaria do limite não é dado */ \
+    if (destFreq>_targetChan.baseFreq) { \
+      if ((_targetChan.baseFreq&0x7ff)==boundaryBottom) { \
+        _targetChan.portaPauseFreq=_targetChan.baseFreq; \
+        _targetChan.portaPause=true; \
+        break; \
+      } \
+    } else if (destFreq<_targetChan.baseFreq) { \
+      if ((_targetChan.baseFreq&0xf800)==0) { \
+        if (destFreq<=boundaryBottom && _targetChan.baseFreq-c.value<=boundaryBottom) { \
+          _targetChan.baseFreq-=c.value; /* o passo é dado, mas só chega ao chip se algo regravar a altura (vibrato) */ \
+          if (_targetChan.baseFreq<0) _targetChan.baseFreq=0; \
+          _targetChan.inPorta=false; \
+          return 3; \
+        } \
+      } else if ((_targetChan.baseFreq&0x7ff)<=boundaryBottom) { \
+        _targetChan.baseFreq=(boundaryTop-1)|((_targetChan.baseFreq-0x800)&0xf800); \
+      } \
     } \
   } \
   if (destFreq>_targetChan.baseFreq) { \
@@ -58,19 +91,30 @@
   /* check for octave boundary */ \
   /* what the heck! */ \
   if (!_targetChan.portaPause) { \
+    /* RG: DefleMask: no alto da oitava 7 também para sem gravar */ \
+    if ((newFreq&0x7ff)>=boundaryTop && (newFreq&0xf800)>=0x3800 && parent->song.compatFlags.rgDefle()) { \
+      _targetChan.baseFreq=newFreq; \
+      _targetChan.inPorta=false; \
+      return 3; \
+    } \
     if ((newFreq&0x7ff)>boundaryTop && (newFreq&0xf800)<0x3800) { \
       if (parent->song.compatFlags.fbPortaPause) { \
         _targetChan.portaPauseFreq=(boundaryBottom)|((newFreq+0x800)&0xf800); \
         _targetChan.portaPause=true; \
+        if (parent->song.compatFlags.rgDefle()) { \
+          _targetChan.baseFreq=_targetChan.portaPauseFreq; \
+          _targetChan.rgVibC=true; \
+        } \
         break; \
       } else { \
         newFreq=((newFreq&0x7ff)>>1)|((newFreq+0x800)&0xf800); \
       } \
     } \
-    if ((newFreq&0x7ff)<boundaryBottom && (newFreq&0xf800)>0) { \
+    if (((newFreq&0x7ff)<boundaryBottom || ((newFreq&0x7ff)==boundaryBottom && !return2 && parent->song.compatFlags.rgDefle())) && (newFreq&0xf800)>0) { \
       if (parent->song.compatFlags.fbPortaPause) { \
         _targetChan.portaPauseFreq=newFreq=(boundaryTop-1)|((newFreq-0x800)&0xf800); \
         _targetChan.portaPause=true; \
+        if (parent->song.compatFlags.rgDefle()) _targetChan.baseFreq=_targetChan.portaPauseFreq; \
         break; \
       } else { \
         newFreq=((newFreq&0x7ff)<<1)|((newFreq-0x800)&0xf800); \
@@ -140,6 +184,8 @@ class DivPlatformOPN: public DivPlatformFMBase {
 
     struct OPNOpChannel: public SharedChannel {
       unsigned char freqH, freqL;
+      int rgVib;   // RG: vibrato do DefleMask (unidades de F-Num)
+      bool rgVibC;
       int portaPauseFreq;
       signed char konCycles;
       unsigned char block;
@@ -148,6 +194,8 @@ class DivPlatformOPN: public DivPlatformFMBase {
         SharedChannel(0,linear),
         freqH(0),
         freqL(0),
+        rgVib(0),
+        rgVibC(false),
         portaPauseFreq(0),
         konCycles(0),
         block(0),

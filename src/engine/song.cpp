@@ -1192,6 +1192,7 @@ void DivCompatFlags::setDefaults() {
   algMacroBehavior=false;
   brokenShortcutSlides=false;
   ignoreDuplicateSlides=false;
+  rgDefleOn=false;
   stopPortaOnNoteOff=false;
   continuousVibrato=false;
   brokenDACMode=false;

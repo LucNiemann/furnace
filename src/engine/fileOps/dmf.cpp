@@ -1112,6 +1112,12 @@ bool DivEngine::loadDMF(unsigned char* file, size_t len) {
       }
     }
 
+    // RG: Mega Drive: toca pelas regras do DefleMask; ele arredonda o volume para cima (o TL saía 1 passo mais baixo)
+    if (!getConfInt("noDMFCompat",0) && (ds.system[0]==DIV_SYSTEM_GENESIS || ds.system[0]==DIV_SYSTEM_GENESIS_EXT)) {
+      ds.compatFlags.rgDefleOn=true;
+      ds.compatFlags.ceilVolumeScaling=true;
+    }
+
     // handle compound systems
     if (ds.system[0]==DIV_SYSTEM_GENESIS) {
       ds.systemLen=2;

@@ -32,7 +32,8 @@ void DivPlatformGenesisExt::commitStateExt(int ch, DivInstrument* ins) {
 
   if (opChan[ch].insChanged) {
     chan[extChanOffs].state.alg=ins->fm.alg;
-    if (ch==0 || fbAllOps) {
+    // RG: no DefleMask vale o feedback do último operador que trocou de instrumento
+    if (ch==0 || fbAllOps || parent->song.compatFlags.rgDefle()) {
       chan[extChanOffs].state.fb=ins->fm.fb;
     }
     chan[extChanOffs].state.fms=ins->fm.fms;
@@ -49,7 +50,10 @@ void DivPlatformGenesisExt::commitStateExt(int ch, DivInstrument* ins) {
   if (isOpMuted[ch] || !op.enable) {
     rWrite(baseAddr+0x40,127);
   } else {
-    if (opChan[ch].insChanged) {
+    // RG: DefleMask: a nota depois de um corte volta ao nível do instrumento (o 12xx-15xx valia só até ali)
+    const bool rgVolta=!opChan[ch].insChanged && !opChan[ch].active && parent->song.compatFlags.rgDefle();
+    if (opChan[ch].insChanged || rgVolta) {
+      rgTLfx[2][ordch]=-1;
       rWrite(baseAddr+0x40,127-VOL_SCALE_LOG_BROKEN(127-op.tl,opChan[ch].outVol&0x7f,127));
     }
   }
@@ -113,6 +117,7 @@ int DivPlatformGenesisExt::dispatch(DivCommand c) {
         opChan[ch].baseFreq=NOTE_FNUM_BLOCK(c.value,11,sharedExtBlock?chan[extChanOffs].state.block:opChan[ch].block);
         opChan[ch].rawFreq=c.value&DIV_NOTE_RAW_FLAG;
         opChan[ch].portaPause=false;
+        opChan[ch].rgVibC=false;
         opChan[ch].note=c.value;
         opChan[ch].freqChanged=true;
       }
@@ -146,6 +151,7 @@ int DivPlatformGenesisExt::dispatch(DivCommand c) {
       if (isOpMuted[ch] || !op.enable) {
         rWrite(baseAddr+0x40,127);
       } else {
+        rgTLfx[2][ordch]=-1;
         rWrite(baseAddr+0x40,127-VOL_SCALE_LOG_BROKEN(127-op.tl,opChan[ch].outVol&0x7f,127));
       }
       break;
@@ -179,6 +185,7 @@ int DivPlatformGenesisExt::dispatch(DivCommand c) {
     }
     case DIV_CMD_PITCH: {
       opChan[ch].pitch=c.value;
+      RG_DEFLE_VIB(opChan[ch]);
       opChan[ch].freqChanged=true;
       break;
     }
@@ -278,6 +285,12 @@ int DivPlatformGenesisExt::dispatch(DivCommand c) {
     case DIV_CMD_FM_TL: {
       unsigned short baseAddr=chanOffs[extChanOffs]|opOffs[orderedOps[c.value]];
       DivInstrumentFM::Operator& op=chan[extChanOffs].state.op[orderedOps[c.value]];
+      // RG: no DefleMask o 12xx-15xx grava o nível cru, sem o volume da linha, e não muda o do instrumento
+      if (parent->song.compatFlags.rgDefle()) {
+        rgTLfx[2][orderedOps[c.value]]=c.value2;
+        rWrite(baseAddr+0x40,(isOpMuted[ch] || !op.enable)?127:c.value2);
+        break;
+      }
       op.tl=c.value2;
       if (isOpMuted[ch] || !op.enable) {
         rWrite(baseAddr+0x40,127);
@@ -483,6 +496,10 @@ void DivPlatformGenesisExt::muteChannel(int ch, bool mute) {
 
     rWrite(chanOffs[extChanOffs]+0xb4,(IS_EXTCH_MUTED?0:(opChan[ch-2].pan<<6))|(chan[extChanOffs].state.fms&7)|((chan[extChanOffs].state.ams&3)<<4));
   }
+  // RG: ver rgPoeTLfx
+  if (extMode) for (int j=0; j<4; j++) {
+    if (rgTLfx[2][orderedOps[j]]>=0 && !isOpMuted[j]) rWrite((chanOffs[2]|opOffs[orderedOps[j]])+0x40,rgTLfx[2][orderedOps[j]]);
+  }
 }
 
 static int opChanOffsL[4]={
@@ -673,7 +690,7 @@ void DivPlatformGenesisExt::tick(bool sysTick) {
       } else if (parent->song.compatFlags.linearPitch) {
         opChan[i].freq=parent->calcFreq(opChan[i].baseFreq,opChan[i].pitch,opChan[i].fixedArp?opChan[i].baseNoteOverride:opChan[i].arpOff,opChan[i].fixedArp,false,2,opChan[i].pitch2,chipClock,CHIP_FREQBASE,11,sharedExtBlock?chan[extChanOffs].state.block:opChan[i].block);
       } else {
-        int fNum=parent->calcFreq(opChan[i].baseFreq&0x7ff,opChan[i].pitch,opChan[i].fixedArp?opChan[i].baseNoteOverride:opChan[i].arpOff,opChan[i].fixedArp,false,2,opChan[i].pitch2);
+        int fNum=parent->calcFreq(opChan[i].baseFreq&0x7ff,opChan[i].pitch,opChan[i].fixedArp?opChan[i].baseNoteOverride:opChan[i].arpOff,opChan[i].fixedArp,false,2,opChan[i].pitch2)+opChan[i].rgVib;
         int block=(opChan[i].baseFreq&0xf800)>>11;
         if (fNum<0) fNum=0;
         if (fNum>2047) {
@@ -827,6 +844,11 @@ void DivPlatformGenesisExt::forceIns() {
   }
   if (!extMode) {
     immWrite(0x27,0x00);
+  }
+  rgPoeTLfx();
+  // RG: ver rgPoeTLfx
+  if (extMode) for (int j=0; j<4; j++) {
+    if (rgTLfx[2][orderedOps[j]]>=0 && !isOpMuted[j]) rWrite((chanOffs[2]|opOffs[orderedOps[j]])+0x40,rgTLfx[2][orderedOps[j]]);
   }
 }
 

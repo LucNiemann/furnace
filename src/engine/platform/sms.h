@@ -29,10 +29,12 @@ extern "C" {
 
 class DivPlatformSMS: public DivDispatch {
   struct Channel: public SharedChannel {
+    bool rgVib;   // RG: vibrato do DefleMask ligado
     int actualNote;
     bool writeVol;
     Channel(bool linear=true):
       SharedChannel(15,linear),
+      rgVib(false),
       actualNote(0),
       writeVol(false) {}
   };

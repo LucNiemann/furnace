@@ -2189,6 +2189,11 @@ int DivEngine::calcBaseFreqFNumBlock(double clock, double divider, int note, int
   if (song.compatFlags.linearPitch) { // linear
     return (note<<7);
   }
+  // RG: tabela de notas do DefleMask no YM2612 (644 682 723 766 811 859 911 965 1022 1083 1147 1215): arredonda, em vez de
+  // cortar (ré, ré# e sol saíam 1 abaixo)
+  if (song.compatFlags.rgDefle() && divider==9440540.0 && bits==11 && fixedBlock<=0 && note>=60 && note<156) {
+    return (int)(calcBaseFreq(clock,divider,60+note%12,false)*0.9998+0.5)|(((note-60)/12)<<11);
+  }
   int bf=calcBaseFreq(clock,divider,note,false);
   if (fixedBlock>0) {
     CONVERT_FNUM_FIXEDBLOCK(bf,bits,fixedBlock-1);

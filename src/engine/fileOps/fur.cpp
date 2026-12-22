@@ -2457,6 +2457,9 @@ bool DivEngine::loadFur(unsigned char* file, size_t len, int variantID) {
       ds.compatFlags.linearPitch=0;
       ds.compatFlags.rgPartialPitch=true;
     }
+    // RG: .fur de Mega Drive salvo a partir de um .dmf: as mesmas regras do DefleMask
+    ds.compatFlags.rgDefleOn=(ds.compatFlags.rgPartialPitch && (ds.system[0]==DIV_SYSTEM_YM2612 || ds.system[0]==DIV_SYSTEM_YM2612_EXT));
+    if (ds.compatFlags.rgDefle()) ds.compatFlags.ceilVolumeScaling=true;
     ds.recalcChans();
 
     if (active) quitDispatch();

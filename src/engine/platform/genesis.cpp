@@ -926,7 +926,7 @@ void DivPlatformGenesis::tick(bool sysTick) {
       } else if (parent->song.compatFlags.linearPitch) {
         chan[i].freq=parent->calcFreq(chan[i].baseFreq,chan[i].pitch,chan[i].fixedArp?chan[i].baseNoteOverride:chan[i].arpOff,chan[i].fixedArp,false,2,chan[i].pitch2,chipClock,CHIP_FREQBASE,11,chan[i].state.block);
       } else {
-        int fNum=parent->calcFreq(chan[i].baseFreq&0x7ff,chan[i].pitch,chan[i].fixedArp?chan[i].baseNoteOverride:chan[i].arpOff,chan[i].fixedArp,false,2,chan[i].pitch2,chipClock,CHIP_FREQBASE,11);
+        int fNum=parent->calcFreq(chan[i].baseFreq&0x7ff,chan[i].pitch,chan[i].fixedArp?chan[i].baseNoteOverride:chan[i].arpOff,chan[i].fixedArp,false,2,chan[i].pitch2,chipClock,CHIP_FREQBASE,11)+chan[i].rgVib;
         int block=(chan[i].baseFreq&0xf800)>>11;
         if (fNum<0) fNum=0;
         if (fNum>2047) {
@@ -1041,6 +1041,14 @@ void DivPlatformGenesis::rgVgeDac(int sample, int rate) {
   immWrite(0x2b,0x80);
 }
 
+// RG: depois de regravar os níveis (tocar do meio, tirar o mudo), repõe os que um efeito do DefleMask tinha deixado crus
+void DivPlatformGenesis::rgPoeTLfx() {
+  for (int i=0; i<6; i++) {
+    if (isMuted[i] || (i==2 && extMode)) continue;
+    for (int j=0; j<4; j++) if (rgTLfx[i][j]>=0) rWrite((chanOffs[i]|opOffs[j])+ADDR_TL,rgTLfx[i][j]);
+  }
+}
+
 void DivPlatformGenesis::muteChannel(int ch, bool mute) {
   if (rgVge) {
     isMuted[ch]=mute;
@@ -1071,6 +1079,7 @@ void DivPlatformGenesis::muteChannel(int ch, bool mute) {
     ch--;
   }
   rWrite(chanOffs[ch]+ADDR_LRAF,(IS_REALLY_MUTED(ch)?0:(chan[ch].pan<<6))|(chan[ch].state.fms&7)|((chan[ch].state.ams&3)<<4));
+  rgPoeTLfx();
 }
 
 void DivPlatformGenesis::commitState(int ch, DivInstrument* ins) {
@@ -1091,10 +1100,13 @@ void DivPlatformGenesis::commitState(int ch, DivInstrument* ins) {
     } else {
       if (KVS(ch,i)) {
         if (!chan[ch].active || chan[ch].insChanged) {
+          // RG: DefleMask: a nota depois de um corte volta ao nível do instrumento (o 12xx-15xx valia só até ali)
+          rgTLfx[ch][i]=-1;
           rWrite(baseAddr+ADDR_TL,127-VOL_SCALE_LOG_BROKEN(127-op.tl,chan[ch].outVol&0x7f,127));
         }
       } else {
         if (chan[ch].insChanged) {
+          rgTLfx[ch][i]=-1;
           rWrite(baseAddr+ADDR_TL,op.tl);
         }
       }
@@ -1125,6 +1137,7 @@ int DivPlatformGenesis::dispatch(DivCommand c) {
         if (c.value!=DIV_NOTE_NULL) {
           chan[c.chan].baseFreq=chan[c.chan].calcBaseFreq(c.value);
           chan[c.chan].portaPause=false;
+          chan[c.chan].rgVibC=false;
           chan[c.chan].note=c.value;
           chan[c.chan].freqChanged=true;
         }
@@ -1206,6 +1219,7 @@ int DivPlatformGenesis::dispatch(DivCommand c) {
         if (c.value!=DIV_NOTE_NULL) {
           chan[c.chan].baseFreq=parent->calcBaseFreq(1,1,c.value,false);
           chan[c.chan].portaPause=false;
+          chan[c.chan].rgVibC=false;
           chan[c.chan].note=c.value;
           chan[c.chan].freqChanged=true;
         }
@@ -1237,6 +1251,7 @@ int DivPlatformGenesis::dispatch(DivCommand c) {
         chan[c.chan].baseFreq=NOTE_FNUM_BLOCK(c.value,11,chan[c.chan].state.block);
         chan[c.chan].rawFreq=c.value&DIV_NOTE_RAW_FLAG;
         chan[c.chan].portaPause=false;
+        chan[c.chan].rgVibC=false;
         chan[c.chan].note=c.value;
         chan[c.chan].freqChanged=true;
       }
@@ -1285,6 +1300,7 @@ int DivPlatformGenesis::dispatch(DivCommand c) {
           rWrite(baseAddr+ADDR_TL,127);
         } else {
           if (KVS(c.chan,i)) {
+            rgTLfx[c.chan][i]=-1;
             rWrite(baseAddr+ADDR_TL,127-VOL_SCALE_LOG_BROKEN(127-op.tl,chan[c.chan].outVol&0x7f,127));
           } else {
             rWrite(baseAddr+ADDR_TL,op.tl);
@@ -1315,6 +1331,7 @@ int DivPlatformGenesis::dispatch(DivCommand c) {
     }
     case DIV_CMD_PITCH: {
       chan[c.chan].pitch=c.value;
+      RG_DEFLE_VIB(chan[c.chan]);
       chan[c.chan].freqChanged=true;
       break;
     }
@@ -1513,6 +1530,12 @@ int DivPlatformGenesis::dispatch(DivCommand c) {
       if (c.chan>=6) break;
       unsigned short baseAddr=chanOffs[c.chan]|opOffs[orderedOps[c.value]];
       DivInstrumentFM::Operator& op=chan[c.chan].state.op[orderedOps[c.value]];
+      // RG: no DefleMask o 12xx-15xx de uma portadora grava o nível cru, sem o volume da linha, e não muda o do instrumento
+      if (parent->song.compatFlags.rgDefle() && KVS(c.chan,orderedOps[c.value])) {
+        rgTLfx[c.chan][orderedOps[c.value]]=c.value2;
+        rWrite(baseAddr+ADDR_TL,(isMuted[c.chan] || !op.enable)?127:c.value2);
+        break;
+      }
       op.tl=c.value2;
       if (isMuted[c.chan] || !op.enable) {
         rWrite(baseAddr+ADDR_TL,127);
@@ -1794,6 +1817,7 @@ void DivPlatformGenesis::forceIns() {
   }
   immWrite(0x22,lfoValue);
   flushFirst=true;
+  rgPoeTLfx();
 }
 
 void DivPlatformGenesis::toggleRegisterDump(bool enable) {
@@ -1878,6 +1902,7 @@ void DivPlatformGenesis::reset() {
   fmFreqBase=parent->song.compatFlags.rgPartialPitch?9440540.0:9437184.0;
   memset(regPool,0,512);
   memset(rgVgeReg,0,512);
+  memset(rgTLfx,-1,sizeof(rgTLfx));
   for (int i=0; i<3; i++) {
     rgVgeReg[0xb4+i]=0xc0;
     rgVgeReg[0x1b4+i]=0xc0;

@@ -53,6 +53,8 @@ class DivPlatformFMBase: public DivDispatch {
       DivInstrumentFM state;
       unsigned char freqH, freqL;
       int portaPauseFreq;
+      int rgVib;   // RG: vibrato do DefleMask, somado em unidades de F-Num (vem no 2º valor do DIV_CMD_PITCH)
+      bool rgVibC;
       unsigned char opMask;
       signed char konCycles;
       bool hardReset, opMaskChanged;
@@ -62,6 +64,8 @@ class DivPlatformFMBase: public DivDispatch {
         freqH(0),
         freqL(0),
         portaPauseFreq(0),
+        rgVib(0),
+        rgVibC(false),
         opMask(15),
         konCycles(0),
         hardReset(false),

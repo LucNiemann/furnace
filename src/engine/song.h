@@ -288,6 +288,11 @@ struct DivCompatFlags {
   unsigned char rgDnVRC7Patch;
   short rgDnLevels[8];
 
+  // RG: música de Mega Drive vinda do DefleMask (.dmf, ou .fur salvo a partir de um): tocada pelas regras dele, conferidas com
+  // os .vgm que ele exportava. não vai no arquivo: é decidido ao abrir (só o leitor de .dmf liga estas três marcas juntas)
+  bool rgDefleOn;
+  bool rgDefle() const { return rgDefleOn && brokenDACMode && ignoreDuplicateSlides && fbPortaPause; }
+
   void setDefaults();
   bool areDefaults();
   bool readData(SafeReader& reader);

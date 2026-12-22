@@ -579,6 +579,26 @@ int DivEngine::dispatchCmd(DivCommand c) {
   return disCont[song.dispatchOfChan[c.dis]].dispatch->dispatch(c);
 }
 
+static bool rgIsYM2612(DivSystem sys) {
+  return sys==DIV_SYSTEM_YM2612 || sys==DIV_SYSTEM_YM2612_EXT;
+}
+
+// RG: efeitos de FM (YM2612, com ou sem canal 3 expandido) como o DefleMask lê. Volta false se o efeito não faz nada:
+// TL sem valor (12..) é ignorado (o Furnace punha TL 0 e o operador estourava, um chiado de chimbal na Acid Rain); valor acima
+// do limite vai para o limite (o Furnace pegava o resto: 1126 = feedback 6 em vez de 7, 1D33 = ataque 13 em vez de 1F)
+static bool rgDefleEffect(DivSystem sys, short effect, short& effectVal) {
+  if (!rgIsYM2612(sys)) return true;
+  if (effect>=0x12 && effect<=0x15) {
+    if (effectVal==-1) return false;
+    if (effectVal>127) effectVal=127;
+  } else if (effect==0x11 && effectVal>7) {
+    effectVal=7;
+  } else if (effect>=0x19 && effect<=0x1d && effectVal>31) {
+    effectVal=31;
+  }
+  return true;
+}
+
 // this function handles per-chip normal effects
 bool DivEngine::perSystemEffect(int ch, unsigned char effect, unsigned char effectVal) {
   // don't process invalid chips
@@ -989,6 +1009,11 @@ void DivEngine::processRow(int i, bool afterDelay) {
   }
 
   // don't apply volume if a scivolando is set
+  // RG: DefleMask: repetir o mesmo volume não regrava nada (e o nível posto por 12xx-15xx continua)
+  if (pat->newData[whatRow][DIV_PAT_VOL]!=-1 && song.compatFlags.rgDefle() && rgIsYM2612(song.sysOfChan[i]) && (chan[i].volume>>8)==pat->newData[whatRow][DIV_PAT_VOL]) {
+    chan[i].volume=pat->newData[whatRow][DIV_PAT_VOL]<<8;
+    noApplyVolume=true;
+  }
   if (pat->newData[whatRow][DIV_PAT_VOL]!=-1 && !noApplyVolume) {
     // COMPAT FLAG: legacy ALWAYS_SET_VOLUME behavior (oldAlwaysSetVolume)
     // - prior to its addition, volume changes wouldn't be effective depending on the system if the volume is the same as the current one
@@ -1376,6 +1401,9 @@ void DivEngine::processRow(int i, bool afterDelay) {
           dispatchCmd(DivCommand(DIV_CMD_HINT_VOL_SLIDE,i,chan[i].volSpeed));
           break;
         }
+        // RG: DefleMask: 0Axy com os dois lados (0A11, usado para parar) soma zero e para o deslize (o Furnace seguia
+        // baixando até o canal sumir: Blue Electric)
+        if (song.compatFlags.rgDefle() && (effectVal&15) && (effectVal>>4)) effectVal=0;
         if (effectVal!=0) {
           if ((effectVal&15)!=0) {
             chan[i].volSpeed=-(effectVal&15)*64;
@@ -1424,7 +1452,8 @@ void DivEngine::processRow(int i, bool afterDelay) {
         // consecutive 0Cxx effects will reset on each row...
         if (effectVal!=0) {
           chan[i].retrigSpeed=effectVal;
-          chan[i].retrigTick=0;
+          // RG: DefleMask: no legato a repetição não ataca no tick da linha, só depois de xx ticks
+          chan[i].retrigTick=(song.compatFlags.rgDefle() && chan[i].legato)?effectVal:0;
         }
         break;
       /// MISC
@@ -1851,6 +1880,7 @@ void DivEngine::processRow(int i, bool afterDelay) {
         // noteOnInhibit is set during live playback to prevent an extra note from playing
         // we finally send the note on command
         dispatchCmd(DivCommand(DIV_CMD_NOTE_ON,i,chan[i].note,chan[i].volume>>8));
+        chan[i].rgDefleNote=true;   // RG
         chan[i].releasing=false;
         // COMPAT FLAG: reset arp position on new note
         // - this does exactly what it says
@@ -1897,6 +1927,8 @@ void DivEngine::processRow(int i, bool afterDelay) {
   for (int j=0; j<curPat[i].effectCols; j++) {
     short effect=pat->newData[whatRow][DIV_PAT_FX(j)];
     short effectVal=pat->newData[whatRow][DIV_PAT_FXVAL(j)];
+
+    if (song.compatFlags.rgDefle() && !rgDefleEffect(song.sysOfChan[i],effect,effectVal)) continue;   // RG
 
     // an empty effect value is treated as zero
     if (effectVal==-1) effectVal=0;
@@ -2652,6 +2684,19 @@ bool DivEngine::nextTick(bool noAccum, bool inhibitLowLat) {
             chan[i].vibratoPosGiant=(chan[i].vibratoPosGiant+chan[i].vibratoRate)&511;
             dispatchCmd(DivCommand(DIV_CMD_PITCH,i,chan[i].pitch+rgFTVibrato(chan[i].vibratoDepth,chan[i].vibratoPos,song.compatFlags.rgFTVibUp)));
           }
+        } else if (chan[i].vibratoDepth>0 && chan[i].vibratoShape==0 && song.compatFlags.rgDefle() && (rgIsYM2612(song.sysOfChan[i]) || song.sysOfChan[i]==DIV_SYSTEM_SMS)) {
+          // RG: vibrato do DefleMask (medido nos .vgm exportados por ele): a fase anda 0,1 radiano x velocidade por tick, começando
+          // do zero no tick da nota. no FM a amplitude é em unidades de F-Num (4,56 por ponto); no SN é proporcional (6,65/128
+          // de semitom por ponto, até 77/128). só uma nota normal recomeça a fase: 0400 e nota com 03xx não
+          double rgSin=sin((double)chan[i].vibratoAcc*0.1);
+          double rgAmp=chan[i].vibratoDepth*chan[i].vibratoFine/15.0;
+          chan[i].vibratoAcc=(chan[i].vibratoAcc+chan[i].vibratoRate)%62832;
+          chan[i].vibratoPosGiant=(chan[i].vibratoPosGiant+chan[i].vibratoRate)&511;
+          if (song.sysOfChan[i]==DIV_SYSTEM_SMS) {
+            dispatchCmd(DivCommand(DIV_CMD_PITCH,i,chan[i].pitch+(int)round(rgSin*MIN(rgAmp*6.65,77.0)),1));
+          } else {
+            dispatchCmd(DivCommand(DIV_CMD_PITCH,i,chan[i].pitch,(int)floor(rgSin*rgAmp*4.56)*2+1));
+          }
         } else if (chan[i].vibratoDepth>0) {
           chan[i].vibratoPos+=chan[i].vibratoRate;
           // RG: velocidade fracionária (D5xx): a cada 256 acumulados anda mais uma posição
@@ -2748,7 +2793,13 @@ bool DivEngine::nextTick(bool noAccum, bool inhibitLowLat) {
             // - when disabled, portamento remains active after it has finished
             // don't use the user-defined multiplier in raw frequency mode
             int portaSpeedMultiplier=(song.compatFlags.linearPitch && !(chan[i].note&DIV_NOTE_RAW_FLAG))?song.compatFlags.pitchSlideSpeed:1;
-            if (dispatchCmd(DivCommand(DIV_CMD_NOTE_PORTA,i,chan[i].portaSpeed*portaSpeedMultiplier,chan[i].portaNote))==2 && chan[i].portaStop && song.compatFlags.targetResetsSlides && (!song.compatFlags.rgFamiTracker || chan[i].wasShorthandPorta)) {
+            int rgPortaRet=dispatchCmd(DivCommand(DIV_CMD_NOTE_PORTA,i,chan[i].portaSpeed*portaSpeedMultiplier,chan[i].portaNote));
+            if (rgPortaRet==3) {
+              // RG: DefleMask: o deslize acabou no fundo da escala e a altura fica onde estava
+              chan[i].portaSpeed=0;
+              chan[i].inPorta=false;
+              dispatchCmd(DivCommand(DIV_CMD_HINT_PORTA,i,chan[i].portaNote,0));
+            } else if (rgPortaRet==2 && chan[i].portaStop && song.compatFlags.targetResetsSlides && (!song.compatFlags.rgFamiTracker || chan[i].wasShorthandPorta)) {
               // RG: no FamiTracker só Qxy/Rxy terminam ao chegar; 3xx continua valendo para as próximas notas
               // if we are here, it means we reached the target and shall stop
               chan[i].portaSpeed=0;
@@ -2829,7 +2880,21 @@ bool DivEngine::nextTick(bool noAccum, bool inhibitLowLat) {
         }
         // arpeggio (actually)
         // don't run it if arp yield is enabled (which will be if a compat flag is on)
-        if (chan[i].arp!=0 && !chan[i].arpYield && chan[i].portaSpeed<1) {
+        if (song.compatFlags.rgDefle()) {
+          // RG: arpejo do DefleMask: a posição (0, x, y) vem de um contador que anda desde o começo da música, com ou sem
+          // arpejo, e só espera no tick em que entra uma nota (que toca sem arpejo)
+          chan[i].arpYield=false;
+          if (chan[i].rgDefleNote) {
+            chan[i].rgDefleNote=false;
+          } else {
+            int rgSt=(chan[i].rgDefleArp/MAX(1,chan[i].arpSpeed))%3;
+            chan[i].rgDefleArp++;
+            if (chan[i].arp!=0 && chan[i].portaSpeed<1) {
+              chan[i].rgArpUse=rgSt;
+              dispatchCmd(DivCommand(DIV_CMD_LEGATO,i,chan[i].note+(rgSt==0?0:(rgSt==1?(chan[i].arp>>4):(chan[i].arp&15)))));
+            }
+          }
+        } else if (chan[i].arp!=0 && !chan[i].arpYield && chan[i].portaSpeed<1) {
           if (--chan[i].arpTicks<1) {
             chan[i].arpTicks=chan[i].arpSpeed;
             // there are three arp stages, corresponding to note, note+x and note+y in the 00xy effect
