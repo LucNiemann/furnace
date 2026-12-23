@@ -73,9 +73,17 @@ class DivPlatformGenesis: public DivPlatformOPN {
         dacPitch(0),
         dacOutput(0) {}
     };
-    Channel chan[10];
-    DivDispatchOscBuffer* oscBuf[10];
-    bool isMuted[10];
+    // RG: 12: o sistema XGM tem FM 1 a 6 (0 a 5) e PCM 1 a 4 (6 a 9)
+    Channel chan[12];
+    DivDispatchOscBuffer* oscBuf[12];
+    bool isMuted[12];
+    // RG: canais de PCM somados por software: DualPCM = 5 e 6; XGM = 6 a 9 (o FM 6 fica com coluna própria)
+    bool rgXgm, rgXgm2;
+    int rgPcm0, rgPcm1, rgPcmRate;
+    int rgVolOut[12]; // (registro para exportar: volume de sample já avisado)
+    bool rgIsPcm(int ch) { return ch>=rgPcm0; }
+    bool rgPcmAtivo() { for (int i=rgPcm0; i<rgPcm1; i++) if (chan[i].dacSample!=-1) return true; return false; }
+    bool rgPcmMudo() { for (int i=rgPcm0; i<rgPcm1; i++) if (!isMuted[i]) return false; return true; }
     ym3438_t fm;
     fmopn2_t fm_276;
 
@@ -144,6 +152,7 @@ class DivPlatformGenesis: public DivPlatformOPN {
     void notifyPitchTable(int sample=-1);
     unsigned int getMaxFreq(int ch);
     void setSoftPCM(bool value);
+    void setXgm(bool value);
     int getPortaFloor(int ch);
     void poke(unsigned int addr, unsigned short val);
     void poke(std::vector<DivRegWrite>& wlist);
@@ -155,6 +164,7 @@ class DivPlatformGenesis: public DivPlatformOPN {
     int init(DivEngine* parent, int channels, int sugRate, const DivConfig& flags);
     void quit();
     DivPlatformGenesis():
+      rgXgm(false), rgXgm2(false), rgPcm0(5), rgPcm1(7), rgPcmRate(0),
       rgVge(false),
       DivPlatformOPN(2, 6, 6, 6, 6, 9437184.0, 72, 32, false, 7) {}
     ~DivPlatformGenesis();

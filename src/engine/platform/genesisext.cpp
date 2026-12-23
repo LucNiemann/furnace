@@ -25,7 +25,7 @@
 #define CHIP_FREQBASE fmFreqBase
 #define CHIP_DIVIDER fmDivBase
 
-#define IS_REALLY_MUTED(x) (isMuted[x] && (x<5 || !softPCM || (isMuted[5] && isMuted[6])))
+#define IS_REALLY_MUTED(x) (isMuted[x] && (x<5 || !softPCM || (isMuted[5] && rgPcmMudo())))
 
 void DivPlatformGenesisExt::commitStateExt(int ch, DivInstrument* ins) {
   int ordch=orderedOps[ch];
@@ -824,7 +824,9 @@ void DivPlatformGenesisExt::forceIns() {
       chan[i].freqChanged=true;
     }
   }
-  if (chan[5].dacMode) {
+  if (rgXgm) {
+    for (int i=rgPcm0; i<rgPcm1; i++) chan[i].dacSample=-1;
+  } else if (chan[5].dacMode) {
     chan[5].dacSample=-1;
     chan[6].dacSample=-1;
     rWrite(0x2b,0x80);

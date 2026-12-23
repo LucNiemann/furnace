@@ -34,7 +34,9 @@ bool FurnaceGUI::drawSysConf(int chan, int sysPos, DivSystem type, DivConfig& fl
   switch (type) {
     case DIV_SYSTEM_YM2612:
     case DIV_SYSTEM_YM2612_EXT: 
+    case DIV_SYSTEM_YM2612_XGM:
     case DIV_SYSTEM_YM2612_DUALPCM:
+    case DIV_SYSTEM_YM2612_XGM_EXT:
     case DIV_SYSTEM_YM2612_DUALPCM_EXT:
     case DIV_SYSTEM_YM2612_CSM: {
       int clockSel=flags.getInt("clockSel",0);
@@ -90,7 +92,7 @@ bool FurnaceGUI::drawSysConf(int chan, int sysPos, DivSystem type, DivConfig& fl
       }
       ImGui::Unindent();
 
-      if (type==DIV_SYSTEM_YM2612_EXT || type==DIV_SYSTEM_YM2612_DUALPCM_EXT || type==DIV_SYSTEM_YM2612_CSM) {
+      if (type==DIV_SYSTEM_YM2612_EXT || type==DIV_SYSTEM_YM2612_DUALPCM_EXT || type==DIV_SYSTEM_YM2612_XGM_EXT || type==DIV_SYSTEM_YM2612_CSM) {
         if (ImGui::Checkbox(_("Disable ExtCh FM macros (compatibility)"),&noExtMacros)) {
           altered=true;
         }
@@ -104,6 +106,15 @@ bool FurnaceGUI::drawSysConf(int chan, int sysPos, DivSystem type, DivConfig& fl
 
       if (msw || settings.mswEnabled) {
         if (ImGui::Checkbox(_("Modified sine wave (joke)"),&msw)) {
+          altered=true;
+        }
+      }
+
+      // Registro Gamer: XGM2 soma a 13,3 kHz; o XGM, a 14 kHz
+      if (type==DIV_SYSTEM_YM2612_XGM || type==DIV_SYSTEM_YM2612_XGM_EXT) {
+        bool xgm2=flags.getBool("xgm2",false);
+        if (ImGui::Checkbox(_("XGM2 driver (samples mixed at 13.3kHz, 3 channels)"),&xgm2)) {
+          e->lockSave([&]() { flags.set("xgm2",xgm2); });
           altered=true;
         }
       }

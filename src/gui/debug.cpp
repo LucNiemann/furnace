@@ -240,7 +240,9 @@ void putDispatchChip(void* data, int type) {
   switch (type) {
     case DIV_SYSTEM_YM2612:
     case DIV_SYSTEM_YM2612_EXT:
+    case DIV_SYSTEM_YM2612_XGM:
     case DIV_SYSTEM_YM2612_DUALPCM:
+    case DIV_SYSTEM_YM2612_XGM_EXT:
     case DIV_SYSTEM_YM2612_DUALPCM_EXT: {
       GENESIS_CHIP_DEBUG;
       break;
@@ -575,11 +577,13 @@ void putDispatchChan(void* data, int chanNum, int type) {
       break;
     }
     case DIV_SYSTEM_YM2612:
+    case DIV_SYSTEM_YM2612_XGM:
     case DIV_SYSTEM_YM2612_DUALPCM: {
       GENESIS_CHAN_DEBUG;
       break;
     }
     case DIV_SYSTEM_YM2612_EXT:
+    case DIV_SYSTEM_YM2612_XGM_EXT:
     case DIV_SYSTEM_YM2612_DUALPCM_EXT: {
       if (chanNum>=2 && chanNum<=5) {
         DivPlatformOPN::OPNOpChannelStereo* ch=(DivPlatformOPN::OPNOpChannelStereo*)data;

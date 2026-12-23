@@ -197,6 +197,19 @@ void DivEngine::registerROMExports() {
     false, DIV_REQPOL_LAX
   );
 
+  romExportDefs[DIV_ROM_XGM]=new DivROMExportDef(
+    "Mega Drive XGM (SGDK)", "Registro Gamer",
+    "XGM export for SGDK's XGM sound driver (Sega Mega Drive/Genesis).\n"
+    "use it in SGDK projects (xgmtool compiles it) or in XGM players, such as the blog's Chiptune Player.\n"
+    "with the \"4 PCM (XGM)\" chip, each sample channel goes to its own driver channel, and the console mixes them.\n"
+    "the driver has no sample volume, pitch or loop: each combination used counts as one of the 63 samples.",
+    "XGM files", ".xgm",
+    {
+      DIV_SYSTEM_YM2612, DIV_SYSTEM_YM2612_EXT, DIV_SYSTEM_YM2612_XGM, DIV_SYSTEM_YM2612_XGM_EXT, DIV_SYSTEM_SMS
+    },
+    false, DIV_REQPOL_LAX
+  );
+
   romExportDefs[DIV_ROM_WSR]=new DivROMExportDef(
     "WonderSwan WSR", "Registro Gamer",
     "WSR (WonderSwan Sound Ripping format) export.\n"

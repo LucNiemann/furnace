@@ -215,7 +215,9 @@ void DivEngine::performVGMWrite(SafeWriter* w, DivSystem sys, DivRegWrite& write
   switch (sys) {
     case DIV_SYSTEM_YM2612:
     case DIV_SYSTEM_YM2612_EXT:
+    case DIV_SYSTEM_YM2612_XGM:
     case DIV_SYSTEM_YM2612_DUALPCM:
+    case DIV_SYSTEM_YM2612_XGM_EXT:
     case DIV_SYSTEM_YM2612_DUALPCM_EXT:
     case DIV_SYSTEM_YM2612_CSM:
       switch (write.addr>>8) {
@@ -565,6 +567,11 @@ void DivEngine::performVGMWrite(SafeWriter* w, DivSystem sys, DivRegWrite& write
 }
 
 SafeWriter* DivEngine::saveVGM(bool* sysToExport, bool loop, int version, bool patternHints, bool directStream, int trailingTicks, bool dpcm07, int correctedRate) {
+  // Registro Gamer: os 4 canais de PCM do sistema XGM saem já somados no DAC (o VGM só tem um)
+  for (int i=0; i<song.systemLen; i++) {
+    if ((song.system[i]==DIV_SYSTEM_YM2612_XGM || song.system[i]==DIV_SYSTEM_YM2612_XGM_EXT) && (sysToExport==NULL || sysToExport[i])) directStream=true;
+  }
+
   if (version<0x150) {
     lastError=_("VGM version is too low");
     return NULL;
@@ -935,7 +942,9 @@ SafeWriter* DivEngine::saveVGM(bool* sysToExport, bool loop, int version, bool p
         break;
       case DIV_SYSTEM_YM2612:
       case DIV_SYSTEM_YM2612_EXT:
+      case DIV_SYSTEM_YM2612_XGM:
       case DIV_SYSTEM_YM2612_DUALPCM:
+      case DIV_SYSTEM_YM2612_XGM_EXT:
       case DIV_SYSTEM_YM2612_DUALPCM_EXT:
       case DIV_SYSTEM_YM2612_CSM:
         if (!hasOPN2) {
@@ -1877,7 +1886,9 @@ SafeWriter* DivEngine::saveVGM(bool* sysToExport, bool loop, int version, bool p
       switch (song.system[i]) {
         case DIV_SYSTEM_YM2612:
         case DIV_SYSTEM_YM2612_EXT:
+        case DIV_SYSTEM_YM2612_XGM:
         case DIV_SYSTEM_YM2612_DUALPCM:
+        case DIV_SYSTEM_YM2612_XGM_EXT:
         case DIV_SYSTEM_YM2612_DUALPCM_EXT:
         case DIV_SYSTEM_YM2612_CSM:
           w->writeC(0x90);

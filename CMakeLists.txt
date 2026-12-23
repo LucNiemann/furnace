@@ -973,6 +973,7 @@ src/engine/export/psf.cpp
 src/engine/export/ssf.cpp
 src/engine/export/dsf.cpp
 src/engine/export/wsr.cpp
+src/engine/export/xgm.cpp
 src/engine/export/smaf.cpp
 src/engine/export/prg.cpp
 src/engine/export/z80rom.cpp

@@ -2461,6 +2461,53 @@ void DivEngine::registerSystems() {
     fmExtChEffectHandlerMap
   );
 
+  // Registro Gamer: os canais do driver XGM (SGDK)
+  sysDefs[DIV_SYSTEM_YM2612_XGM]=new DivSysDef(
+    _("Yamaha YM2612 (OPN2) with 4 PCM (XGM)"), NULL, 0xfa, 0, 10, 10, 10,
+    true, false, 0x150, false, 1U<<DIV_SAMPLE_DEPTH_8BIT, 0, 0,
+    _("the YM2612 as used by the XGM sound driver (SGDK, Sega Mega Drive/Genesis).\nfour sample channels are mixed by software (at 14kHz) and sent to the chip's only DAC, which takes the place of FM 6 while a sample plays."),
+    DivChanDefFunc({
+      DivChanDef(_("FM 1")      , "F1", DIV_CH_FM , DIV_INS_FM),
+      DivChanDef(_("FM 2")      , "F2", DIV_CH_FM , DIV_INS_FM),
+      DivChanDef(_("FM 3")      , "F3", DIV_CH_FM , DIV_INS_FM),
+      DivChanDef(_("FM 4")      , "F4", DIV_CH_FM , DIV_INS_FM),
+      DivChanDef(_("FM 5")      , "F5", DIV_CH_FM , DIV_INS_FM),
+      DivChanDef(_("FM 6")      , "F6", DIV_CH_FM , DIV_INS_FM),
+      DivChanDef(_("PCM 1")     , "P1", DIV_CH_PCM, DIV_INS_AMIGA),
+      DivChanDef(_("PCM 2")     , "P2", DIV_CH_PCM, DIV_INS_AMIGA),
+      DivChanDef(_("PCM 3")     , "P3", DIV_CH_PCM, DIV_INS_AMIGA),
+      DivChanDef(_("PCM 4")     , "P4", DIV_CH_PCM, DIV_INS_AMIGA)
+    }),
+    fmOPN2EffectHandlerMap,
+    fmOPN2PostEffectHandlerMap
+  );
+
+  // Registro Gamer: os canais do driver XGM (SGDK)
+  sysDefs[DIV_SYSTEM_YM2612_XGM_EXT]=new DivSysDef(
+    _("Yamaha YM2612 (OPN2) Extended Channel 3 with 4 PCM (XGM)"), NULL, 0xfb, 0, 14, 14, 14,
+    true, false, 0x150, false, 1U<<DIV_SAMPLE_DEPTH_8BIT, 0, 0,
+    _("the YM2612 as used by the XGM sound driver (SGDK, Sega Mega Drive/Genesis).\nfour sample channels are mixed by software (at 14kHz) and sent to the chip's only DAC, which takes the place of FM 6 while a sample plays.\nthis one is in Extended Channel mode, which turns the third FM channel into four operators with independent notes/frequencies, and has CSM mode control.\nnote: on real hardware CSM works with the XGM driver, but not with XGM2, which uses the same timer to play samples."),
+    DivChanDefFunc({
+      DivChanDef(_("FM 1")      , "F1", DIV_CH_FM , DIV_INS_FM),
+      DivChanDef(_("FM 2")      , "F2", DIV_CH_FM , DIV_INS_FM),
+      DivChanDef(_("FM 3 OP1")  , "O1", DIV_CH_OP , DIV_INS_FM),
+      DivChanDef(_("FM 3 OP2")  , "O2", DIV_CH_OP , DIV_INS_FM),
+      DivChanDef(_("FM 3 OP3")  , "O3", DIV_CH_OP , DIV_INS_FM),
+      DivChanDef(_("FM 3 OP4")  , "O4", DIV_CH_OP , DIV_INS_FM),
+      DivChanDef(_("FM 4")      , "F4", DIV_CH_FM , DIV_INS_FM),
+      DivChanDef(_("FM 5")      , "F5", DIV_CH_FM , DIV_INS_FM),
+      DivChanDef(_("FM 6")      , "F6", DIV_CH_FM , DIV_INS_FM),
+      DivChanDef(_("PCM 1")     , "P1", DIV_CH_PCM, DIV_INS_AMIGA),
+      DivChanDef(_("PCM 2")     , "P2", DIV_CH_PCM, DIV_INS_AMIGA),
+      DivChanDef(_("PCM 3")     , "P3", DIV_CH_PCM, DIV_INS_AMIGA),
+      DivChanDef(_("PCM 4")     , "P4", DIV_CH_PCM, DIV_INS_AMIGA),
+      DivChanDef(_("CSM Timer") , "CSM", DIV_CH_TIMER, DIV_INS_FM, DIV_INS_NULL, DIV_CHFLAG_AUXILIARY|DIV_CHFLAG_NO_VOLUME)
+    }),
+    fmOPN2EffectHandlerMap,
+    fmOPN2PostEffectHandlerMap,
+    fmExtChEffectHandlerMap
+  );
+
   sysDefs[DIV_SYSTEM_T6W28]=new DivSysDef(
     _("T6W28"), NULL, 0xbf, 0, 4, 4, 4,
     false, true, 0x160, false, 0, 0, 0,

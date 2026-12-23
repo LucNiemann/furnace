@@ -51,6 +51,18 @@ void initSystemPresetsGameConsoles(std::vector<FurnaceGUISysCategory>& sysCatego
         CH(DIV_SYSTEM_SMS, 0.5f, 0, "")
       }
     );
+    SUB_ENTRY( // Registro Gamer
+      _("Sega Genesis (XGM: 4 PCM channels)"), {
+        CH(DIV_SYSTEM_YM2612_XGM, 1.0f, 0, ""),
+        CH(DIV_SYSTEM_SMS, 0.5f, 0, "")
+      }
+    );
+    SUB_ENTRY( // Registro Gamer
+      _("Sega Genesis (XGM: 4 PCM channels, extended channel 3)"), {
+        CH(DIV_SYSTEM_YM2612_XGM_EXT, 1.0f, 0, ""),
+        CH(DIV_SYSTEM_SMS, 0.5f, 0, "")
+      }
+    );
     SUB_ENTRY(
       _("Sega Genesis (with Sega CD)"), {
         CH(DIV_SYSTEM_YM2612, 1.0f, 0, ""),
