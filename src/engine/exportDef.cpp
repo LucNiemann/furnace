@@ -205,7 +205,7 @@ void DivEngine::registerROMExports() {
     "the driver has no sample volume, pitch or loop: each combination used counts as one of the 63 samples.",
     "XGM files", ".xgm",
     {
-      DIV_SYSTEM_YM2612, DIV_SYSTEM_YM2612_EXT, DIV_SYSTEM_YM2612_XGM, DIV_SYSTEM_YM2612_XGM_EXT, DIV_SYSTEM_SMS
+      DIV_SYSTEM_YM2612, DIV_SYSTEM_YM2612_EXT, DIV_SYSTEM_YM2612_CSM, DIV_SYSTEM_YM2612_XGM, DIV_SYSTEM_YM2612_XGM_EXT, DIV_SYSTEM_SMS
     },
     false, DIV_REQPOL_LAX
   );

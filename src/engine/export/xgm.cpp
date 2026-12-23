@@ -109,7 +109,7 @@ void DivExportXGM::run() {
   for (int i=0; i<e->song.systemLen; i++) {
     DivSystem s=e->song.system[i];
     bool isFour=(s==DIV_SYSTEM_YM2612_XGM || s==DIV_SYSTEM_YM2612_XGM_EXT);
-    if (sysFM<0 && (isFour || s==DIV_SYSTEM_YM2612 || s==DIV_SYSTEM_YM2612_EXT)) {
+    if (sysFM<0 && (isFour || s==DIV_SYSTEM_YM2612 || s==DIV_SYSTEM_YM2612_EXT || s==DIV_SYSTEM_YM2612_CSM)) {
       sysFM=i;
       four=isFour;
     } else if (sysSN<0 && s==DIV_SYSTEM_SMS) {
