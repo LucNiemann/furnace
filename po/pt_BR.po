@@ -21000,6 +21000,9 @@ msgstr "não é um command stream"
 msgid "not a compatible song"
 msgstr "não é uma música compatível"
 
+msgid "the file is damaged"
+msgstr "o arquivo está corrompido"
+
 msgid "note/macro release will be converted to note off!"
 msgstr "o release de nota/macro será convertido em note off!"
 
