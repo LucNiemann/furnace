@@ -26,6 +26,9 @@
 #include <fmt/printf.h>
 #include <string.h>
 #include <stdlib.h>
+#include <math.h>
+#include <vector>
+#include <algorithm>
 #ifdef __EMSCRIPTEN__
 #include <emscripten.h>
 #define RGF_EXPORT extern "C" EMSCRIPTEN_KEEPALIVE
@@ -45,6 +48,176 @@ void reportError(String what) {
 static DivEngine* e=NULL;
 static int sampleRate=44100;
 static String strBuf;
+
+// RG: volume por canal no player. os chips não têm um volume por canal que sirva para isso, então o canal com volume
+// diferente de 1 fica mudo no motor principal e toca numa cópia do motor, no mesmo ponto da música, multiplicada pelo
+// volume. canais com o mesmo volume dividem a mesma cópia (no máximo 6: passou disso, os mais parecidos se juntam).
+// sem volume mexido não existe cópia nenhuma.
+struct RGCopy {
+  DivEngine* e;
+  float gain;
+  std::vector<bool> chans;
+  // nível parado do chip no começo (o AY, por exemplo): sai aos poucos, para a cópia não entrar com um estalo
+  bool fresh;
+  float dcL, dcR;
+};
+static std::vector<RGCopy> copies;
+static std::vector<float> chanGain;
+static std::vector<bool> chanMute;
+static bool gainDirty=false;
+static std::vector<unsigned char> songData;
+static String songName;
+static int songSub=0;
+static double framesDone=0;
+static int idleFrames=0;
+static std::vector<float> tmpL, tmpR;
+
+static DivEngine* newEngine() {
+  DivEngine* n=new DivEngine;
+  n->setAudio(DIV_AUDIO_DUMMY);
+  n->setView(DIV_STATUS_NOTHING);
+  n->preInit(true);
+  if (!n->init()) {
+    delete n;
+    return NULL;
+  }
+#ifdef RGF_SHARED
+  finishLogFile();
+#endif
+  return n;
+}
+
+static void dropCopies() {
+  for (RGCopy& i: copies) {
+    i.e->quit(false);
+    delete i.e;
+  }
+  copies.clear();
+  gainDirty=false;
+  idleFrames=0;
+}
+
+// depois de carregar ou trocar de música: volumes e mudos do começo
+static void resetGains() {
+  dropCopies();
+  int n=(e==NULL)?0:e->getTotalChannelCount();
+  chanGain.assign(n,1.0f);
+  chanMute.assign(n,false);
+  framesDone=0;
+}
+
+static void muteMain() {
+  // (só o que mudou: calar ou soltar um canal reescreve registradores do chip)
+  for (int i=0; i<(int)chanGain.size(); i++) {
+    bool m=chanMute[i] || chanGain[i]!=1.0f;
+    if (m!=e->isChannelMuted(i)) e->muteChannel(i,m);
+  }
+}
+
+// leva a cópia até o ponto: pula para 1 s antes e toca sem som, para as notas já chegarem soando
+static void placeCopy(DivEngine* c) {
+  double at=framesDone/sampleRate;
+  double pre=MIN(at,1.0);
+  double got=c->rgPlaySeek(at-pre);
+  int left=(int)((at-got)*sampleRate+0.5);
+  tmpL.resize(1024);
+  tmpR.resize(1024);
+  while (left>0) {
+    int k=MIN(left,1024);
+    c->rgPlayRender(tmpL.data(),tmpR.data(),k);
+    left-=k;
+  }
+}
+
+static void updateGains() {
+  if (!gainDirty) return;
+  gainDirty=false;
+  std::vector<float> g;
+  for (size_t i=0; i<chanGain.size(); i++) if (!chanMute[i] && chanGain[i]!=1.0f && chanGain[i]>0.0f) g.push_back(chanGain[i]);
+  std::sort(g.begin(),g.end());
+  g.erase(std::unique(g.begin(),g.end()),g.end());
+  while (g.size()>6) {
+    size_t m=0;
+    for (size_t i=1; i+1<g.size(); i++) if (g[i+1]/g[i]<g[m+1]/g[m]) m=i;
+    g[m]=(g[m]+g[m+1])/2.0f;
+    g.erase(g.begin()+m+1);
+  }
+  while (copies.size()<g.size()) {
+    RGCopy c;
+    c.e=newEngine();
+    if (c.e==NULL) break;
+    unsigned char* buf=new unsigned char[songData.size()];
+    memcpy(buf,songData.data(),songData.size());
+    if (!c.e->load(buf,songData.size(),songName.c_str())) {
+      delete c.e;
+      break;
+    }
+    if (songSub>0) c.e->changeSongP(songSub);
+    c.e->rgPlayStart(sampleRate);
+    placeCopy(c.e);
+    c.fresh=true;
+    copies.push_back(c);
+  }
+  size_t used=MIN(copies.size(),g.size());
+  for (size_t i=0; i<copies.size(); i++) {
+    copies[i].gain=(i<used)?g[i]:0.0f;
+    copies[i].chans.assign(chanGain.size(),false);
+  }
+  for (size_t i=0; i<chanGain.size() && used>0; i++) {
+    if (chanMute[i] || chanGain[i]==1.0f || chanGain[i]<=0.0f) continue;
+    size_t m=0;
+    for (size_t j=1; j<used; j++) if (fabs(copies[j].gain-chanGain[i])<fabs(copies[m].gain-chanGain[i])) m=j;
+    copies[m].chans[i]=true;
+  }
+  for (RGCopy& c: copies) for (size_t i=0; i<c.chans.size(); i++) c.e->muteChannel(i,!c.chans[i]);
+  muteMain();
+}
+
+static void mixCopies(float* l, float* r, int n) {
+  if (copies.empty()) return;
+  bool use=false;
+  if ((int)tmpL.size()<n) {
+    tmpL.resize(n);
+    tmpR.resize(n);
+  }
+  for (RGCopy& c: copies) {
+    c.e->rgPlayRender(tmpL.data(),tmpR.data(),n);
+    if (c.fresh && n>0) {
+      // (os filtros do chip levam umas amostras para chegar no nível parado)
+      int k=MIN(n-1,64);
+      c.dcL=tmpL[k];
+      c.dcR=tmpR[k];
+      for (int i=0; i<k; i++) tmpL[i]=tmpR[i]=0.0f;
+      for (int i=k; i<n; i++) {
+        tmpL[i]-=c.dcL;
+        tmpR[i]-=c.dcR;
+        c.dcL*=0.9995f;
+        c.dcR*=0.9995f;
+      }
+      c.fresh=false;
+    } else if (fabs(c.dcL)+fabs(c.dcR)>0.00001f) {
+      for (int i=0; i<n; i++) {
+        tmpL[i]-=c.dcL;
+        tmpR[i]-=c.dcR;
+        c.dcL*=0.9995f;
+        c.dcR*=0.9995f;
+      }
+    }
+    if (c.gain<=0.0f) continue;
+    use=true;
+    for (int i=0; i<n; i++) {
+      l[i]+=tmpL[i]*c.gain;
+      r[i]+=tmpR[i]*c.gain;
+    }
+  }
+  // volumes de volta ao normal há 3 s: as cópias saem
+  if (use) {
+    idleFrames=0;
+  } else {
+    idleFrames+=n;
+    if (idleFrames>sampleRate*3) dropCopies();
+  }
+}
 
 RGF_EXPORT int rgf_init(int rate) {
   if (e!=NULL) return 1;
@@ -84,11 +257,18 @@ RGF_EXPORT int rgf_init(int rate) {
 // data is copied; nameHint helps with formats that have no magic (.tfe, .mod)
 RGF_EXPORT int rgf_load(const unsigned char* data, int len, const char* nameHint) {
   if (e==NULL || len<=0) return 0;
+  dropCopies();
   unsigned char* buf=new unsigned char[len];
   memcpy(buf,data,len);
+  songData.assign(data,data+len);
+  songName=nameHint?nameHint:"";
+  songSub=0;
   if (!e->load(buf,len,nameHint)) {
+    chanGain.clear();
+    chanMute.clear();
     return 0;
   }
+  resetGains();
   return e->rgPlayStart(sampleRate)?1:0;
 }
 
@@ -104,6 +284,8 @@ RGF_EXPORT int rgf_subsongs() {
 RGF_EXPORT int rgf_subsong(int i) {
   if (e==NULL || i<0 || i>=(int)e->song.subsong.size()) return 0;
   e->changeSongP(i);
+  songSub=i;
+  resetGains();
   return e->rgPlayStart(sampleRate)?1:0;
 }
 
@@ -115,19 +297,32 @@ RGF_EXPORT const char* rgf_subsong_name(int i) {
 }
 
 RGF_EXPORT int rgf_restart() {
-  return (e!=NULL && e->rgPlayStart(sampleRate))?1:0;
+  if (e==NULL) return 0;
+  resetGains();
+  return e->rgPlayStart(sampleRate)?1:0;
 }
 
 // jumps to ms without rendering; returns where it landed (ms)
 RGF_EXPORT double rgf_seek(double ms) {
   if (e==NULL) return 0;
-  return e->rgPlaySeek(ms/1000.0)*1000.0;
+  double got=e->rgPlaySeek(ms/1000.0);
+  framesDone=got*sampleRate;
+  for (RGCopy& c: copies) {
+    c.e->rgPlaySeek(ms/1000.0);
+    c.fresh=true;
+  }
+  for (float i: chanGain) if (i!=1.0f) gainDirty=true;
+  return got*1000.0;
 }
 
 // renders n frames into l and r; returns 0 when the song has stopped
 RGF_EXPORT int rgf_render(float* l, float* r, int n) {
   if (e==NULL) return 0;
-  return e->rgPlayRender(l,r,n)?1:0;
+  updateGains();
+  bool ok=e->rgPlayRender(l,r,n);
+  framesDone+=n;
+  mixCopies(l,r,n);
+  return ok?1:0;
 }
 
 // times in milliseconds: [total, loop start, loops (0/1)]
@@ -169,7 +364,23 @@ RGF_EXPORT const char* rgf_channel_name(int c) {
 }
 
 RGF_EXPORT void rgf_mute(int c, int mute) {
-  if (e!=NULL && c>=0 && c<e->getTotalChannelCount()) e->muteChannel(c,mute!=0);
+  if (e==NULL || c<0 || c>=e->getTotalChannelCount()) return;
+  if (c<(int)chanMute.size()) {
+    if (chanMute[c]!=(mute!=0)) {
+      chanMute[c]=(mute!=0);
+      if (chanGain[c]!=1.0f) gainDirty=true;
+    }
+    e->muteChannel(c,mute!=0 || chanGain[c]!=1.0f);
+    return;
+  }
+  e->muteChannel(c,mute!=0);
+}
+
+// volume do canal c (1 = normal, 0 = nada, 2 = o dobro)
+RGF_EXPORT void rgf_gain(int c, float g) {
+  if (e==NULL || c<0 || c>=(int)chanGain.size() || chanGain[c]==g) return;
+  chanGain[c]=g;
+  gainDirty=true;
 }
 
 // RG: converte a música carregada (subfaixa atual) em VGM, para o Chiptune Studio abrir módulos.
