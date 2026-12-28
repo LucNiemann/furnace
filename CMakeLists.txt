@@ -830,6 +830,7 @@ src/engine/fileOps/text.cpp
 src/engine/fileOps/tfm.cpp
 src/engine/fileOps/vge.cpp
 src/engine/fileOps/btm.cpp
+src/engine/fileOps/snooze.cpp
 src/engine/fileOps/xm.cpp
 
 src/engine/fileOps/p.cpp

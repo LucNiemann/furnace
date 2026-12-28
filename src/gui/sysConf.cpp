@@ -144,6 +144,7 @@ bool FurnaceGUI::drawSysConf(int chan, int sysPos, DivSystem type, DivConfig& fl
       int chipType=flags.getInt("chipType",0);
       bool noPhaseReset=flags.getBool("noPhaseReset",false);
       bool noEasyNoise=flags.getBool("noEasyNoise",false);
+      bool rgDac=flags.getBool("rgDac",false);
 
       ImGui::Text(_("Clock rate:"));
       ImGui::Indent();
@@ -228,12 +229,20 @@ bool FurnaceGUI::drawSysConf(int chan, int sysPos, DivSystem type, DivConfig& fl
         altered=true;
       }
 
+      if (ImGui::Checkbox(_("Samples and wavetables on all channels (volume DAC)"),&rgDac)) {
+        altered=true;
+      }
+      if (ImGui::IsItemHovered()) {
+        ImGui::SetTooltip("%s",_("use Generic Sample instruments (sample or wavetable) on any channel.\nthe noise channel only sounds like this in emulators and VGM players - it is silent on real hardware."));
+      }
+
       if (altered) {
         e->lockSave([&]() {
           flags.set("clockSel",clockSel);
           flags.set("chipType",chipType);
           flags.set("noPhaseReset",noPhaseReset);
           flags.set("noEasyNoise",noEasyNoise);
+          if (rgDac || flags.has("rgDac")) flags.set("rgDac",rgDac);
         });
       }
       break;

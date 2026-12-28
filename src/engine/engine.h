@@ -1150,6 +1150,7 @@ class DivEngine {
   bool loadTFMv2(unsigned char* file, size_t len);
   bool loadVGE(unsigned char* file, size_t len);
   bool loadBTM(unsigned char* file, size_t len);
+  bool loadSnooze(unsigned char* file, size_t len);
   bool loadMIDI(unsigned char* file, size_t len);
 
   /**

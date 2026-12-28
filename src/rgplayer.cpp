@@ -387,7 +387,79 @@ RGF_EXPORT void rgf_gain(int c, float g) {
 // Devolve o tamanho; o ponteiro sai por rgf_vgm_data(). Depois disso o tocador precisa de rgf_restart().
 static unsigned char* vgmBuf=NULL;
 static int vgmLen=0;
-static int vgmKind=0; // 0 = VGM, 1 = NSF
+static int vgmKind=0; // 0 = VGM, 1 = NSF, 2 = XM
+
+// SN76489 tocando só amostras/wavetables pelo volume (SnoozeTracker): no VGM as notas se perdem no meio de milhões de
+// escritas de volume. A música vai para os 4 canais do Amiga e sai em XM, com as notas e as amostras.
+static bool rgDacXM() {
+  if (e->song.systemLen!=1 || e->song.system[0]!=DIV_SYSTEM_SMS || !e->song.systemFlags[0].getBool("rgDac",false)) return false;
+  std::vector<bool> usado(e->song.insLen+1,false);
+  DivSubSong* sub=e->curSubSong;
+  for (int c=0; c<4; c++) {
+    for (int o=0; o<sub->ordersLen; o++) {
+      DivPattern* p=sub->pat[c].getPattern(sub->orders.ord[c][o],false);
+      for (int l=0; l<sub->patLen; l++) {
+        int i=p->newData[l][DIV_PAT_INS];
+        if (i>=0 && i<e->song.insLen) usado[i]=true;
+      }
+    }
+  }
+  bool algum=false;
+  for (int i=0; i<e->song.insLen; i++) {
+    if (!usado[i]) continue;
+    if (e->song.ins[i]->type!=DIV_INS_AMIGA && !e->song.ins[i]->amiga.useSample) return false;
+    algum=true;
+  }
+  if (!algum) return false;
+
+  int subN=e->getCurrentSubSong();
+  SafeWriter* copia=e->saveFur();
+  if (copia==NULL) return false;
+  auto linear=[](int v) {
+    return (v<=0)?0:MIN(64,(int)round(64.0*pow(10.0,(double)(v-15)/10.0)));
+  };
+  bool ok=false;
+  if (e->changeSystem(0,DIV_SYSTEM_AMIGA)) {
+    for (DivInstrument* i: e->song.ins) {
+      i->type=DIV_INS_AMIGA;
+      for (int j=0; j<i->std.volMacro.len; j++) i->std.volMacro.val[j]=linear(i->std.volMacro.val[j]);
+    }
+    for (int c=0; c<4; c++) {
+      for (int k=0; k<DIV_MAX_PATTERNS; k++) {
+        DivPattern* p=e->curSubSong->pat[c].data[k];
+        if (p==NULL) continue;
+        for (int l=0; l<DIV_MAX_ROWS; l++) {
+          if (p->newData[l][DIV_PAT_VOL]>=0) p->newData[l][DIV_PAT_VOL]=linear(p->newData[l][DIV_PAT_VOL]);
+        }
+      }
+    }
+    DivROMExport* x=e->buildROM(DIV_ROM_XM);
+    if (x!=NULL) {
+      if (x->go(e)) {
+        x->wait();
+        if (!x->hasFailed() && !x->getResult().empty()) {
+          SafeWriter* nw=x->getResult()[0].data;
+          vgmLen=(int)nw->size();
+          vgmBuf=new unsigned char[vgmLen];
+          memcpy(vgmBuf,nw->getFinalBuf(),vgmLen);
+          vgmKind=2;
+          ok=true;
+        }
+      }
+      delete x;
+    }
+  }
+  // devolve a música como estava
+  unsigned char* volta=new unsigned char[copia->size()];
+  size_t voltaLen=copia->size();
+  memcpy(volta,copia->getFinalBuf(),voltaLen);
+  copia->finish();
+  delete copia;
+  e->load(volta,voltaLen,"x.fur");
+  if (subN>0) e->changeSongP(subN);
+  return ok;
+}
+
 RGF_EXPORT int rgf_vgm() {
   if (e==NULL) return 0;
   if (vgmBuf) { delete[] vgmBuf; vgmBuf=NULL; vgmLen=0; }
@@ -415,6 +487,7 @@ RGF_EXPORT int rgf_vgm() {
       if (vgmKind==1) return vgmLen;
     }
   }
+  if (rgDacXM()) return vgmLen;
   SafeWriter* w=e->saveVGM(NULL,true,0x171,false,false);
   if (w==NULL) return 0;
   vgmLen=(int)w->size();

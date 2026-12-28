@@ -60,6 +60,112 @@ void DivPlatformSMS::poolWrite(unsigned short a, unsigned char v) {
   }
 }
 
+// RG: nível de volume (passos de 2 dB) mais próximo de cada valor de amostra; nos 16 níveis exatos é a tabela do SnoozeTracker
+static unsigned char rgDacTable[256];
+static bool rgDacTableInit=false;
+
+static void rgInitDacTable() {
+  if (rgDacTableInit) return;
+  rgDacTable[0]=0;
+  for (int i=1; i<256; i++) {
+    int v=(int)round(15.0+10.0*log10((double)i/255.0));
+    rgDacTable[i]=(v<0)?0:v;
+  }
+  rgDacTableInit=true;
+}
+
+// RG: os canais de tom ficam no período 1 (saída parada) e o volume vira o DAC. No de ruído o registro é reescrito antes
+// de sair o primeiro 1, então a saída fica parada em 0: isso só soa nos emuladores de saída bipolar (a maioria dos players
+// de VGM); no console o canal de ruído fica mudo.
+void DivPlatformSMS::rgRunDAC(double runRate, int advance) {
+  if (chan[3].dac.on) {
+    rgNoiseReset+=advance;
+    if (rgNoiseReset>=runRate*1024.0*divider/chipClock) {
+      rgNoiseReset=0;
+      rgNoiseFlip=!rgNoiseFlip;
+      rgDacWrites.push_back((rgNcr && rgNoiseFlip)?0xe6:0xe2);
+    }
+  }
+  for (int i=0; i<4; i++) {
+    Channel& c=chan[i];
+    if (!c.dac.on) continue;
+    c.dac.period+=c.dac.rate*advance;
+    int amp=0;
+    if (c.dac.wave) {
+      if (c.dac.period>=runRate) {
+        int steps=(int)(c.dac.period/runRate);
+        c.dac.period-=steps*runRate;
+        c.dac.pos=(c.dac.pos+steps)&31;
+      }
+      amp=CLAMP(c.dac.ws.output[c.dac.pos],0,15)*17;
+    } else if (c.dac.sample>=0 && c.dac.sample<parent->song.sampleLen) {
+      DivSample* s=parent->getSample(c.dac.sample);
+      while (c.dac.period>=runRate) {
+        c.dac.period-=runRate;
+        c.dac.pos++;
+        if (s->isLoopable() && c.dac.pos>=s->loopEnd) c.dac.pos=s->loopStart;
+        if (c.dac.pos>=(int)s->samples) break;
+      }
+      if (c.dac.pos<0 || c.dac.pos>=(int)s->samples || s->data8==NULL) {
+        c.dac.sample=-1;
+      } else {
+        amp=((unsigned char)s->data8[c.dac.pos])^0x80;
+      }
+    }
+    int out=(c.active && !isMuted[i])?MAX(0,(int)rgDacTable[amp]-(15-c.outVol)):0;
+    if (out!=c.dac.out || c.dac.dirty) {
+      c.dac.out=out;
+      c.dac.dirty=false;
+      rgDacWrites.push_back(0x90|(i<<5)|(15-out));
+    }
+  }
+}
+
+int DivPlatformSMS::rgDacAdvance(int advance) {
+  for (int i=0; i<4; i++) {
+    Channel& c=chan[i];
+    if (!c.dac.on) continue;
+    if (c.dac.dirty) return 1;
+    if (c.dac.rate<=0 || (!c.dac.wave && c.dac.sample<0)) continue;
+    int remain=(int)ceil((rate-c.dac.period)/c.dac.rate);
+    if (remain<advance) advance=remain;
+  }
+  return (advance<1)?1:advance;
+}
+
+void DivPlatformSMS::rgDacStop(int ch) {
+  if (!chan[ch].dac.on) return;
+  chan[ch].dac.on=false;
+  chan[ch].dac.sample=-1;
+  chan[ch].pitchTable=(ch==3)?(&noisePitchTable):(&tonePitchTable);
+  if (ch==3) updateSNMode=true;
+}
+
+void DivPlatformSMS::fillStream(std::vector<DivDelayedWrite>& stream, int sRate, size_t len) {
+  if (!rgDac) return;
+  if (!chan[0].dac.on && !chan[1].dac.on && !chan[2].dac.on && !chan[3].dac.on) return;
+  rgDacWrites.clear();
+  int order=0x40000000;
+  for (size_t i=0; i<len; i++) {
+    rgRunDAC(sRate,1);
+    for (unsigned char v: rgDacWrites) {
+      stream.push_back(DivDelayedWrite(i,order++,0,v));
+    }
+    rgDacWrites.clear();
+  }
+}
+
+DivSamplePos DivPlatformSMS::getSamplePos(int ch) {
+  if (ch>=4 || !chan[ch].dac.on || chan[ch].dac.wave) return DivSamplePos();
+  return DivSamplePos(chan[ch].dac.sample,chan[ch].dac.pos,(int)chan[ch].dac.rate);
+}
+
+void DivPlatformSMS::notifyWaveChange(int wave) {
+  for (int i=0; i<4; i++) {
+    if (chan[i].dac.on && chan[i].dac.wave && chan[i].dac.waveNum==wave) chan[i].dac.ws.changeWave1(wave);
+  }
+}
+
 void DivPlatformSMS::acquire_nuked(short** buf, size_t len) {
   int oL=0;
   int oR=0;
@@ -69,6 +175,11 @@ void DivPlatformSMS::acquire_nuked(short** buf, size_t len) {
   }
 
   for (size_t h=0; h<len; h++) {
+    if (rgDac && writes.empty()) {
+      rgRunDAC(rate,1);
+      for (unsigned char v: rgDacWrites) writes.push(QueuedWrite(0,v));
+      rgDacWrites.clear();
+    }
     if (!writes.empty()) {
       QueuedWrite w=writes.front();
       if (w.addr==0) {
@@ -98,6 +209,11 @@ void DivPlatformSMS::acquire_nuked(short** buf, size_t len) {
     YMPSG_Clock(&sn_nuked);
     YMPSG_Clock(&sn_nuked);
     YMPSG_GetOutput(&sn_nuked,&oL,&oR);
+    if (chan[3].dac.on) {
+      int extra=(int)(sn_nuked.vol_table[sn_nuked.volume_out[3]]*0.5f);
+      oL+=extra;
+      if (!stereo || (lastPan&0x08)) oR+=extra;
+    }
     if (oL<-32768) oL=-32768;
     if (oL>32767) oL=32767;
     if (oR<-32768) oR=-32768;
@@ -107,6 +223,8 @@ void DivPlatformSMS::acquire_nuked(short** buf, size_t len) {
     for (int i=0; i<4; i++) {
       if (isMuted[i]) {
         oscBuf[i]->putSample(h,0);
+      } else if (chan[i].dac.on) {
+        oscBuf[i]->putSample(h,sn_nuked.vol_table[sn_nuked.volume_out[i]]*1.5f);
       } else {
         oscBuf[i]->putSample(h,sn_nuked.vol_table[sn_nuked.volume_out[i]]*3);
       }
@@ -138,6 +256,8 @@ void DivPlatformSMS::acquire_mame(blip_buffer_t** bb, size_t len) {
     oscBuf[i]->begin(len);
   }
 
+  bool rgAnyDac=(chan[0].dac.on || chan[1].dac.on || chan[2].dac.on || chan[3].dac.on);
+
   for (size_t h=0; h<len; h++) {
     // wahahaha heuristic...
     int advance=len-h;
@@ -147,7 +267,25 @@ void DivPlatformSMS::acquire_mame(blip_buffer_t** bb, size_t len) {
     }
     if (advance<1) advance=1;
 
+    if (rgAnyDac) {
+      advance=rgDacAdvance(advance);
+      rgRunDAC(rate,advance);
+      for (unsigned char v: rgDacWrites) {
+        sn->write(v);
+        poolWrite(0,v);
+      }
+      rgDacWrites.clear();
+    }
+
     sn->sound_stream_update(outs,advance);
+
+    if (chan[3].dac.on) {
+      // o canal de ruído parado, na mesma força dos outros
+      int extra=sn->m_volume[3]/2;
+      if (sn->m_negate) extra=-extra;
+      if (!stereo || (lastPan&0x80)) outs[0]+=extra;
+      if (stereo && (lastPan&0x08)) outs[1]+=extra;
+    }
 
     h+=advance-1;
 
@@ -165,6 +303,8 @@ void DivPlatformSMS::acquire_mame(blip_buffer_t** bb, size_t len) {
     for (int i=0; i<4; i++) {
       if (isMuted[i]) {
         oscBuf[i]->putSample(h,0);
+      } else if (chan[i].dac.on) {
+        oscBuf[i]->putSample(h,(sn->m_volume[i]*3)>>1);
       } else {
         oscBuf[i]->putSample(h,sn->get_channel_output(i)*3);
       }
@@ -190,7 +330,7 @@ void DivPlatformSMS::acquireDirect(blip_buffer_t** bb, size_t len) {
 double DivPlatformSMS::NOTE_SN(int ch, int note) {
   double CHIP_DIVIDER=toneDivider;
   if (ch==3) CHIP_DIVIDER=noiseDivider;
-  if (parent->song.compatFlags.linearPitch || !easyNoise) {
+  if (parent->song.compatFlags.linearPitch || !easyNoise || chan[ch].dac.on) {
     return chan[ch].calcBaseFreq(note);
   }
   int easyStartingPeriod=16;
@@ -241,7 +381,7 @@ void DivPlatformSMS::tick(bool sysTick) {
       if (!chan[i].inPorta) {
         // TODO: add compatibility flag. this is horrible.
         int areYouSerious=parent->calcArp(chan[i].note,chan[i].std.arp.val);
-        if (!easyNoise) while (areYouSerious>156) areYouSerious-=12;
+        if (!easyNoise && !chan[i].dac.on) while (areYouSerious>156) areYouSerious-=12;
         chan[i].baseFreq=NOTE_SN(i,areYouSerious);
         chan[i].actualNote=areYouSerious;
         chan[i].freqChanged=true;
@@ -280,6 +420,44 @@ void DivPlatformSMS::tick(bool sysTick) {
       chan[i].freqChanged=true;
     }
   }
+  for (int i=0; i<4; i++) {
+    // RG: canal tocando pelo volume
+    if (!chan[i].dac.on) continue;
+    if (chan[i].dac.wave) {
+      if (chan[i].std.wave.had && (chan[i].dac.waveNum!=chan[i].std.wave.val || chan[i].dac.ws.activeChanged())) {
+        chan[i].dac.waveNum=chan[i].std.wave.val;
+        chan[i].dac.ws.changeWave1(chan[i].dac.waveNum);
+      }
+      if (chan[i].active) chan[i].dac.ws.tick();
+    }
+    if (chan[i].std.phaseReset.had && chan[i].std.phaseReset.val==1) {
+      chan[i].dac.pos=0;
+      chan[i].dac.period=0;
+    }
+    if (chan[i].freqChanged) {
+      // a tabela do DAC dá a frequência em Hz vezes 16
+      chan[i].freq=chan[i].calcFreq();
+      if (chan[i].freq<0) chan[i].freq=0;
+      if (chan[i].dac.wave) {
+        chan[i].dac.rate=chan[i].freq*2.0;
+      } else {
+        double center=8363.0;
+        if (chan[i].dac.sample>=0 && chan[i].dac.sample<parent->song.sampleLen) {
+          center=parent->getSample(chan[i].dac.sample)->centerRate;
+          if (center<1) center=8363.0;
+        }
+        // o dó 4 do Furnace (1046,5 Hz neste chip) toca na taxa da amostra
+        chan[i].dac.rate=center*(chan[i].freq/16.0)/1046.5023;
+      }
+      chan[i].freqChanged=false;
+    }
+    if (chan[i].writeVol) {
+      chan[i].dac.dirty=true;
+      chan[i].writeVol=false;
+    }
+    if (i==3) updateSNMode=false;
+    if (chan[i].keyOff) rgDacStop(i);
+  }
   for (int i=0; i<3; i++) {
     if (chan[i].freqChanged) {
       chan[i].freq=snCalcFreq(i);
@@ -302,7 +480,7 @@ void DivPlatformSMS::tick(bool sysTick) {
       chan[i].freqChanged=false;
     }
   }
-  if (chan[3].freqChanged || updateSNMode) {
+  if ((chan[3].freqChanged || updateSNMode) && !chan[3].dac.on) {
     chan[3].freq=snCalcFreq(3);
     if (!chan[3].rawFreq) {
       if (chan[3].freq>1023) chan[3].freq=1023;
@@ -379,6 +557,73 @@ void DivPlatformSMS::tick(bool sysTick) {
 int DivPlatformSMS::dispatch(DivCommand c) {
   switch (c.cmd) {
     case DIV_CMD_NOTE_ON:
+      if (rgDac) {
+        DivInstrument* ins=parent->getIns(chan[c.chan].ins,DIV_INS_STD);
+        if (ins->type==DIV_INS_AMIGA || ins->amiga.useSample) {
+          Channel::RgDac& d=chan[c.chan].dac;
+          bool was=d.on;
+          if (ins->amiga.useWave) {
+            if (!was || !d.wave) {
+              d.pos=0;
+              d.period=0;
+            }
+            d.wave=true;
+            d.sample=-1;
+            if (d.waveNum<0) {
+              d.waveNum=0;
+              d.ws.changeWave1(0);
+            }
+          } else {
+            d.wave=false;
+            if (c.value!=DIV_NOTE_NULL) {
+              d.sample=ins->amiga.getSample(c.value);
+              chan[c.chan].sampleNote=c.value;
+              c.value=ins->amiga.getFreq(c.value);
+              chan[c.chan].sampleNoteDelta=c.value-chan[c.chan].sampleNote;
+            } else if (chan[c.chan].sampleNote!=DIV_NOTE_NULL) {
+              d.sample=ins->amiga.getSample(chan[c.chan].sampleNote);
+              c.value=ins->amiga.getFreq(chan[c.chan].sampleNote);
+            }
+            if (d.sample>=parent->song.sampleLen) d.sample=-1;
+            if (d.setPos) {
+              d.setPos=false;
+            } else {
+              d.pos=0;
+            }
+            d.period=0;
+          }
+          d.on=true;
+          d.dirty=true;
+          chan[c.chan].pitchTable=&dacPitchTable;
+          if (!was) {
+            rWrite(0,0x9f|(c.chan<<5));
+            if (c.chan<3) {
+              rWrite(0,0x81|(c.chan<<5));
+              rWrite(0,0);
+            } else {
+              rWrite(0,0xe2);
+              rgNoiseReset=0;
+            }
+          }
+          if (c.value!=DIV_NOTE_NULL) {
+            chan[c.chan].baseFreq=chan[c.chan].calcBaseFreq(c.value);
+            chan[c.chan].portaPause=false;
+            chan[c.chan].freqChanged=true;
+            chan[c.chan].note=c.value;
+            chan[c.chan].actualNote=c.value;
+          }
+          chan[c.chan].active=true;
+          chan[c.chan].keyOff=false;
+          chan[c.chan].macroInit(ins);
+          if (d.wave) d.ws.init(ins,32,15,chan[c.chan].insChanged);
+          chan[c.chan].insChanged=false;
+          chan[c.chan].outVol=chan[c.chan].vol;
+          break;
+        }
+        rgDacStop(c.chan);
+        chan[c.chan].sampleNote=DIV_NOTE_NULL;
+        chan[c.chan].sampleNoteDelta=0;
+      }
       if (c.value!=DIV_NOTE_NULL) {
         chan[c.chan].baseFreq=NOTE_SN(c.chan,c.value);
         chan[c.chan].portaPause=false;   // RG
@@ -409,6 +654,7 @@ int DivPlatformSMS::dispatch(DivCommand c) {
       chan[c.chan].std.release();
       break;
     case DIV_CMD_INSTRUMENT:
+      if (chan[c.chan].ins!=c.value) chan[c.chan].insChanged=true;
       chan[c.chan].ins=c.value;
       //chan[c.chan].macroInit(parent->getIns(chan[c.chan].ins,DIV_INS_STD));
       break;
@@ -481,6 +727,16 @@ int DivPlatformSMS::dispatch(DivCommand c) {
       }
       break;
     }
+    case DIV_CMD_WAVE:
+      if (!rgDac) break;
+      chan[c.chan].dac.waveNum=c.value;
+      chan[c.chan].dac.ws.changeWave1(c.value);
+      break;
+    case DIV_CMD_SAMPLE_POS:
+      if (!rgDac) break;
+      chan[c.chan].dac.pos=c.value;
+      chan[c.chan].dac.setPos=true;
+      break;
     case DIV_CMD_STD_NOISE_MODE:
       snNoiseMode=(c.value&1)|((c.value&16)>>3);
       updateSNMode=true;
@@ -628,7 +884,11 @@ void DivPlatformSMS::reset() {
     chan[i]=DivPlatformSMS::Channel(parent->song.compatFlags.linearPitch);
     chan[i].pitchTable=(i==3)?(&noisePitchTable):(&tonePitchTable);
     chan[i].std.setEngine(parent);
+    chan[i].dac.ws.setEngine(parent);
+    chan[i].dac.ws.init(NULL,32,15,false);
   }
+  rgNoiseReset=0;
+  rgDacWrites.clear();
   if (dumpWrites) {
     softReset();
   }
@@ -679,6 +939,7 @@ void DivPlatformSMS::notifyInsDeletion(void* ins) {
 void DivPlatformSMS::notifyPitchTable(int sample) {
   tonePitchTable.init(parent->song.tuning,chipClock,toneDivider,0x3ff,true,parent->song.compatFlags.linearPitch);
   noisePitchTable.init(parent->song.tuning,chipClock,noiseDivider,0x3ff,true,parent->song.compatFlags.linearPitch);
+  dacPitchTable.init(parent->song.tuning*0.125,1.0,16.0,0x7ffffff,false,parent->song.compatFlags.linearPitch);
 }
 
 unsigned int DivPlatformSMS::getMaxFreq(int ch) {
@@ -721,6 +982,13 @@ void DivPlatformSMS::setFlags(const DivConfig& flags) {
   resetPhase=!flags.getBool("noPhaseReset",false);
   easyNoise=!flags.getBool("noEasyNoise",false);
   rgFineVol=flags.getBool("rgFineVol",false);
+  rgDac=flags.getBool("rgDac",false);
+  rgNcr=(flags.getInt("chipType",0)==6 || flags.getInt("chipType",0)==7);
+  if (rgDac) {
+    rgInitDacTable();
+  } else {
+    for (int i=0; i<4; i++) rgDacStop(i);
+  }
   divider=16;
   toneDivider=64.0;
   noiseDivider=64.0;

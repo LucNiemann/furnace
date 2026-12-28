@@ -269,6 +269,9 @@ rgDeNovo:
     return loadFC(file,len);
   } else if (memcmp(file,DIV_TFM_MAGIC,8)==0) {
     return loadTFMv2(file,len);
+  } else if (rgEhSnooze(file,len)) {
+    // RG: SnoozeTracker
+    return loadSnooze(file,len);
   } else if (len>=16 && memcmp(file,"BambooTrackerMod",16)==0) {
     // RG: BambooTracker
     return loadBTM(file,len);

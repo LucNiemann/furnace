@@ -2188,7 +2188,8 @@ SafeWriter* DivEngine::saveVGM(bool* sysToExport, bool loop, int version, bool p
     // RG: os timers do SAA1099 novo (SAM Coupé) mexem no envelope durante o tique
     if (!directStream) {
       for (int i=0; i<song.systemLen; i++) {
-        if (song.system[i]!=DIV_SYSTEM_SAA1099_NEW || !willExport[i]) continue;
+        // e o SN76489 com amostras/wavetable no volume (o sms.cpp não devolve nada sem a opção)
+        if ((song.system[i]!=DIV_SYSTEM_SAA1099_NEW && song.system[i]!=DIV_SYSTEM_SMS) || !willExport[i]) continue;
         disCont[i].dispatch->fillStream(delayedWrites[i],44100,totalWait);
         for (DivDelayedWrite& j: delayedWrites[i]) {
           sortedWrites.push_back(std::pair<int,DivDelayedWrite>(i,j));

@@ -26,12 +26,31 @@ extern "C" {
   #include "../../../extern/Nuked-PSG/ympsg.h"
 }
 #include "../../fixedQueue.h"
+#include "../waveSynth.h"
 
 class DivPlatformSMS: public DivDispatch {
   struct Channel: public SharedChannel {
     bool rgVib;   // RG: vibrato do DefleMask ligado
     int actualNote;
     bool writeVol;
+    // RG: amostras e wavetable no registro de volume (rgDac)
+    struct RgDac {
+      bool on, wave, setPos, dirty;
+      int sample, pos, out, waveNum;
+      double rate, period;
+      DivWaveSynth ws;
+      RgDac():
+        on(false),
+        wave(false),
+        setPos(false),
+        dirty(false),
+        sample(-1),
+        pos(0),
+        out(-1),
+        waveNum(-1),
+        rate(0),
+        period(0) {}
+    } dac;
     Channel(bool linear=true):
       SharedChannel(15,linear),
       rgVib(false),
@@ -67,6 +86,16 @@ class DivPlatformSMS: public DivDispatch {
   };
   FixedQueue<QueuedWrite,128> writes;
   DivPitchTable tonePitchTable, noisePitchTable;
+  // RG: tocar amostra/wavetable nos 4 canais pelo volume (como o SnoozeTracker, de Erik Thomasson Forsberg)
+  bool rgDac=false;
+  bool rgNcr=false;
+  bool rgNoiseFlip=false;
+  double rgNoiseReset=0;
+  std::vector<unsigned char> rgDacWrites;
+  DivPitchTable dacPitchTable;
+  void rgRunDAC(double runRate, int advance);
+  int rgDacAdvance(int advance);
+  void rgDacStop(int ch);
   friend void putDispatchChip(void*,int);
   friend void putDispatchChan(void*,int,int);
 
@@ -83,6 +112,9 @@ class DivPlatformSMS: public DivDispatch {
     SharedChannel* getChanState(int chan);
     DivMacroInt* getChanMacroInt(int ch);
     unsigned short getPan(int chan);
+    DivSamplePos getSamplePos(int ch);
+    void fillStream(std::vector<DivDelayedWrite>& stream, int sRate, size_t len);
+    void notifyWaveChange(int wave);
     void getPaired(int ch, std::vector<DivChannelPair>& ret);
     DivDispatchOscBuffer* getOscBuffer(int chan);
     int mapVelocity(int ch, float vel);

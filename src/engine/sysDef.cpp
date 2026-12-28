@@ -926,15 +926,16 @@ void DivEngine::registerSystems() {
 
   sysDefs[DIV_SYSTEM_SMS]=new DivSysDef(
     _("TI SN76489"), NULL, 0x03, 0x03, 4, 4, 4,
-    false, true, 0x150, false, 0, 0, 0,
+    false, true, 0x150, false, 1U<<DIV_SAMPLE_DEPTH_8BIT, 32, 16,
     _("a square/noise sound chip found on the Sega Master System, ColecoVision, Tandy, TI's own 99/4A and a few other places."),
     DivChanDefFunc({
-      DivChanDef(_("Square 1"), "S1", DIV_CH_PULSE, DIV_INS_STD),
-      DivChanDef(_("Square 2"), "S2", DIV_CH_PULSE, DIV_INS_STD),
-      DivChanDef(_("Square 3"), "S3", DIV_CH_PULSE, DIV_INS_STD),
-      DivChanDef(_("Noise")   , "NO", DIV_CH_NOISE, DIV_INS_STD)
+      DivChanDef(_("Square 1"), "S1", DIV_CH_PULSE, DIV_INS_STD, DIV_INS_AMIGA),
+      DivChanDef(_("Square 2"), "S2", DIV_CH_PULSE, DIV_INS_STD, DIV_INS_AMIGA),
+      DivChanDef(_("Square 3"), "S3", DIV_CH_PULSE, DIV_INS_STD, DIV_INS_AMIGA),
+      DivChanDef(_("Noise")   , "NO", DIV_CH_NOISE, DIV_INS_STD, DIV_INS_AMIGA)
     }),
     {
+      {0x10, {DIV_CMD_WAVE, _("10xx: Set waveform")}},
       {0x20, {DIV_CMD_STD_NOISE_MODE, _("20xy: Set noise mode (x: preset freq/ch3 freq; y: thin pulse/noise)")}}
     }
   );

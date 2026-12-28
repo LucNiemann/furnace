@@ -8327,6 +8327,18 @@ msgstr "Desabilitar redefinição de fase na mudança do período do ruído"
 msgid "Disable easy period to note mapping on upper octaves"
 msgstr "Desabilitar mapeamento fácil de período para nota nas oitavas altas"
 
+#: src/gui/sysConf.cpp
+msgid "Samples and wavetables on all channels (volume DAC)"
+msgstr "Amostras e wavetables em todos os canais (DAC no volume)"
+
+#: src/gui/sysConf.cpp
+msgid ""
+"use Generic Sample instruments (sample or wavetable) on any channel.\n"
+"the noise channel only sounds like this in emulators and VGM players - it is silent on real hardware."
+msgstr ""
+"use instrumentos de amostra genérica (amostra ou wavetable) em qualquer canal.\n"
+"o canal de ruído só soa assim em emuladores e players de VGM - no console de verdade ele fica mudo."
+
 #: src/gui/sysConf.cpp:228 src/gui/sysConf.cpp:594
 msgid "Pseudo-PAL"
 msgstr "Pseudo-PAL"
