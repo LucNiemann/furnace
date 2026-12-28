@@ -24613,3 +24613,12 @@ msgstr "34xx: Velocidade do ataque do filtro (0 a 1F)"
 
 msgid "35xx: Set filter release rate (0 to 1F)"
 msgstr "35xx: Velocidade da soltura do filtro (0 a 1F)"
+
+msgid "Sega Master System (samples and wavetables on all channels)"
+msgstr "Sega Master System (amostras e wavetables nos 4 canais)"
+
+msgid "Sega Master System (samples and wavetables, with FM expansion)"
+msgstr "Sega Master System (amostras e wavetables, com expansão FM)"
+
+msgid "Sega Game Gear (samples and wavetables on all channels)"
+msgstr "Sega Game Gear (amostras e wavetables nos 4 canais)"

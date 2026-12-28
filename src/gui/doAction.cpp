@@ -1990,6 +1990,7 @@ void FurnaceGUI::doAction(int what) {
         e->song.ins[curIns]->name=sample->name;
         e->song.ins[curIns]->amiga.initSample=curSample;
         if (insType!=DIV_INS_AMIGA) e->song.ins[curIns]->amiga.useSample=true;
+        e->rgEnableSmsSamples(curIns);
         nextWindow=GUI_WINDOW_INS_EDIT;
         MARK_MODIFIED;
         wavePreviewInit=true;

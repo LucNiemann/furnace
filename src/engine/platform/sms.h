@@ -28,6 +28,14 @@ extern "C" {
 #include "../../fixedQueue.h"
 #include "../waveSynth.h"
 
+// RG: o que um canal tocando pelo volume está fazendo (a exportação em VGM usa "streams" em vez de escrita por escrita)
+struct DivSmsDacState {
+  bool on, wave, restart;
+  int sample, pos, vol;
+  double frac, rate;
+  unsigned char out[32];
+};
+
 class DivPlatformSMS: public DivDispatch {
   struct Channel: public SharedChannel {
     bool rgVib;   // RG: vibrato do DefleMask ligado
@@ -35,7 +43,7 @@ class DivPlatformSMS: public DivDispatch {
     bool writeVol;
     // RG: amostras e wavetable no registro de volume (rgDac)
     struct RgDac {
-      bool on, wave, setPos, dirty;
+      bool on, wave, setPos, dirty, restart;
       int sample, pos, out, waveNum;
       double rate, period;
       DivWaveSynth ws;
@@ -44,6 +52,7 @@ class DivPlatformSMS: public DivDispatch {
         wave(false),
         setPos(false),
         dirty(false),
+        restart(false),
         sample(-1),
         pos(0),
         out(-1),
@@ -113,6 +122,12 @@ class DivPlatformSMS: public DivDispatch {
     DivMacroInt* getChanMacroInt(int ch);
     unsigned short getPan(int chan);
     DivSamplePos getSamplePos(int ch);
+    bool rgDacEnabled() { return rgDac; }
+    bool rgDacIsNcr() { return rgNcr; }
+    double rgDacNoiseRate() { return (double)chipClock/(1024.0*divider); }
+    void rgDacState(int ch, DivSmsDacState& st);   // lê (e apaga o aviso de recomeço)
+    void rgDacSkip(int runRate, int len);          // anda sem escrever nada
+    static int rgDacLevel(unsigned char amp, int vol);   // 0 a 15
     void fillStream(std::vector<DivDelayedWrite>& stream, int sRate, size_t len);
     void notifyWaveChange(int wave);
     void getPaired(int ch, std::vector<DivChannelPair>& ret);

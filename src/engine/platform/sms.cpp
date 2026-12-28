@@ -155,6 +155,33 @@ void DivPlatformSMS::fillStream(std::vector<DivDelayedWrite>& stream, int sRate,
   }
 }
 
+int DivPlatformSMS::rgDacLevel(unsigned char amp, int vol) {
+  rgInitDacTable();
+  return MAX(0,(int)rgDacTable[amp]-(15-vol));
+}
+
+void DivPlatformSMS::rgDacState(int ch, DivSmsDacState& st) {
+  Channel& c=chan[ch];
+  st.on=(c.dac.on && c.active && !isMuted[ch] && c.dac.rate>0 && c.outVol>0 && (c.dac.wave || (c.dac.sample>=0 && c.dac.sample<parent->song.sampleLen)));
+  st.wave=c.dac.wave;
+  st.restart=c.dac.restart;
+  st.sample=c.dac.sample;
+  st.pos=c.dac.pos;
+  st.vol=c.outVol;
+  st.frac=c.dac.period;
+  st.rate=c.dac.rate;
+  if (st.on && st.wave) {
+    for (int i=0; i<32; i++) st.out[i]=CLAMP(c.dac.ws.output[i],0,15);
+  }
+  c.dac.restart=false;
+}
+
+void DivPlatformSMS::rgDacSkip(int runRate, int len) {
+  if (!rgDac) return;
+  for (int i=0; i<len; i++) rgRunDAC(runRate,1);
+  rgDacWrites.clear();
+}
+
 DivSamplePos DivPlatformSMS::getSamplePos(int ch) {
   if (ch>=4 || !chan[ch].dac.on || chan[ch].dac.wave) return DivSamplePos();
   return DivSamplePos(chan[ch].dac.sample,chan[ch].dac.pos,(int)chan[ch].dac.rate);
@@ -433,6 +460,7 @@ void DivPlatformSMS::tick(bool sysTick) {
     if (chan[i].std.phaseReset.had && chan[i].std.phaseReset.val==1) {
       chan[i].dac.pos=0;
       chan[i].dac.period=0;
+      chan[i].dac.restart=true;
     }
     if (chan[i].freqChanged) {
       // a tabela do DAC dá a frequência em Hz vezes 16
@@ -594,6 +622,7 @@ int DivPlatformSMS::dispatch(DivCommand c) {
           }
           d.on=true;
           d.dirty=true;
+          d.restart=(!d.wave || !was || d.restart);
           chan[c.chan].pitchTable=&dacPitchTable;
           if (!was) {
             rWrite(0,0x9f|(c.chan<<5));

@@ -1413,6 +1413,7 @@ void FurnaceGUI::stop() {
 }
 
 void FurnaceGUI::previewNote(int refChan, int note, bool autoNote) {
+  if (e->rgEnableSmsSamples(curIns)) MARK_MODIFIED;
   e->setMidiBaseChan(refChan);
   e->synchronized([this,note]() {
     if (!e->autoNoteOn(-1,curIns,note)) failedNoteOn=true;
@@ -7665,6 +7666,7 @@ bool FurnaceGUI::loop() {
               e->song.ins[curIns]->name=e->song.sample[displayInsTypeListMakeInsSample]->name;
               e->song.ins[curIns]->amiga.initSample=displayInsTypeListMakeInsSample;
               if (i!=DIV_INS_AMIGA) e->song.ins[curIns]->amiga.useSample=true;
+              e->rgEnableSmsSamples(curIns);
               nextWindow=GUI_WINDOW_INS_EDIT;
               wavePreviewInit=true;
               updateFMPreview=true;

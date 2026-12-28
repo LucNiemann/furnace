@@ -4108,6 +4108,31 @@ void DivEngine::setOrder(unsigned char order) {
   BUSY_END;
 }
 
+bool DivEngine::rgEnableSmsSamples(int ins) {
+  if (ins<0 || ins>=song.insLen) return false;
+  DivInstrument* i=song.ins[ins];
+  if (i->type!=DIV_INS_AMIGA && !(i->type==DIV_INS_STD && i->amiga.useSample)) return false;
+  bool has=false;
+  for (int j=0; j<song.systemLen; j++) {
+    if (song.system[j]!=DIV_SYSTEM_SMS) continue;
+    if (song.systemFlags[j].getBool("rgDac",false)) return false;
+    has=true;
+  }
+  if (!has) return false;
+  // outro chip da música já toca este instrumento
+  for (int j=0; j<song.chans; j++) {
+    if (getPreferInsType(j)==DIV_INS_AMIGA || getPreferInsSecondType(j)==DIV_INS_AMIGA) return false;
+  }
+  for (int j=0; j<song.systemLen; j++) {
+    if (song.system[j]!=DIV_SYSTEM_SMS) continue;
+    lockSave([this,j]() {
+      song.systemFlags[j].set("rgDac",true);
+    });
+    updateSysFlags(j,false,true);
+  }
+  return true;
+}
+
 void DivEngine::updateSysFlags(int system, bool restart, bool render) {
   BUSY_BEGIN_SOFT;
   disCont[system].dispatch->setFlags(song.systemFlags[system]);

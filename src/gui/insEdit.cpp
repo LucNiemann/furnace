@@ -220,6 +220,7 @@ void FurnaceGUI::drawInsEdit() {
           for (DivInstrumentType i: insTypeList) {
             if (ImGui::Selectable(insTypes[i][0],insType==i)) {
               ins->type=i;
+              e->rgEnableSmsSamples(curIns);
               MARK_MODIFIED;
 
               // reset macro zoom

@@ -22,6 +22,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
+#include <vector>
 #include "safeReader.h"
 #include "../ta-utils.h"
 
@@ -41,6 +42,8 @@ class SafeWriter {
     bool seek(ssize_t where, int whence);
     size_t tell();
     size_t size();
+    // RG: enfia dados no meio (o ponteiro fica no fim)
+    void insert(size_t where, const std::vector<unsigned char>& what);
 
     int write(const void* what, size_t count);
 

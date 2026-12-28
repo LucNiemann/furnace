@@ -21,6 +21,8 @@
 #include "../ta-log.h"
 #include "../utfutils.h"
 #include "song.h"
+#include "platform/sms.h"
+#include <map>
 
 // this function is so long
 // may as well make it something else
@@ -1877,6 +1879,32 @@ SafeWriter* DivEngine::saveVGM(bool* sysToExport, bool loop, int version, bool p
     }
   }
 
+  // RG: SN76489 com amostras/wavetable no volume. Cada amostra (já com o volume aplicado) vai uma vez só para um bloco de
+  // dados, e a música só manda tocar ("stream"). O bloco é montado no fim e entra aqui, antes dos streams.
+  struct SmsStream {
+    int sys, ch, id, key, vol, pos;
+    unsigned int freq;
+    bool run, wave, loop, noise;
+    size_t fix;
+  };
+  struct SmsBlock {
+    int sample, vol, first, last;
+    std::vector<unsigned char> data;   // wavetable: a volta pronta
+  };
+  struct SmsFix {
+    size_t at;
+    int key, pos;
+    unsigned int len;
+  };
+  std::vector<SmsStream> smsStreams;
+  std::vector<SmsBlock> smsBlocks;
+  std::vector<SmsFix> smsFixes;
+  std::vector<std::vector<unsigned char>> smsCmds;
+  std::map<std::string,int> smsKeys;
+  size_t smsInsertPos=w->tell();
+  const unsigned char smsBank=0x3e;
+  bool smsForce=false;
+
   // initialize streams
   int streamID=0;
   if (!directStream) {
@@ -1998,6 +2026,39 @@ SafeWriter* DivEngine::saveVGM(bool* sysToExport, bool loop, int version, bool p
             streamID++;
           }
           break;
+        case DIV_SYSTEM_SMS: {
+          DivPlatformSMS* sms=(DivPlatformSMS*)disCont[i].dispatch;
+          if (!sms->rgDacEnabled()) break;
+          for (int j=0; j<5; j++) {   // os 4 canais e o reset do ruído
+            w->writeC(0x90);
+            w->writeC(streamID);
+            w->writeC(isSecond[i]?0x80:0x00);
+            w->writeC(0);
+            w->writeC((j==4)?0xe0:(0x90|(j<<5)));
+            w->writeC(0x91);
+            w->writeC(streamID);
+            w->writeC(smsBank);
+            w->writeC(1);
+            w->writeC(0);
+            SmsStream st;
+            st.sys=i;
+            st.ch=j;
+            st.id=streamID;
+            st.key=-1;
+            st.vol=0;
+            st.pos=0;
+            st.freq=0;
+            st.run=false;
+            st.wave=false;
+            st.loop=false;
+            st.noise=(j==4);
+            st.fix=0;
+            smsStreams.push_back(st);
+            loopSample[streamID]=-1;
+            streamID++;
+          }
+          break;
+        }
         default:
           break;
       }
@@ -2005,6 +2066,7 @@ SafeWriter* DivEngine::saveVGM(bool* sysToExport, bool loop, int version, bool p
   }
 
   // write song data
+  std::map<int,DivSmsDacState> smsNoiseState;
   playSub(false);
   size_t tickCount=0;
   bool writeLoop=false;
@@ -2079,6 +2141,7 @@ SafeWriter* DivEngine::saveVGM(bool* sysToExport, bool loop, int version, bool p
           w->writeC(i);
           loopSample[i]=-1;
         }
+        for (SmsStream& i: smsStreams) i.run=false;
       }
 
       if (!playing) {
@@ -2090,6 +2153,7 @@ SafeWriter* DivEngine::saveVGM(bool* sysToExport, bool loop, int version, bool p
       if (prevOrder!=ord) {
         logI("registering order change %d on %d",prevOrder, prevRow);
         ord=prevOrder;
+        smsForce=true;   // a volta da música pode cair aqui: o que está soando é mandado de novo
 
         if (patternHints) {
           w->writeC(0x67);
@@ -2188,13 +2252,156 @@ SafeWriter* DivEngine::saveVGM(bool* sysToExport, bool loop, int version, bool p
     // RG: os timers do SAA1099 novo (SAM Coupé) mexem no envelope durante o tique
     if (!directStream) {
       for (int i=0; i<song.systemLen; i++) {
-        // e o SN76489 com amostras/wavetable no volume (o sms.cpp não devolve nada sem a opção)
-        if ((song.system[i]!=DIV_SYSTEM_SAA1099_NEW && song.system[i]!=DIV_SYSTEM_SMS) || !willExport[i]) continue;
+        if (song.system[i]!=DIV_SYSTEM_SAA1099_NEW || !willExport[i]) continue;
         disCont[i].dispatch->fillStream(delayedWrites[i],44100,totalWait);
         for (DivDelayedWrite& j: delayedWrites[i]) {
           sortedWrites.push_back(std::pair<int,DivDelayedWrite>(i,j));
         }
         delayedWrites[i].clear();
+      }
+    }
+
+    // RG: SN76489 pelo volume
+    if (!smsStreams.empty()) {
+      int smsOrder=0x40000000;
+      smsCmds.clear();
+      auto addCmd=[&](int time, int order, const std::vector<unsigned char>& cmd) {
+        sortedWrites.push_back(std::pair<int,DivDelayedWrite>(-1,DivDelayedWrite(time,order,0,smsCmds.size())));
+        smsCmds.push_back(cmd);
+      };
+      // 0x93: o endereço e o tamanho certos entram no fim, quando se sabe o que cada bloco usa
+      auto addStart=[&](SmsStream& s, int time, int pos, unsigned int count, bool looped) {
+        std::vector<unsigned char> c={0x93,(unsigned char)s.id,0,0,0,0,(unsigned char)(looped?0x81:0x01),0,0,0,0};
+        for (int b=0; b<4; b++) {
+          c[2+b]=(s.key>>(b*8))&0xff;
+          c[7+b]=(count>>(b*8))&0xff;
+        }
+        // guardado para virar SmsFix na hora de escrever
+        c.push_back(pos&0xff);
+        c.push_back((pos>>8)&0xff);
+        c.push_back((pos>>16)&0xff);
+        c.push_back((pos>>24)&0xff);
+        addCmd(time,smsOrder++,c);
+      };
+      for (SmsStream& s: smsStreams) {
+        DivPlatformSMS* sms=(DivPlatformSMS*)disCont[s.sys].dispatch;
+        if (s.noise) {
+          DivSmsDacState& n=smsNoiseState[s.sys];
+          if (n.on && (!s.run || smsForce)) {
+            std::string k=sms->rgDacIsNcr()?"n":"r";
+            if (smsKeys.find(k)==smsKeys.end()) {
+              SmsBlock b;
+              b.sample=-1;
+              b.vol=0;
+              b.first=0;
+              b.last=4;
+              // 22 00 escreve E2 e 02: o mesmo valor duas vezes
+              if (sms->rgDacIsNcr()) {
+                b.data={0x22,0x00,0x66,0x00};
+              } else {
+                b.data={0x22,0x00,0x22,0x00};
+              }
+              smsKeys[k]=smsBlocks.size();
+              smsBlocks.push_back(b);
+            }
+            s.key=smsKeys[k];
+            unsigned int f=(unsigned int)(sms->rgDacNoiseRate()+0.5);
+            if (f!=s.freq) {
+              addCmd(0,smsOrder++,{0x92,(unsigned char)s.id,(unsigned char)f,(unsigned char)(f>>8),(unsigned char)(f>>16),(unsigned char)(f>>24)});
+              s.freq=f;
+            }
+            addStart(s,0,0,2,true);
+            s.run=true;
+          } else if (!n.on && s.run) {
+            addCmd(0,-1,{0x94,(unsigned char)s.id});
+            s.run=false;
+          }
+          continue;
+        }
+        DivSmsDacState st;
+        sms->rgDacState(s.ch,st);
+        if (s.ch==3) {
+          smsNoiseState[s.sys].on=st.on;
+        }
+        if (!st.on) {
+          if (s.run) {
+            addCmd(0,-1,{0x94,(unsigned char)s.id});
+            addCmd(0,0,{(unsigned char)(isSecond[s.sys]?0x30:0x50),(unsigned char)(0x9f|(s.ch<<5))});
+            s.run=false;
+          }
+          continue;
+        }
+        // que bloco é este
+        std::string k;
+        if (st.wave) {
+          k="w";
+          for (int j=0; j<32; j++) k+=(char)('A'+15-DivPlatformSMS::rgDacLevel(st.out[j]*17,st.vol));
+        } else {
+          k=fmt::sprintf("s%d.%d",st.sample,st.vol);
+        }
+        std::map<std::string,int>::iterator it=smsKeys.find(k);
+        int key=0;
+        if (it==smsKeys.end()) {
+          SmsBlock b;
+          b.sample=st.wave?-1:st.sample;
+          b.vol=st.vol;
+          b.first=st.wave?0:INT_MAX;
+          b.last=0;
+          if (st.wave) {
+            // várias voltas seguidas: ao emendar, os players perdem uma fração de passo
+            for (int j=0; j<32*17; j++) b.data.push_back(k[1+(j&31)]-'A');
+            b.last=b.data.size();
+          }
+          key=smsBlocks.size();
+          smsKeys[k]=key;
+          smsBlocks.push_back(b);
+        } else {
+          key=it->second;
+        }
+        unsigned int freq=(unsigned int)MAX(1.0,st.rate+0.5);
+        if (!s.run) addCmd(0,-1,{0x94,(unsigned char)s.id});
+        if (freq!=s.freq) {
+          addCmd(0,smsOrder++,{0x92,(unsigned char)s.id,(unsigned char)freq,(unsigned char)(freq>>8),(unsigned char)(freq>>16),(unsigned char)(freq>>24)});
+          s.freq=freq;
+        }
+        bool start=(!s.run || smsForce || st.restart || key!=s.key || s.wave!=st.wave);
+        s.key=key;
+        s.wave=st.wave;
+        if (st.wave) {
+          if (start) addStart(s,0,st.pos&31,32*16,true);
+          s.run=true;
+          continue;
+        }
+        DivSample* smp=getSample(st.sample);
+        SmsBlock& b=smsBlocks[key];
+        bool looped=smp->isLoopable() && smp->loopEnd>smp->loopStart;
+        int end=looped?smp->loopEnd:(int)smp->samples;
+        if (st.pos<b.first) b.first=st.pos;
+        if (start) {
+          s.loop=(looped && st.pos==smp->loopStart);
+          if (looped) {
+            addStart(s,0,st.pos,MAX(1,end-st.pos),s.loop);
+          } else {
+            addStart(s,0,st.pos,MAX(1,end-st.pos+1),false);   // e o silêncio depois da última
+          }
+          s.run=true;
+        }
+        double left=((double)(end-st.pos)-st.frac/44100.0)*44100.0/st.rate;
+        if (looped && !s.loop && left<totalWait) {
+          // chegou ao fim do laço dentro deste tique
+          addStart(s,MAX(0,(int)left),smp->loopStart,smp->loopEnd-smp->loopStart,true);
+          s.loop=true;
+        }
+        if (s.loop) {
+          b.first=MIN(b.first,smp->loopStart);
+          b.last=MAX(b.last,smp->loopEnd);
+        } else {
+          b.last=MAX(b.last,MIN(end+1,(int)(st.pos+st.rate*totalWait/44100.0)+3));
+        }
+      }
+      smsForce=false;
+      for (int i=0; i<song.systemLen; i++) {
+        if (song.system[i]==DIV_SYSTEM_SMS && willExport[i]) ((DivPlatformSMS*)disCont[i].dispatch)->rgDacSkip(44100,totalWait);
       }
     }
 
@@ -2240,6 +2447,22 @@ SafeWriter* DivEngine::saveVGM(bool* sysToExport, bool loop, int version, bool p
           lastOne=i.second.time;
         }
         // write write
+        if (i.first<0) {   // RG: comando pronto
+          std::vector<unsigned char>& c=smsCmds[i.second.write.val];
+          if (c[0]==0x93) {
+            SmsFix fix;
+            fix.at=w->tell()+2;
+            fix.key=c[2]|(c[3]<<8)|(c[4]<<16)|(c[5]<<24);
+            fix.pos=c[11]|(c[12]<<8)|(c[13]<<16)|(c[14]<<24);
+            fix.len=c[7]|(c[8]<<8)|(c[9]<<16)|((unsigned int)c[10]<<24);
+            smsFixes.push_back(fix);
+            w->write(c.data(),11);
+          } else {
+            w->write(c.data(),c.size());
+          }
+          writeCount++;
+          continue;
+        }
         performVGMWrite(w,song.system[i.first],i.second.write,streamIDs[i.first],loopTimer,loopFreq,loopSample,sampleDir,isSecond[i.first],pendingFreq,playingSample,setPos,sampleOff8,sampleLen8,bankOffset[i.first],directStream,sampleStoppable,dpcm07,writeNES,correctedRate);
         writeCount++;
       }
@@ -2279,6 +2502,40 @@ SafeWriter* DivEngine::saveVGM(bool* sysToExport, bool loop, int version, bool p
 
   for (int i=0; i<song.systemLen; i++) {
     disCont[i].dispatch->toggleRegisterDump(false);
+  }
+
+  // RG: monta o bloco das amostras do SN76489 e acerta os endereços
+  if (!smsFixes.empty()) {
+    std::vector<unsigned char> bank;
+    std::vector<int> where;
+    for (SmsBlock& b: smsBlocks) {
+      if (b.sample<0) {
+        where.push_back(bank.size());
+        bank.insert(bank.end(),b.data.begin(),b.data.end());
+        continue;
+      }
+      DivSample* smp=getSample(b.sample);
+      if (b.first>b.last) b.first=b.last;
+      where.push_back((int)bank.size()-b.first);
+      for (int i=b.first; i<b.last; i++) {
+        unsigned char amp=(i<(int)smp->samples && smp->data8!=NULL)?(((unsigned char)smp->data8[i])^0x80):0;
+        bank.push_back(15-DivPlatformSMS::rgDacLevel(amp,b.vol));
+      }
+    }
+    for (SmsFix& i: smsFixes) {
+      SmsBlock& b=smsBlocks[i.key];
+      unsigned int count=i.len;
+      if (b.sample>=0 && (int)count>b.last-i.pos) count=MAX(0,b.last-i.pos);
+      w->seek(i.at,SEEK_SET);
+      w->writeI(where[i.key]+i.pos);
+      w->seek(i.at+5,SEEK_SET);
+      w->writeI(count);
+    }
+    std::vector<unsigned char> block={0x67,0x66,smsBank,(unsigned char)bank.size(),(unsigned char)(bank.size()>>8),(unsigned char)(bank.size()>>16),(unsigned char)(bank.size()>>24)};
+    block.insert(block.end(),bank.begin(),bank.end());
+    w->insert(smsInsertPos,block);
+    for (size_t& i: tickPos) i+=block.size();
+    if (loopPos!=-1) loopPos+=block.size();
   }
 
   // write GD3 tag

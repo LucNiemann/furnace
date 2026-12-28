@@ -98,6 +98,17 @@ void initSystemPresetsGameConsoles(std::vector<FurnaceGUISysCategory>& sysCatego
       CH(DIV_SYSTEM_SMS, 1.0f, 0, "")
     }
   );
+    SUB_ENTRY( // Registro Gamer
+      _("Sega Master System (samples and wavetables on all channels)"), {
+        CH(DIV_SYSTEM_SMS, 1.0f, 0, "rgDac=true")
+      }
+    );
+    SUB_ENTRY( // Registro Gamer
+      _("Sega Master System (samples and wavetables, with FM expansion)"), {
+        CH(DIV_SYSTEM_SMS, 1.0f, 0, "rgDac=true"),
+        CH(DIV_SYSTEM_OPLL, 1.0f, 0, "")
+      }
+    );
     SUB_ENTRY(
       _("Sega Master System (with FM expansion)"), {
         CH(DIV_SYSTEM_SMS, 1.0f, 0, ""),
@@ -115,6 +126,14 @@ void initSystemPresetsGameConsoles(std::vector<FurnaceGUISysCategory>& sysCatego
       CH(DIV_SYSTEM_SMS, 1.0f, 0, "chipType=3")
     }
   );
+    SUB_ENTRY( // Registro Gamer
+      _("Sega Game Gear (samples and wavetables on all channels)"), {
+        CH(DIV_SYSTEM_SMS, 1.0f, 0,
+          "chipType=3\n"
+          "rgDac=true"
+        )
+      }
+    );
   ENTRY(
     _("Game Boy"), {
       CH(DIV_SYSTEM_GB, 1.0f, 0, "")

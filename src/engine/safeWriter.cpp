@@ -43,6 +43,17 @@ void SafeWriter::checkSize(size_t amount) {
   }
 }
 
+void SafeWriter::insert(size_t where, const std::vector<unsigned char>& what) {
+  if (what.empty() || where>len) return;
+  size_t tail=len-where;
+  curSeek=len;
+  checkSize(what.size());
+  memmove(buf+where+what.size(),buf+where,tail);
+  memcpy(buf+where,what.data(),what.size());
+  len+=what.size();
+  curSeek=len;
+}
+
 bool SafeWriter::seek(ssize_t where, int whence) {
   ssize_t supposed;
   switch (whence) {

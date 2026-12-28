@@ -359,6 +359,12 @@ DivInstrumentType DivEngine::getPreferInsSecondType(int chan) {
   if (chan<0 || chan>song.chans) return DIV_INS_NULL;
   if (song.dispatchChanOfChan[chan]<0) return DIV_INS_NULL;
 
+  // RG: o SN76489 só toca amostra com a opção ligada; sem ela, a nota iria para um canal que não a toca
+  if (song.chanDef[chan].insType[1]==DIV_INS_AMIGA) {
+    int sys=song.dispatchOfChan[chan];
+    if (sys>=0 && sys<song.systemLen && song.system[sys]==DIV_SYSTEM_SMS && !song.systemFlags[sys].getBool("rgDac",false)) return DIV_INS_NULL;
+  }
+
   return song.chanDef[chan].insType[1];
 }
 
