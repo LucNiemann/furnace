@@ -1466,7 +1466,73 @@ SafeWriter* DivEngine::saveVGM(bool* sysToExport, bool loop, int version, bool p
   }
   if (version>=0x160) { // global volume
     double abnormalVol=song.masterVol*(double)chipVolSum/(256.0*MAX(1,chipAccounting));
+    // RG: Mega Drive (só YM2612 e SN76489): os players baseados no libvgm somam o volume dos chips e dobram ou cortam pela
+    // metade até ficar perto de 1. Sem descontar isso, o VGM saía até 5 dB mais baixo (ou mais alto) do que se ouve aqui
+    if (version>=0x170 && rgVolSN<4.0) {
+      int total=0;
+      bool onlyMD=!chipVol.empty();
+      bool two[2]={false,false};
+      for (unsigned int& i: chipVol) {
+        if (i&0x100) two[(i&0x7f)?1:0]=true;
+      }
+      for (unsigned int& i: chipVol) {
+        int id=i&0x7f;
+        if (id!=0 && id!=2) {
+          onlyMD=false;
+          break;
+        }
+        total+=(((id==0)?0x80:0x100)>>(two[id?1:0]?1:0))*(int)((i>>16)&0x7fff)/256;
+      }
+      if (onlyMD && total>0) {
+        double norm=1.0;
+        while (total<=0x180) {
+          norm*=2.0;
+          total*=2;
+        }
+        while (total>0x300) {
+          norm*=0.5;
+          total/=2;
+        }
+        abnormalVol=1.25*song.masterVol/norm;
+      }
+    }
     int calcVolume=32.0*(log(abnormalVol)/log(2.0));
+    // RG: Mega Drive (um YM2612, com ou sem um SN76489): o volume geral refaz ao contrário a conta do libvgm, para o VGM
+    // tocar no mesmo volume do projeto. O libvgm soma os chips e dobra/divide o conjunto por 2 até caber numa faixa.
+    if (version>=0x170) {
+      int rgYM=-1, rgSN=-1;
+      bool rgOnly=true;
+      for (int i=0; i<song.systemLen; i++) {
+        if (!willExport[i]) continue;
+        switch (song.system[i]) {
+          case DIV_SYSTEM_YM2612: case DIV_SYSTEM_YM2612_EXT: case DIV_SYSTEM_YM2612_CSM:
+          case DIV_SYSTEM_YM2612_DUALPCM: case DIV_SYSTEM_YM2612_DUALPCM_EXT:
+          case DIV_SYSTEM_YM2612_XGM: case DIV_SYSTEM_YM2612_XGM_EXT:
+            if (rgYM>=0) rgOnly=false;
+            rgYM=i;
+            break;
+          case DIV_SYSTEM_SMS:
+            if (rgSN>=0) rgOnly=false;
+            rgSN=i;
+            break;
+          default:
+            rgOnly=false;
+            break;
+        }
+      }
+      if (rgOnly && rgYM>=0) {
+        int est=(int)(256.0*fabs(song.systemVol[rgYM])*1.6);
+        if (rgSN>=0) est+=(int)(128.0*fabs(song.systemVol[rgSN])*rgVolSN)/2;
+        double norm=1.0;
+        if (est>0 && est<=0x180) {
+          while (est<=0x180) { norm*=2.0; est*=2; }
+        } else {
+          while (est>0x300) { norm*=0.5; est/=2; }
+        }
+        // 1.25: ganho do YM2612 do Tracker contra o do libvgm (0.5) vezes o 1.6 do CHIP_VOL
+        calcVolume=(int)round(32.0*log2(MAX(0.01,(double)song.masterVol)*1.25/norm));
+      }
+    }
     if (calcVolume<-63) calcVolume=-63;
     if (calcVolume>192) calcVolume=192;
     w->writeC(calcVolume&0xff); // volume
