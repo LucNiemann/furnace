@@ -312,6 +312,10 @@ RGF_EXPORT double rgf_seek(double ms) {
     c.fresh=true;
   }
   for (float i: chanGain) if (i!=1.0f) gainDirty=true;
+  // o salto reinicia os chips e religa os canais: o que estava mudo continua mudo
+  for (int c=0; c<(int)chanMute.size() && c<e->getTotalChannelCount(); c++) {
+    if (chanMute[c] || chanGain[c]!=1.0f) e->muteChannel(c,true);
+  }
   return got*1000.0;
 }
 
