@@ -24,6 +24,7 @@
 // define!!!!!!
 
 #include "gui.h"
+#include "../engine/rgVgmLight.h"
 #ifdef __EMSCRIPTEN__
 #include <emscripten.h>
 // Registro Gamer: devolve o controle ao navegador uma vez por quadro
@@ -2493,7 +2494,7 @@ void FurnaceGUI::openFileDialog(FurnaceGUIFileDialogs type) {
       if (!dirExists(workingDirVGMExport)) workingDirVGMExport=getHomeDir();
       hasOpened=fileDialog->openSave(
         _("Export VGM"),
-        {_("VGM file"), "*.vgm"},
+        {_("VGM file"), vgmExportGz?"*.vgz":"*.vgm"},
         workingDirVGMExport,
         dpiScale,
         (settings.autoFillSave)?shortName:""
@@ -6300,7 +6301,7 @@ bool FurnaceGUI::loop() {
             checkExtension(".raw");
           }
           if (curFileDialog==GUI_FILE_EXPORT_VGM) {
-            checkExtension(".vgm");
+            checkExtension(vgmExportGz?".vgz":".vgm");
           }
           if (curFileDialog==GUI_FILE_EXPORT_S98) {
             checkExtension(".s98");
@@ -6789,6 +6790,7 @@ bool FurnaceGUI::loop() {
             }
             case GUI_FILE_EXPORT_VGM: {
               SafeWriter* w=e->saveVGM(willExport,vgmExportLoop,vgmExportVersion,vgmExportPatternHints,vgmExportDirectStream,vgmExportTrailingTicks,vgmExportDPCM07,vgmExportCorrectedRate);
+              if (w!=NULL && vgmExportGz) w=rgGzip(w);
               if (w!=NULL) {
                 FILE* f=ps_fopen(copyOfName.c_str(),"wb");
                 if (f!=NULL) {
@@ -9840,6 +9842,7 @@ FurnaceGUI::FurnaceGUI():
   vgmExportLoop(true),
   vgmExportPatternHints(false),
   vgmExportDPCM07(false),
+  vgmExportGz(false),
   vgmExportDirectStream(false),
   displayInsTypeList(false),
   portrait(false),

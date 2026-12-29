@@ -276,6 +276,10 @@ void FurnaceGUI::drawExportVGM(bool onWindow) {
     }
     ImGui::EndCombo();
   }
+  ImGui::Checkbox(_("compressed file (.vgz)"),&vgmExportGz);
+  if (ImGui::IsItemHovered()) {
+    ImGui::SetTooltip(_("the same VGM, compressed. most players open it."));
+  }
   ImGui::Checkbox(_("loop"),&vgmExportLoop);
   if (vgmExportLoop && e->song.compatFlags.loopModality==2) {
     ImGui::Text(_("loop trail:"));
@@ -318,7 +322,7 @@ void FurnaceGUI::drawExportVGM(bool onWindow) {
     ImGui::SetTooltip(_(
       "required for DualPCM and MSM6258 export.\n\n"
       "allows for volume/direction changes when playing samples,\n"
-      "at the cost of a massive increase in file size."
+      "at the cost of a larger file."
     ));
   }
   ImGui::Text(_("chips to export:"));

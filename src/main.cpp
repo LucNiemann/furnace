@@ -29,6 +29,7 @@
 #include "ta-log.h"
 #include "fileutils.h"
 #include "engine/engine.h"
+#include "engine/rgVgmLight.h"
 
 #ifdef _WIN32
 #include <windows.h>
@@ -1182,6 +1183,7 @@ int main(int argc, char** argv) {
     }
     if (vgmOutName!="") {
       SafeWriter* w=e.saveVGM(NULL,true,0x171,false,vgmOutDirect);
+      if (w!=NULL && vgmOutName.size()>4 && vgmOutName.substr(vgmOutName.size()-4)==".vgz") w=rgGzip(w);
       if (w!=NULL) {
         FILE* f=ps_fopen(vgmOutName.c_str(),"wb");
         if (f!=NULL) {

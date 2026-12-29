@@ -18,6 +18,7 @@
  */
 
 #include "engine.h"
+#include "rgVgmLight.h"
 #include "../ta-log.h"
 #include "../utfutils.h"
 #include "song.h"
@@ -2703,5 +2704,6 @@ SafeWriter* DivEngine::saveVGM(bool* sysToExport, bool loop, int version, bool p
   delete[] sampleOffSegaPCM;
 
   BUSY_END;
-  return w;
+  // RG: o VGM já sai leve
+  return rgLightenVGM(w);
 }

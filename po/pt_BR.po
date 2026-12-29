@@ -6922,6 +6922,12 @@ msgstr "adicionar um loop"
 msgid "custom"
 msgstr "personalizado"
 
+msgid "compressed file (.vgz)"
+msgstr "arquivo comprimido (.vgz)"
+
+msgid "the same VGM, compressed. most players open it."
+msgstr "o mesmo VGM, comprimido. a maioria dos players abre."
+
 #: src/gui/exportOptions.cpp:179
 msgid "add pattern change hints"
 msgstr "adicionar dicas de mudança de sequência"
@@ -6961,12 +6967,12 @@ msgid ""
 "required for DualPCM and MSM6258 export.\n"
 "\n"
 "allows for volume/direction changes when playing samples,\n"
-"at the cost of a massive increase in file size."
+"at the cost of a larger file."
 msgstr ""
 "requerido para exportação de DualPCM e MSM6258.\n"
 "\n"
 "permite alterações de volume e direção ao reproduzir samples,\n"
-"ao custo de um enorme aumento de tamanho de arquivo."
+"ao custo de um arquivo maior."
 
 #: src/gui/exportOptions.cpp:203
 msgid "chips to export:"
