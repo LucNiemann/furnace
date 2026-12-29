@@ -1625,6 +1625,16 @@ class DivEngine {
     void rgSetOriginalPlayer(bool on);
     // renders n stereo frames; returns false once the song has stopped (FFxx)
     bool rgPlayRender(float* l, float* r, unsigned int n);
+    // RG: como rgPlayRender, mas também entrega a onda de cada canal (n amostras por canal em out, um canal depois do outro),
+    // tirada dos osciloscópios dos chips numa passada só. n: no máximo 8192. ver rgplay.cpp
+    struct RGScope {
+      bool ready;
+      std::vector<unsigned short> pos;
+      std::vector<float> last;
+      std::vector<double> eChip, eOsc, eCross;
+      RGScope(): ready(false) {}
+    };
+    bool rgPlayScope(RGScope& s, float* l, float* r, float* out, unsigned int n);
     // jumps to sec (seconds from the start, loops included) without rendering audio; returns where it landed
     double rgPlaySeek(double sec);
     // length (seconds), loop start (seconds) and whether the song loops

@@ -72,6 +72,8 @@ static double framesDone=0;
 static int idleFrames=0;
 static std::vector<float> tmpL, tmpR;
 
+static DivEngine::RGScope scope;
+
 static DivEngine* newEngine() {
   DivEngine* n=new DivEngine;
   n->setAudio(DIV_AUDIO_DUMMY);
@@ -103,6 +105,7 @@ static void resetGains() {
   int n=(e==NULL)?0:e->getTotalChannelCount();
   chanGain.assign(n,1.0f);
   chanMute.assign(n,false);
+  scope.ready=false;
   framesDone=0;
 }
 
@@ -306,6 +309,7 @@ RGF_EXPORT int rgf_restart() {
 RGF_EXPORT double rgf_seek(double ms) {
   if (e==NULL) return 0;
   double got=e->rgPlaySeek(ms/1000.0);
+  scope.ready=false;
   framesDone=got*sampleRate;
   for (RGCopy& c: copies) {
     c.e->rgPlaySeek(ms/1000.0);
@@ -327,6 +331,43 @@ RGF_EXPORT int rgf_render(float* l, float* r, int n) {
   framesDone+=n;
   mixCopies(l,r,n);
   return ok?1:0;
+}
+
+// osciloscópio de cada canal: toca n quadros (até 8192) e guarda a onda de cada canal em rgf_scope_out (n por canal, um canal
+// depois do outro). devolve quantos canais são. é para uma instância só disso, separada da que faz o som.
+static std::vector<float> scopeOut;
+
+RGF_EXPORT int rgf_scope_render(int n) {
+  if (e==NULL || n<1 || n>8192) return 0;
+  int chans=e->getTotalChannelCount();
+  scopeOut.resize((size_t)chans*n);
+  if ((int)tmpL.size()<n) {
+    tmpL.resize(n);
+    tmpR.resize(n);
+  }
+  e->rgPlayScope(scope,tmpL.data(),tmpR.data(),scopeOut.data(),n);
+  framesDone+=n;
+  return chans;
+}
+
+RGF_EXPORT float* rgf_scope_out() {
+  return scopeOut.data();
+}
+
+// vai para o ponto exato (ms), com as notas já soando
+RGF_EXPORT void rgf_scope_seek(double ms) {
+  if (e==NULL) return;
+  double got=rgf_seek((ms>1000.0)?(ms-1000.0):0.0);
+  int left=(int)((ms-got)*sampleRate/1000.0+0.5);
+  tmpL.resize(1024);
+  tmpR.resize(1024);
+  while (left>0) {
+    int k=MIN(left,1024);
+    e->rgPlayRender(tmpL.data(),tmpR.data(),k);
+    left-=k;
+  }
+  scope.ready=false;
+  framesDone=ms*sampleRate/1000.0;
 }
 
 // times in milliseconds: [total, loop start, loops (0/1)]
