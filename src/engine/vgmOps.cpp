@@ -1522,7 +1522,7 @@ SafeWriter* DivEngine::saveVGM(bool* sysToExport, bool loop, int version, bool p
       }
       if (rgOnly && rgYM>=0) {
         int est=(int)(256.0*fabs(song.systemVol[rgYM])*1.6);
-        if (rgSN>=0) est+=(int)(128.0*fabs(song.systemVol[rgSN])*rgVolSN)/2;
+        if (rgSN>=0) est+=(int)(128.0*fabs(song.systemVol[rgSN])*rgVolSN);
         double norm=1.0;
         if (est>0 && est<=0x180) {
           while (est<=0x180) { norm*=2.0; est*=2; }
