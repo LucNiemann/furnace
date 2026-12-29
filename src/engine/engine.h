@@ -2052,8 +2052,9 @@ class DivEngine {
     void setOrder(unsigned char order);
 
     // update system flags
-    // RG: liga as amostras do SN76489 (rgDac) quando um instrumento de amostra só pode tocar nele. true se ligou
-    bool rgEnableSmsSamples(int ins);
+    // RG: liga as amostras do SN76489 (rgDac) quando um instrumento de amostra só pode tocar nele, ou (Mega Drive e
+    // outros com mais chips) quando a nota dele vai ser escrita num canal do SN76489 (chan). true se ligou
+    bool rgEnableSmsSamples(int ins, int chan=-1);
 
     void updateSysFlags(int system, bool restart, bool render);
 

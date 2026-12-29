@@ -1413,7 +1413,7 @@ void FurnaceGUI::stop() {
 }
 
 void FurnaceGUI::previewNote(int refChan, int note, bool autoNote) {
-  if (e->rgEnableSmsSamples(curIns)) MARK_MODIFIED;
+  if (e->rgEnableSmsSamples(curIns,edit?refChan:-1)) MARK_MODIFIED;
   e->setMidiBaseChan(refChan);
   e->synchronized([this,note]() {
     if (!e->autoNoteOn(-1,curIns,note)) failedNoteOn=true;

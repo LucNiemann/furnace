@@ -571,7 +571,7 @@ void FurnaceGUI::drawPiano() {
                   if (sampleMapWaitingInput) {
                     alterSampleMap(1,note);
                   } else {
-                    if (e->rgEnableSmsSamples(curIns)) MARK_MODIFIED;
+                    if (e->rgEnableSmsSamples(curIns,(edit && curWindow!=GUI_WINDOW_INS_LIST && curWindow!=GUI_WINDOW_INS_EDIT)?cursor.xCoarse:-1)) MARK_MODIFIED;
                     e->synchronized([this,note]() {
                       if (!e->autoNoteOn(-1,curIns,note)) failedNoteOn=true;
                       for (int mi=0; mi<7; mi++) {

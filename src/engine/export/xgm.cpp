@@ -114,6 +114,7 @@ void DivExportXGM::run() {
       four=isFour;
     } else if (sysSN<0 && s==DIV_SYSTEM_SMS) {
       sysSN=i;
+      if (e->song.systemFlags[i].getBool("rgDac",false)) logAppend("WARNING: samples and wavetables on the PSG are not possible in this format; they will be silent (use VGM)");
     } else {
       logAppendf("WARNING: chip %d (%s) is not part of the Mega Drive; ignored",i,e->getSystemName(s));
     }

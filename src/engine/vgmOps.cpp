@@ -570,6 +570,8 @@ void DivEngine::performVGMWrite(SafeWriter* w, DivSystem sys, DivRegWrite& write
 
 SafeWriter* DivEngine::saveVGM(bool* sysToExport, bool loop, int version, bool patternHints, bool directStream, int trailingTicks, bool dpcm07, int correctedRate) {
   // Registro Gamer: os 4 canais de PCM do sistema XGM saem já somados no DAC (o VGM só tem um)
+  // RG: o modo direto que o XGM exige não vale para o SN76489 com amostras, que continua saindo em streams (bem menor)
+  bool rgSmsStream=!directStream;
   for (int i=0; i<song.systemLen; i++) {
     if ((song.system[i]==DIV_SYSTEM_YM2612_XGM || song.system[i]==DIV_SYSTEM_YM2612_XGM_EXT) && (sysToExport==NULL || sysToExport[i])) directStream=true;
   }
@@ -1907,9 +1909,10 @@ SafeWriter* DivEngine::saveVGM(bool* sysToExport, bool loop, int version, bool p
 
   // initialize streams
   int streamID=0;
-  if (!directStream) {
+  if (!directStream || rgSmsStream) {
     for (int i=0; i<song.systemLen; i++) {
       if (!willExport[i]) continue;
+      if (directStream && song.system[i]!=DIV_SYSTEM_SMS) continue;
       streamIDs[i]=streamID;
       switch (song.system[i]) {
         case DIV_SYSTEM_YM2612:
@@ -2135,7 +2138,7 @@ SafeWriter* DivEngine::saveVGM(bool* sysToExport, bool loop, int version, bool p
         break;
       }
       // stop all streams
-      if (!directStream) {
+      if (!directStream || rgSmsStream) {
         for (int i=0; i<streamID; i++) {
           w->writeC(0x94);
           w->writeC(i);
@@ -2409,6 +2412,7 @@ SafeWriter* DivEngine::saveVGM(bool* sysToExport, bool loop, int version, bool p
     if (directStream) {
       // render stream of all chips
       for (int i=0; i<song.systemLen; i++) {
+        if (song.system[i]==DIV_SYSTEM_SMS && !smsStreams.empty()) continue;   // RG: já foi em streams
         disCont[i].dispatch->fillStream(delayedWrites[i],44100,totalWait);
         for (DivDelayedWrite& j: delayedWrites[i]) {
           sortedWrites.push_back(std::pair<int,DivDelayedWrite>(i,j));

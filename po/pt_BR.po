@@ -24622,3 +24622,81 @@ msgstr "Sega Master System (amostras e wavetables, com expansão FM)"
 
 msgid "Sega Game Gear (samples and wavetables on all channels)"
 msgstr "Sega Game Gear (amostras e wavetables nos 4 canais)"
+
+msgid "Sega Genesis (XGM2: 3 PCM channels)"
+msgstr "Sega Mega Drive (XGM2: 3 canais PCM)"
+
+msgid "Sega Genesis (XGM2: 3 PCM channels, extended channel 3)"
+msgstr "Sega Mega Drive (XGM2: 3 canais PCM, canal 3 estendido)"
+
+msgid "Sega Genesis (with Sega CD, DualPCM)"
+msgstr "Sega Mega Drive (com Mega CD, DualPCM)"
+
+msgid "Sega Genesis (with Sega CD, DualPCM, extended channel 3 and CSM)"
+msgstr "Sega Mega Drive (com Mega CD, DualPCM, canal 3 estendido e CSM)"
+
+msgid "Sega Genesis (with Sega CD, XGM: 4 PCM channels)"
+msgstr "Sega Mega Drive (com Mega CD, XGM: 4 canais PCM)"
+
+msgid "Sega Genesis (with Sega CD, XGM: 4 PCM channels, extended channel 3 and CSM)"
+msgstr "Sega Mega Drive (com Mega CD, XGM: 4 canais PCM, canal 3 estendido e CSM)"
+
+msgid "Sega Genesis (with Sega CD, XGM2: 3 PCM channels)"
+msgstr "Sega Mega Drive (com Mega CD, XGM2: 3 canais PCM)"
+
+msgid "Sega Genesis (with Sega CD, XGM2: 3 PCM channels, extended channel 3)"
+msgstr "Sega Mega Drive (com Mega CD, XGM2: 3 canais PCM, canal 3 estendido)"
+
+msgid "Sega Genesis (samples and wavetables on the PSG)"
+msgstr "Sega Mega Drive (amostras e wavetables no PSG)"
+
+msgid "Sega Genesis (samples and wavetables on the PSG, extended channel 3)"
+msgstr "Sega Mega Drive (amostras e wavetables no PSG, canal 3 estendido)"
+
+msgid "Sega Genesis (samples and wavetables on the PSG, extended channel 3 and CSM)"
+msgstr "Sega Mega Drive (amostras e wavetables no PSG, canal 3 estendido e CSM)"
+
+msgid "Sega Genesis (samples and wavetables on the PSG, DualPCM)"
+msgstr "Sega Mega Drive (amostras e wavetables no PSG, DualPCM)"
+
+msgid "Sega Genesis (samples and wavetables on the PSG, DualPCM, extended channel 3 and CSM)"
+msgstr "Sega Mega Drive (amostras e wavetables no PSG, DualPCM, canal 3 estendido e CSM)"
+
+msgid "Sega Genesis (samples and wavetables on the PSG, XGM: 4 PCM channels)"
+msgstr "Sega Mega Drive (amostras e wavetables no PSG, XGM: 4 canais PCM)"
+
+msgid "Sega Genesis (samples and wavetables on the PSG, XGM: 4 PCM channels, extended channel 3 and CSM)"
+msgstr "Sega Mega Drive (amostras e wavetables no PSG, XGM: 4 canais PCM, canal 3 estendido e CSM)"
+
+msgid "Sega Genesis (samples and wavetables on the PSG, XGM2: 3 PCM channels)"
+msgstr "Sega Mega Drive (amostras e wavetables no PSG, XGM2: 3 canais PCM)"
+
+msgid "Sega Genesis (samples and wavetables on the PSG, XGM2: 3 PCM channels, extended channel 3)"
+msgstr "Sega Mega Drive (amostras e wavetables no PSG, XGM2: 3 canais PCM, canal 3 estendido)"
+
+msgid "Sega Genesis (with Sega CD, samples and wavetables on the PSG)"
+msgstr "Sega Mega Drive (com Mega CD, amostras e wavetables no PSG)"
+
+msgid "Sega Genesis (with Sega CD, samples and wavetables on the PSG, extended channel 3)"
+msgstr "Sega Mega Drive (com Mega CD, amostras e wavetables no PSG, canal 3 estendido)"
+
+msgid "Sega Genesis (with Sega CD, samples and wavetables on the PSG, extended channel 3 and CSM)"
+msgstr "Sega Mega Drive (com Mega CD, amostras e wavetables no PSG, canal 3 estendido e CSM)"
+
+msgid "Sega Genesis (with Sega CD, samples and wavetables on the PSG, DualPCM)"
+msgstr "Sega Mega Drive (com Mega CD, amostras e wavetables no PSG, DualPCM)"
+
+msgid "Sega Genesis (with Sega CD, samples and wavetables on the PSG, DualPCM, extended channel 3 and CSM)"
+msgstr "Sega Mega Drive (com Mega CD, amostras e wavetables no PSG, DualPCM, canal 3 estendido e CSM)"
+
+msgid "Sega Genesis (with Sega CD, samples and wavetables on the PSG, XGM: 4 PCM channels)"
+msgstr "Sega Mega Drive (com Mega CD, amostras e wavetables no PSG, XGM: 4 canais PCM)"
+
+msgid "Sega Genesis (with Sega CD, samples and wavetables on the PSG, XGM: 4 PCM channels, extended channel 3 and CSM)"
+msgstr "Sega Mega Drive (com Mega CD, amostras e wavetables no PSG, XGM: 4 canais PCM, canal 3 estendido e CSM)"
+
+msgid "Sega Genesis (with Sega CD, samples and wavetables on the PSG, XGM2: 3 PCM channels)"
+msgstr "Sega Mega Drive (com Mega CD, amostras e wavetables no PSG, XGM2: 3 canais PCM)"
+
+msgid "Sega Genesis (with Sega CD, samples and wavetables on the PSG, XGM2: 3 PCM channels, extended channel 3)"
+msgstr "Sega Mega Drive (com Mega CD, amostras e wavetables no PSG, XGM2: 3 canais PCM, canal 3 estendido)"

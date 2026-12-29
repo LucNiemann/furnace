@@ -4108,10 +4108,24 @@ void DivEngine::setOrder(unsigned char order) {
   BUSY_END;
 }
 
-bool DivEngine::rgEnableSmsSamples(int ins) {
+bool DivEngine::rgEnableSmsSamples(int ins, int chan) {
   if (ins<0 || ins>=song.insLen) return false;
   DivInstrument* i=song.ins[ins];
   if (i->type!=DIV_INS_AMIGA && !(i->type==DIV_INS_STD && i->amiga.useSample)) return false;
+  auto liga=[this](int j) {
+    lockSave([this,j]() {
+      song.systemFlags[j].set("rgDac",true);
+    });
+    updateSysFlags(j,false,true);
+  };
+  // a nota vai ser escrita neste canal: liga só o chip dele, mesmo que outro também toque amostras
+  if (chan>=0 && chan<song.chans && song.dispatchChanOfChan[chan]>=0) {
+    int j=song.dispatchOfChan[chan];
+    if (j>=0 && j<song.systemLen && song.system[j]==DIV_SYSTEM_SMS && !song.systemFlags[j].getBool("rgDac",false)) {
+      liga(j);
+      return true;
+    }
+  }
   bool has=false;
   for (int j=0; j<song.systemLen; j++) {
     if (song.system[j]!=DIV_SYSTEM_SMS) continue;
@@ -4125,10 +4139,7 @@ bool DivEngine::rgEnableSmsSamples(int ins) {
   }
   for (int j=0; j<song.systemLen; j++) {
     if (song.system[j]!=DIV_SYSTEM_SMS) continue;
-    lockSave([this,j]() {
-      song.systemFlags[j].set("rgDac",true);
-    });
-    updateSysFlags(j,false,true);
+    liga(j);
   }
   return true;
 }
