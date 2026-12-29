@@ -24,61 +24,61 @@ void initSystemPresetsGameConsoles(std::vector<FurnaceGUISysCategory>& sysCatego
   ENTRY(
     _("Sega Genesis"), {
       CH(DIV_SYSTEM_YM2612, 1.0f, 0, ""),
-      CH(DIV_SYSTEM_SMS, 0.5f, 0, "")
+      CH(DIV_SYSTEM_SMS, 0.68f, 0, "")
     }
   );
     SUB_ENTRY(
       _("Sega Genesis (extended channel 3)"), {
         CH(DIV_SYSTEM_YM2612_EXT, 1.0f, 0, ""),
-        CH(DIV_SYSTEM_SMS, 0.5f, 0, "")
+        CH(DIV_SYSTEM_SMS, 0.68f, 0, "")
       }
     );
     SUB_ENTRY(
       _("Sega Genesis (CSM)"), {
         CH(DIV_SYSTEM_YM2612_CSM, 1.0f, 0, ""),
-        CH(DIV_SYSTEM_SMS, 0.5f, 0, "")
+        CH(DIV_SYSTEM_SMS, 0.68f, 0, "")
       }
     );
     SUB_ENTRY(
       _("Sega Genesis (DualPCM)"), {
         CH(DIV_SYSTEM_YM2612_DUALPCM, 1.0f, 0, ""),
-        CH(DIV_SYSTEM_SMS, 0.5f, 0, "")
+        CH(DIV_SYSTEM_SMS, 0.68f, 0, "")
       }
     );
     SUB_ENTRY(
       _("Sega Genesis (DualPCM, extended channel 3)"), {
         CH(DIV_SYSTEM_YM2612_DUALPCM_EXT, 1.0f, 0, ""),
-        CH(DIV_SYSTEM_SMS, 0.5f, 0, "")
+        CH(DIV_SYSTEM_SMS, 0.68f, 0, "")
       }
     );
     SUB_ENTRY( // Registro Gamer
       _("Sega Genesis (XGM: 4 PCM channels)"), {
         CH(DIV_SYSTEM_YM2612_XGM, 1.0f, 0, ""),
-        CH(DIV_SYSTEM_SMS, 0.5f, 0, "")
+        CH(DIV_SYSTEM_SMS, 0.68f, 0, "")
       }
     );
     SUB_ENTRY( // Registro Gamer
       _("Sega Genesis (XGM: 4 PCM channels, extended channel 3)"), {
         CH(DIV_SYSTEM_YM2612_XGM_EXT, 1.0f, 0, ""),
-        CH(DIV_SYSTEM_SMS, 0.5f, 0, "")
+        CH(DIV_SYSTEM_SMS, 0.68f, 0, "")
       }
     );
     SUB_ENTRY( // Registro Gamer
       _("Sega Genesis (XGM2: 3 PCM channels)"), {
         CH(DIV_SYSTEM_YM2612_XGM, 1.0f, 0, "xgm2=true"),
-        CH(DIV_SYSTEM_SMS, 0.5f, 0, "")
+        CH(DIV_SYSTEM_SMS, 0.68f, 0, "")
       }
     );
     SUB_ENTRY( // Registro Gamer
       _("Sega Genesis (XGM2: 3 PCM channels, extended channel 3)"), {
         CH(DIV_SYSTEM_YM2612_XGM_EXT, 1.0f, 0, "xgm2=true"),
-        CH(DIV_SYSTEM_SMS, 0.5f, 0, "")
+        CH(DIV_SYSTEM_SMS, 0.68f, 0, "")
       }
     );
     SUB_ENTRY(
       _("Sega Genesis (with Sega CD)"), {
         CH(DIV_SYSTEM_YM2612, 1.0f, 0, ""),
-        CH(DIV_SYSTEM_SMS, 0.5f, 0, ""),
+        CH(DIV_SYSTEM_SMS, 0.68f, 0, ""),
         CH(DIV_SYSTEM_RF5C68, 1.0f, 0,
           "clockSel=2\n"
           "chipType=1\n"
@@ -88,7 +88,7 @@ void initSystemPresetsGameConsoles(std::vector<FurnaceGUISysCategory>& sysCatego
     SUB_ENTRY(
       _("Sega Genesis (extended channel 3 with Sega CD)"), {
         CH(DIV_SYSTEM_YM2612_EXT, 1.0f, 0, ""),
-        CH(DIV_SYSTEM_SMS, 0.5f, 0, ""),
+        CH(DIV_SYSTEM_SMS, 0.68f, 0, ""),
         CH(DIV_SYSTEM_RF5C68, 1.0f, 0,
           "clockSel=2\n"
           "chipType=1\n"
@@ -98,7 +98,7 @@ void initSystemPresetsGameConsoles(std::vector<FurnaceGUISysCategory>& sysCatego
     SUB_ENTRY(
       _("Sega Genesis (CSM with Sega CD)"), {
         CH(DIV_SYSTEM_YM2612_CSM, 1.0f, 0, ""),
-        CH(DIV_SYSTEM_SMS, 0.5f, 0, ""),
+        CH(DIV_SYSTEM_SMS, 0.68f, 0, ""),
         CH(DIV_SYSTEM_RF5C68, 1.0f, 0,
           "clockSel=2\n"
           "chipType=1\n"
@@ -108,7 +108,7 @@ void initSystemPresetsGameConsoles(std::vector<FurnaceGUISysCategory>& sysCatego
     SUB_ENTRY( // Registro Gamer
       _("Sega Genesis (with Sega CD, DualPCM)"), {
         CH(DIV_SYSTEM_YM2612_DUALPCM, 1.0f, 0, ""),
-        CH(DIV_SYSTEM_SMS, 0.5f, 0, ""),
+        CH(DIV_SYSTEM_SMS, 0.68f, 0, ""),
         CH(DIV_SYSTEM_RF5C68, 1.0f, 0,
           "clockSel=2\n"
           "chipType=1\n"
@@ -118,7 +118,7 @@ void initSystemPresetsGameConsoles(std::vector<FurnaceGUISysCategory>& sysCatego
     SUB_ENTRY( // Registro Gamer
       _("Sega Genesis (with Sega CD, DualPCM, extended channel 3 and CSM)"), {
         CH(DIV_SYSTEM_YM2612_DUALPCM_EXT, 1.0f, 0, ""),
-        CH(DIV_SYSTEM_SMS, 0.5f, 0, ""),
+        CH(DIV_SYSTEM_SMS, 0.68f, 0, ""),
         CH(DIV_SYSTEM_RF5C68, 1.0f, 0,
           "clockSel=2\n"
           "chipType=1\n"
@@ -128,7 +128,7 @@ void initSystemPresetsGameConsoles(std::vector<FurnaceGUISysCategory>& sysCatego
     SUB_ENTRY( // Registro Gamer
       _("Sega Genesis (with Sega CD, XGM: 4 PCM channels)"), {
         CH(DIV_SYSTEM_YM2612_XGM, 1.0f, 0, ""),
-        CH(DIV_SYSTEM_SMS, 0.5f, 0, ""),
+        CH(DIV_SYSTEM_SMS, 0.68f, 0, ""),
         CH(DIV_SYSTEM_RF5C68, 1.0f, 0,
           "clockSel=2\n"
           "chipType=1\n"
@@ -138,7 +138,7 @@ void initSystemPresetsGameConsoles(std::vector<FurnaceGUISysCategory>& sysCatego
     SUB_ENTRY( // Registro Gamer
       _("Sega Genesis (with Sega CD, XGM: 4 PCM channels, extended channel 3 and CSM)"), {
         CH(DIV_SYSTEM_YM2612_XGM_EXT, 1.0f, 0, ""),
-        CH(DIV_SYSTEM_SMS, 0.5f, 0, ""),
+        CH(DIV_SYSTEM_SMS, 0.68f, 0, ""),
         CH(DIV_SYSTEM_RF5C68, 1.0f, 0,
           "clockSel=2\n"
           "chipType=1\n"
@@ -148,7 +148,7 @@ void initSystemPresetsGameConsoles(std::vector<FurnaceGUISysCategory>& sysCatego
     SUB_ENTRY( // Registro Gamer
       _("Sega Genesis (with Sega CD, XGM2: 3 PCM channels)"), {
         CH(DIV_SYSTEM_YM2612_XGM, 1.0f, 0, "xgm2=true"),
-        CH(DIV_SYSTEM_SMS, 0.5f, 0, ""),
+        CH(DIV_SYSTEM_SMS, 0.68f, 0, ""),
         CH(DIV_SYSTEM_RF5C68, 1.0f, 0,
           "clockSel=2\n"
           "chipType=1\n"
@@ -158,7 +158,7 @@ void initSystemPresetsGameConsoles(std::vector<FurnaceGUISysCategory>& sysCatego
     SUB_ENTRY( // Registro Gamer
       _("Sega Genesis (with Sega CD, XGM2: 3 PCM channels, extended channel 3)"), {
         CH(DIV_SYSTEM_YM2612_XGM_EXT, 1.0f, 0, "xgm2=true"),
-        CH(DIV_SYSTEM_SMS, 0.5f, 0, ""),
+        CH(DIV_SYSTEM_SMS, 0.68f, 0, ""),
         CH(DIV_SYSTEM_RF5C68, 1.0f, 0,
           "clockSel=2\n"
           "chipType=1\n"
@@ -168,61 +168,61 @@ void initSystemPresetsGameConsoles(std::vector<FurnaceGUISysCategory>& sysCatego
   ENTRY( // Registro Gamer
     _("Sega Genesis (samples and wavetables on the PSG)"), {
       CH(DIV_SYSTEM_YM2612, 1.0f, 0, ""),
-      CH(DIV_SYSTEM_SMS, 0.5f, 0, "rgDac=true")
+      CH(DIV_SYSTEM_SMS, 0.68f, 0, "rgDac=true")
     }
   );
     SUB_ENTRY( // Registro Gamer
       _("Sega Genesis (samples and wavetables on the PSG, extended channel 3)"), {
         CH(DIV_SYSTEM_YM2612_EXT, 1.0f, 0, ""),
-        CH(DIV_SYSTEM_SMS, 0.5f, 0, "rgDac=true")
+        CH(DIV_SYSTEM_SMS, 0.68f, 0, "rgDac=true")
       }
     );
     SUB_ENTRY( // Registro Gamer
       _("Sega Genesis (samples and wavetables on the PSG, extended channel 3 and CSM)"), {
         CH(DIV_SYSTEM_YM2612_CSM, 1.0f, 0, ""),
-        CH(DIV_SYSTEM_SMS, 0.5f, 0, "rgDac=true")
+        CH(DIV_SYSTEM_SMS, 0.68f, 0, "rgDac=true")
       }
     );
     SUB_ENTRY( // Registro Gamer
       _("Sega Genesis (samples and wavetables on the PSG, DualPCM)"), {
         CH(DIV_SYSTEM_YM2612_DUALPCM, 1.0f, 0, ""),
-        CH(DIV_SYSTEM_SMS, 0.5f, 0, "rgDac=true")
+        CH(DIV_SYSTEM_SMS, 0.68f, 0, "rgDac=true")
       }
     );
     SUB_ENTRY( // Registro Gamer
       _("Sega Genesis (samples and wavetables on the PSG, DualPCM, extended channel 3 and CSM)"), {
         CH(DIV_SYSTEM_YM2612_DUALPCM_EXT, 1.0f, 0, ""),
-        CH(DIV_SYSTEM_SMS, 0.5f, 0, "rgDac=true")
+        CH(DIV_SYSTEM_SMS, 0.68f, 0, "rgDac=true")
       }
     );
     SUB_ENTRY( // Registro Gamer
       _("Sega Genesis (samples and wavetables on the PSG, XGM: 4 PCM channels)"), {
         CH(DIV_SYSTEM_YM2612_XGM, 1.0f, 0, ""),
-        CH(DIV_SYSTEM_SMS, 0.5f, 0, "rgDac=true")
+        CH(DIV_SYSTEM_SMS, 0.68f, 0, "rgDac=true")
       }
     );
     SUB_ENTRY( // Registro Gamer
       _("Sega Genesis (samples and wavetables on the PSG, XGM: 4 PCM channels, extended channel 3 and CSM)"), {
         CH(DIV_SYSTEM_YM2612_XGM_EXT, 1.0f, 0, ""),
-        CH(DIV_SYSTEM_SMS, 0.5f, 0, "rgDac=true")
+        CH(DIV_SYSTEM_SMS, 0.68f, 0, "rgDac=true")
       }
     );
     SUB_ENTRY( // Registro Gamer
       _("Sega Genesis (samples and wavetables on the PSG, XGM2: 3 PCM channels)"), {
         CH(DIV_SYSTEM_YM2612_XGM, 1.0f, 0, "xgm2=true"),
-        CH(DIV_SYSTEM_SMS, 0.5f, 0, "rgDac=true")
+        CH(DIV_SYSTEM_SMS, 0.68f, 0, "rgDac=true")
       }
     );
     SUB_ENTRY( // Registro Gamer
       _("Sega Genesis (samples and wavetables on the PSG, XGM2: 3 PCM channels, extended channel 3)"), {
         CH(DIV_SYSTEM_YM2612_XGM_EXT, 1.0f, 0, "xgm2=true"),
-        CH(DIV_SYSTEM_SMS, 0.5f, 0, "rgDac=true")
+        CH(DIV_SYSTEM_SMS, 0.68f, 0, "rgDac=true")
       }
     );
   ENTRY( // Registro Gamer
     _("Sega Genesis (with Sega CD, samples and wavetables on the PSG)"), {
       CH(DIV_SYSTEM_YM2612, 1.0f, 0, ""),
-      CH(DIV_SYSTEM_SMS, 0.5f, 0, "rgDac=true"),
+      CH(DIV_SYSTEM_SMS, 0.68f, 0, "rgDac=true"),
       CH(DIV_SYSTEM_RF5C68, 1.0f, 0,
         "clockSel=2\n"
         "chipType=1\n"
@@ -232,7 +232,7 @@ void initSystemPresetsGameConsoles(std::vector<FurnaceGUISysCategory>& sysCatego
     SUB_ENTRY( // Registro Gamer
       _("Sega Genesis (with Sega CD, samples and wavetables on the PSG, extended channel 3)"), {
         CH(DIV_SYSTEM_YM2612_EXT, 1.0f, 0, ""),
-        CH(DIV_SYSTEM_SMS, 0.5f, 0, "rgDac=true"),
+        CH(DIV_SYSTEM_SMS, 0.68f, 0, "rgDac=true"),
         CH(DIV_SYSTEM_RF5C68, 1.0f, 0,
           "clockSel=2\n"
           "chipType=1\n"
@@ -242,7 +242,7 @@ void initSystemPresetsGameConsoles(std::vector<FurnaceGUISysCategory>& sysCatego
     SUB_ENTRY( // Registro Gamer
       _("Sega Genesis (with Sega CD, samples and wavetables on the PSG, extended channel 3 and CSM)"), {
         CH(DIV_SYSTEM_YM2612_CSM, 1.0f, 0, ""),
-        CH(DIV_SYSTEM_SMS, 0.5f, 0, "rgDac=true"),
+        CH(DIV_SYSTEM_SMS, 0.68f, 0, "rgDac=true"),
         CH(DIV_SYSTEM_RF5C68, 1.0f, 0,
           "clockSel=2\n"
           "chipType=1\n"
@@ -252,7 +252,7 @@ void initSystemPresetsGameConsoles(std::vector<FurnaceGUISysCategory>& sysCatego
     SUB_ENTRY( // Registro Gamer
       _("Sega Genesis (with Sega CD, samples and wavetables on the PSG, DualPCM)"), {
         CH(DIV_SYSTEM_YM2612_DUALPCM, 1.0f, 0, ""),
-        CH(DIV_SYSTEM_SMS, 0.5f, 0, "rgDac=true"),
+        CH(DIV_SYSTEM_SMS, 0.68f, 0, "rgDac=true"),
         CH(DIV_SYSTEM_RF5C68, 1.0f, 0,
           "clockSel=2\n"
           "chipType=1\n"
@@ -262,7 +262,7 @@ void initSystemPresetsGameConsoles(std::vector<FurnaceGUISysCategory>& sysCatego
     SUB_ENTRY( // Registro Gamer
       _("Sega Genesis (with Sega CD, samples and wavetables on the PSG, DualPCM, extended channel 3 and CSM)"), {
         CH(DIV_SYSTEM_YM2612_DUALPCM_EXT, 1.0f, 0, ""),
-        CH(DIV_SYSTEM_SMS, 0.5f, 0, "rgDac=true"),
+        CH(DIV_SYSTEM_SMS, 0.68f, 0, "rgDac=true"),
         CH(DIV_SYSTEM_RF5C68, 1.0f, 0,
           "clockSel=2\n"
           "chipType=1\n"
@@ -272,7 +272,7 @@ void initSystemPresetsGameConsoles(std::vector<FurnaceGUISysCategory>& sysCatego
     SUB_ENTRY( // Registro Gamer
       _("Sega Genesis (with Sega CD, samples and wavetables on the PSG, XGM: 4 PCM channels)"), {
         CH(DIV_SYSTEM_YM2612_XGM, 1.0f, 0, ""),
-        CH(DIV_SYSTEM_SMS, 0.5f, 0, "rgDac=true"),
+        CH(DIV_SYSTEM_SMS, 0.68f, 0, "rgDac=true"),
         CH(DIV_SYSTEM_RF5C68, 1.0f, 0,
           "clockSel=2\n"
           "chipType=1\n"
@@ -282,7 +282,7 @@ void initSystemPresetsGameConsoles(std::vector<FurnaceGUISysCategory>& sysCatego
     SUB_ENTRY( // Registro Gamer
       _("Sega Genesis (with Sega CD, samples and wavetables on the PSG, XGM: 4 PCM channels, extended channel 3 and CSM)"), {
         CH(DIV_SYSTEM_YM2612_XGM_EXT, 1.0f, 0, ""),
-        CH(DIV_SYSTEM_SMS, 0.5f, 0, "rgDac=true"),
+        CH(DIV_SYSTEM_SMS, 0.68f, 0, "rgDac=true"),
         CH(DIV_SYSTEM_RF5C68, 1.0f, 0,
           "clockSel=2\n"
           "chipType=1\n"
@@ -292,7 +292,7 @@ void initSystemPresetsGameConsoles(std::vector<FurnaceGUISysCategory>& sysCatego
     SUB_ENTRY( // Registro Gamer
       _("Sega Genesis (with Sega CD, samples and wavetables on the PSG, XGM2: 3 PCM channels)"), {
         CH(DIV_SYSTEM_YM2612_XGM, 1.0f, 0, "xgm2=true"),
-        CH(DIV_SYSTEM_SMS, 0.5f, 0, "rgDac=true"),
+        CH(DIV_SYSTEM_SMS, 0.68f, 0, "rgDac=true"),
         CH(DIV_SYSTEM_RF5C68, 1.0f, 0,
           "clockSel=2\n"
           "chipType=1\n"
@@ -302,7 +302,7 @@ void initSystemPresetsGameConsoles(std::vector<FurnaceGUISysCategory>& sysCatego
     SUB_ENTRY( // Registro Gamer
       _("Sega Genesis (with Sega CD, samples and wavetables on the PSG, XGM2: 3 PCM channels, extended channel 3)"), {
         CH(DIV_SYSTEM_YM2612_XGM_EXT, 1.0f, 0, "xgm2=true"),
-        CH(DIV_SYSTEM_SMS, 0.5f, 0, "rgDac=true"),
+        CH(DIV_SYSTEM_SMS, 0.68f, 0, "rgDac=true"),
         CH(DIV_SYSTEM_RF5C68, 1.0f, 0,
           "clockSel=2\n"
           "chipType=1\n"

@@ -162,7 +162,7 @@ void FurnaceGUI::readConfig(DivConfig& conf, FurnaceGUISettingGroups groups) {
       settings.initialSys.set("fr0",0.0f);
       settings.initialSys.set("flags0","");
       settings.initialSys.set("id1",e->systemToFileFur(DIV_SYSTEM_SMS));
-      settings.initialSys.set("vol1",0.5f);
+      settings.initialSys.set("vol1",0.68f); // RG: volume do console
       settings.initialSys.set("pan1",0);
       settings.initialSys.set("fr1",0);
       settings.initialSys.set("flags1","");

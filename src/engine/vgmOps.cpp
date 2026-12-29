@@ -688,6 +688,20 @@ SafeWriter* DivEngine::saveVGM(bool* sysToExport, bool loop, int version, bool p
   bool sampleStoppable[DIV_MAX_CHANS];
   int setPos[DIV_MAX_CHANS];
   std::vector<unsigned int> chipVol;
+  // RG: com o YM2612 junto (Mega Drive), o SN76489 sai no VGM com o mesmo equilíbrio que se ouve aqui. 0.68 de volume é o do
+  // console (medido: um tom de cada chip no Genesis Plus GX e no libvgm, e músicas de jogos): vira o mesmo ganho 1.6 do YM2612
+  double rgVolSN=4.0;
+  for (int i=0; i<song.systemLen; i++) {
+    switch (song.system[i]) {
+      case DIV_SYSTEM_YM2612: case DIV_SYSTEM_YM2612_EXT: case DIV_SYSTEM_YM2612_CSM:
+      case DIV_SYSTEM_YM2612_DUALPCM: case DIV_SYSTEM_YM2612_DUALPCM_EXT:
+      case DIV_SYSTEM_YM2612_XGM: case DIV_SYSTEM_YM2612_XGM_EXT:
+        rgVolSN=1.6/0.68;
+        break;
+      default:
+        break;
+    }
+  }
   std::vector<DivDelayedWrite> delayedWrites[DIV_MAX_CHIPS];
   std::vector<std::pair<int,DivDelayedWrite>> sortedWrites;
   std::vector<size_t> tickPos;
@@ -751,7 +765,7 @@ SafeWriter* DivEngine::saveVGM(bool* sysToExport, bool loop, int version, bool p
       case DIV_SYSTEM_SMS:
         if (!hasSN) {
           hasSN=disCont[i].dispatch->chipClock;
-          CHIP_VOL(0,4.0);
+          CHIP_VOL(0,rgVolSN);
           willExport[i]=true;
           switch (song.systemFlags[i].getInt("chipType",0)) {
             case 1: // real SN
@@ -770,7 +784,7 @@ SafeWriter* DivEngine::saveVGM(bool* sysToExport, bool loop, int version, bool p
         } else if (!(hasSN&0x40000000)) {
           isSecond[i]=true;
           willExport[i]=true;
-          CHIP_VOL_SECOND(0,4.0);
+          CHIP_VOL_SECOND(0,rgVolSN);
           hasSN|=0x40000000;
           howManyChips++;
         }
