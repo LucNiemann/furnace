@@ -51,5 +51,5 @@ the following options are available in the Chip Manager window:
 
 ## samples (Registro Gamer fork)
 
-- **Samples and wavetables on all channels**: each channel plays a sample through its volume (16 levels). the noise channel only works in emulators and VGM players; it is silent on real hardware.
+- **Samples and wavetables on the 3 tone channels**: each channel plays a sample through its volume (16 levels). the noise channel only works in emulators and VGM players; it is silent on real hardware.
 - **Better samples on channel 1**: the volumes of the three square channels are added up (816 levels). in a sine test the signal-to-noise ratio went from 20 dB to 32-44 dB. channels 2 and 3 are not heard while channel 1 plays a sample; the noise channel stays free.

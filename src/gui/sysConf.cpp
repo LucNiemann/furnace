@@ -255,7 +255,7 @@ bool FurnaceGUI::drawSysConf(int chan, int sysPos, DivSystem type, DivConfig& fl
         altered=true;
       }
 
-      if (ImGui::Checkbox(_("Samples and wavetables on all channels (volume DAC)"),&rgDac)) {
+      if (ImGui::Checkbox(_("Samples and wavetables on the 3 tone channels (volume DAC; on the noise channel, emulators only)"),&rgDac)) {
         altered=true;
       }
       if (ImGui::IsItemHovered()) {

@@ -20,6 +20,7 @@
 #ifndef _GENESIS_H
 #define _GENESIS_H
 
+#include "../waveSynth.h"
 #include "fmshared_OPN.h"
 #include "sound/ymfm/ymfm_opn.h"
 #include "sound/rgvgm/rgvgm.h"
@@ -69,6 +70,13 @@ class DivPlatformGenesis: public DivPlatformOPN {
           last[0]=last[1]=-1;
         }
       } fp;
+      // RG: MegaSampleDK: onda (wavetable) num canal de PCM; dacSample=-2 enquanto ela toca
+      struct PcmWave {
+        int num;
+        unsigned int len;
+        DivWaveSynth ws;
+        PcmWave(): num(-1), len(32) {}
+      } wv;
       Channel(bool linear=true):
         FMChannelStereo(linear),
         dacMode(false),
@@ -181,6 +189,7 @@ class DivPlatformGenesis: public DivPlatformOPN {
     void setFlags(const DivConfig& flags);
     void notifyInsChange(int ins);
     virtual void notifyInsDeletion(void* ins);
+    void notifyWaveChange(int wave);
     void notifyPitchTable(int sample=-1);
     unsigned int getMaxFreq(int ch);
     void setSoftPCM(bool value);

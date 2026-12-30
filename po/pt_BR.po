@@ -4651,7 +4651,7 @@ msgstr "vamos jogar um pouco de chiptune fazendo jogos!"
 
 #: src/gui/presets.cpp:57 src/gui/presets.cpp:3864
 msgid "Sega Genesis"
-msgstr ""
+msgstr "Sega Mega Drive"
 
 #: src/gui/presets.cpp:63 src/gui/presets.cpp:3870
 msgid "Sega Genesis (extended channel 3)"
@@ -4659,11 +4659,11 @@ msgstr "Sega Mega Drive (canal 3 estendido)"
 
 #: src/gui/presets.cpp:69
 msgid "Sega Genesis (CSM)"
-msgstr ""
+msgstr "Sega Mega Drive (CSM)"
 
 #: src/gui/presets.cpp:75
 msgid "Sega Genesis (DualPCM)"
-msgstr ""
+msgstr "Sega Mega Drive (DualPCM)"
 
 #: src/gui/presets.cpp:81
 msgid "Sega Genesis (DualPCM, extended channel 3)"
@@ -4687,11 +4687,11 @@ msgstr ""
 
 #: src/gui/presets.cpp:122 src/gui/presets.cpp:3881
 msgid "Sega Master System (with FM expansion)"
-msgstr "Sega Master System (with expansão FM)"
+msgstr "Sega Master System (com expansão FM)"
 
 #: src/gui/presets.cpp:128
 msgid "Sega Master System (with FM expansion in drums mode)"
-msgstr "Sega Master System (with expansão FM em modo bateria)"
+msgstr "Sega Master System (com expansão FM em modo bateria)"
 
 #: src/gui/presets.cpp:134
 msgid "Sega Game Gear"
@@ -8334,8 +8334,8 @@ msgid "Disable easy period to note mapping on upper octaves"
 msgstr "Desabilitar mapeamento fácil de período para nota nas oitavas altas"
 
 #: src/gui/sysConf.cpp
-msgid "Samples and wavetables on all channels (volume DAC)"
-msgstr "Amostras e wavetables em todos os canais (DAC no volume)"
+msgid "Samples and wavetables on the 3 tone channels (volume DAC; on the noise channel, emulators only)"
+msgstr "Amostras e wavetables nos 3 canais de tom (DAC no volume; no de ruído, só em emulador)"
 
 #: src/gui/sysConf.cpp
 msgid ""
@@ -19336,8 +19336,8 @@ msgid "Sample bank slot##BANKSLOT"
 msgstr "Vaga do banco de samples##BANKSLOT"
 
 #: src/gui/insEdit.cpp:3487
-msgid "Use wavetable (Amiga/Generic DAC only)"
-msgstr "Utilizar wavetable (Amiga/DAC Genérico somente)"
+msgid "Use wavetable (Amiga/Generic DAC/MegaSampleDK only)"
+msgstr "Utilizar wavetable (só Amiga/DAC Genérico/MegaSampleDK)"
 
 #: src/gui/insEdit.cpp:3487
 msgid "Use wavetable"
@@ -24620,14 +24620,14 @@ msgstr "34xx: Velocidade do ataque do filtro (0 a 1F)"
 msgid "35xx: Set filter release rate (0 to 1F)"
 msgstr "35xx: Velocidade da soltura do filtro (0 a 1F)"
 
-msgid "Sega Master System (samples and wavetables on all channels)"
-msgstr "Sega Master System (amostras e wavetables nos 4 canais)"
+msgid "Sega Master System (samples and wavetables on the 3 tone channels)"
+msgstr "Sega Master System (amostras e wavetables nos 3 canais de tom)"
 
 msgid "Sega Master System (samples and wavetables, with FM expansion)"
 msgstr "Sega Master System (amostras e wavetables, com expansão FM)"
 
-msgid "Sega Game Gear (samples and wavetables on all channels)"
-msgstr "Sega Game Gear (amostras e wavetables nos 4 canais)"
+msgid "Sega Game Gear (samples and wavetables on the 3 tone channels)"
+msgstr "Sega Game Gear (amostras e wavetables nos 3 canais de tom)"
 
 msgid "Sega Genesis (XGM2: 3 PCM channels)"
 msgstr "Sega Mega Drive (XGM2: 3 canais PCM)"
@@ -24753,3 +24753,6 @@ msgid ""
 msgstr ""
 "as 8 amostras dividem os 8 bits do DAC. abaixe se as partes altas distorcerem.\n"
 "o compilador da ROM acha o melhor nível sozinho."
+
+msgid "Sega Genesis (5 FM + 8 PCM channels on the DAC, MegaSampleDK)"
+msgstr "Sega Mega Drive (5 FM + 8 canais PCM no DAC, MegaSampleDK)"

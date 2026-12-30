@@ -84,7 +84,26 @@ void DivPlatformGenesis::processDAC(int iRate) {
       rgMsdkQuiet=false;
       int sample=0;
       for (int i=rgPcm0; i<rgPcm1; i++) {
-        if (chan[i].dacSample!=-1) {
+        if (chan[i].dacSample==-2) {   // MegaSampleDK: onda, em volta
+          if (isMuted[i] || !chan[i].active) {
+            chan[i].dacOutput=0;
+          } else {
+            // a média do trecho da onda que cabe nesta amostra (e não um ponto só): bem menos chiado e notas falsas.
+            // Custo zero no console: lá o som já vem pronto na ROM
+            Channel::PcmWave& w=chan[i].wv;
+            double p=chan[i].dacPos+(double)chan[i].dacPeriod/rgPcmRate, larg=MAX(1.0,(double)chan[i].dacRate/rgPcmRate), fim=p+larg, soma=0;
+            while (p<fim-1e-9) {
+              double q=MIN(fim,floor(p+1e-9)+1.0);
+              soma+=(q-p)*(CLAMP(w.ws.output[(unsigned int)(p+1e-9)%w.len],0,255)-127.5);
+              p=q;
+            }
+            chan[i].dacOutput=(int)round(soma/larg*rgMsdkVol[chan[i].outVol&127]);
+            sample+=chan[i].dacOutput;
+          }
+          chan[i].dacPeriod+=chan[i].dacRate;
+          chan[i].dacPos=(chan[i].dacPos+chan[i].dacPeriod/rgPcmRate)%chan[i].wv.len;
+          chan[i].dacPeriod%=rgPcmRate;
+        } else if (chan[i].dacSample!=-1) {
           DivSample* s=parent->getSample(chan[i].dacSample);
           if (!isMuted[i] && s->samples>0 && chan[i].dacPos<s->samples) {
             if (parent->song.compatFlags.noOPN2Vol) {
@@ -958,6 +977,15 @@ void DivPlatformGenesis::tick(bool sysTick) {
       chan[i].freqChanged=true;
     }
 
+    if (chan[i].dacSample==-2) {   // RG: onda no canal de PCM
+      Channel::PcmWave& w=chan[i].wv;
+      if (chan[i].std.wave.had && (w.num!=chan[i].std.wave.val || w.ws.activeChanged())) {
+        w.num=chan[i].std.wave.val;
+        w.ws.changeWave1(w.num);
+      }
+      if (chan[i].active) w.ws.tick();
+    }
+
     if (i>=5 && chan[i].std.phaseReset.had) {
       if (chan[i].std.phaseReset.val==1 && chan[i].dacMode) {
         chan[i].dacPos=0;
@@ -1181,12 +1209,17 @@ void DivPlatformGenesis::tick(bool sysTick) {
         } else {
           chan[i].freq=parent->calcFreq(chan[i].baseFreq,chan[i].pitch,chan[i].fixedArp?chan[i].baseNoteOverride:chan[i].arpOff,chan[i].fixedArp,false,2,chan[i].pitch2,1,1);
           chan[i].dacRate=chan[i].freq*off;
+          if (chan[i].dacSample==-2) {   // RG: onda: a mesma altura que ela tem no PSG, com qualquer largura
+            if (parent->song.compatFlags.linearPitch) chan[i].freq=parent->calcFreq(chan[i].baseFreq,chan[i].pitch,chan[i].fixedArp?chan[i].baseNoteOverride:chan[i].arpOff,chan[i].fixedArp,false,2,chan[i].pitch2,1,4);
+            else chan[i].freq*=4;
+            chan[i].dacRate=(long long)chan[i].freq*chan[i].wv.len/32;
+          }
           // RG: no modo antigo a taxa era a do sample, sem afinação nem vibrato
           if (chan[i].legacyDac && chan[i].dacSample>=0 && chan[i].dacSample<parent->song.sampleLen) chan[i].dacRate=parent->getSample(chan[i].dacSample)->centerRate;
         }
         if (chan[i].dacRate<1) chan[i].dacRate=1;
         // RG: taxa praticamente igual à da soma (ou à metade): exata, para não pular nem repetir amostra
-        if (rgXgm) {
+        if (rgXgm && chan[i].dacSample!=-2) {
           for (int k=1; k<=2; k++) if (abs(chan[i].dacRate-rgPcmRate/k)*300<rgPcmRate) chan[i].dacRate=(rgPcmRate+k-1)/k;
         }
         if (dumpWrites && !isMuted[i]) addWrite(0xffff0001|(rgXgm?((i-rgPcm0)<<8):0),chan[i].dacRate);
@@ -1492,6 +1525,36 @@ int DivPlatformGenesis::dispatch(DivCommand c) {
       }
       if (c.chan>=rgPcm0 && chan[c.chan].dacMode) {
         //if (skipRegisterWrites) break;
+        if (rgMsdk && ins->amiga.useWave) {   // RG: onda no canal de PCM: a nota nova continua de onde a onda está
+          Channel::PcmWave& w=chan[c.chan].wv;
+          if (chan[c.chan].dacSample!=-2) {
+            chan[c.chan].dacPos=0;
+            chan[c.chan].dacPeriod=0;
+          }
+          chan[c.chan].dacSample=-2;
+          rWrite(0x2b,1<<7);
+          if (w.num<0) {
+            w.num=0;
+            w.ws.changeWave1(0);
+          }
+          if (c.value!=DIV_NOTE_NULL) {
+            chan[c.chan].baseFreq=parent->calcBaseFreq(1,1,c.value,false);
+            chan[c.chan].portaPause=false;
+            chan[c.chan].rgVibC=false;
+            chan[c.chan].note=c.value;
+            chan[c.chan].freqChanged=true;
+          }
+          chan[c.chan].sampleNote=DIV_NOTE_NULL;
+          chan[c.chan].sampleNoteDelta=0;
+          chan[c.chan].macroInit(ins);
+          w.len=CLAMP(ins->amiga.waveLen+1,2,256);
+          w.ws.init(ins,w.len,255,chan[c.chan].insChanged);
+          chan[c.chan].insChanged=false;
+          if (!chan[c.chan].std.vol.will) chan[c.chan].outVol=chan[c.chan].vol;
+          chan[c.chan].active=true;
+          break;
+        }
+        if (chan[c.chan].dacSample==-2) chan[c.chan].dacSample=-1;
         if (c.value!=DIV_NOTE_NULL) {
           chan[c.chan].dacSample=ins->amiga.getSample(c.value);
           chan[c.chan].sampleNote=c.value;
@@ -1580,6 +1643,10 @@ int DivPlatformGenesis::dispatch(DivCommand c) {
       chan[c.chan].active=false;
       break;
     case DIV_CMD_NOTE_OFF_ENV:
+      if (chan[c.chan].dacSample==-2) {   // RG: onda: solta as macros e continua soando
+        chan[c.chan].std.release();
+        break;
+      }
       if (c.chan>=rgPcm0) {
         chan[c.chan].fmUnder=false;
         chan[c.chan].dacSample=-1;
@@ -1736,6 +1803,11 @@ int DivPlatformGenesis::dispatch(DivCommand c) {
       if (dumpWrites && !isMuted[c.chan]) addWrite(0xffff0003|(rgXgm?((c.chan-rgPcm0)<<8):0),chan[c.chan].dacDirection);
       break;
     }
+    case DIV_CMD_WAVE:   // RG: onda do canal de PCM (MegaSampleDK)
+      if (!rgMsdk || !rgIsPcm(c.chan)) break;
+      chan[c.chan].wv.num=c.value;
+      chan[c.chan].wv.ws.changeWave1(c.value);
+      break;
     case DIV_CMD_SAMPLE_POS:
       if (c.chan<rgPcm0) c.chan=rgPcm0;
       chan[c.chan].dacPos=c.value;
@@ -2155,7 +2227,7 @@ DivSamplePos DivPlatformGenesis::getSamplePos(int ch) {
   if (extSys && ch>=6) ch-=3;   // RG: (faltava descontar os operadores do canal 3)
   if (ch>=0 && ch<5 && chan[ch].fp.on) return DivSamplePos(chan[ch].fp.sample,(int)chan[ch].fp.pos,(int)chan[ch].fp.rate);
   if (rgXgm) {
-    if (ch<rgPcm0 || ch>=rgPcm1) return DivSamplePos();
+    if (ch<rgPcm0 || ch>=rgPcm1 || chan[ch].dacSample<0) return DivSamplePos();
     return DivSamplePos(chan[ch].dacSample,chan[ch].dacPos,chan[ch].dacRate);
   }
   if (!chan[5].dacMode) return DivSamplePos();
@@ -2297,6 +2369,8 @@ void DivPlatformGenesis::reset() {
     chan[i]=DivPlatformGenesis::Channel(parent->song.compatFlags.linearPitch);
     if (i==csmChan) chan[i].pitchTable=&csmPitchTable;
     chan[i].std.setEngine(parent);
+    chan[i].wv.ws.setEngine(parent);
+    chan[i].wv.ws.init(NULL,32,255,false);
     chan[i].vol=0x7f;
     chan[i].outVol=0x7f;
   }
@@ -2351,6 +2425,10 @@ void DivPlatformGenesis::notifyInsDeletion(void* ins) {
   for (int i=0; i<16; i++) {
     chan[i].std.notifyInsDeletion((DivInstrument*)ins);
   }
+}
+
+void DivPlatformGenesis::notifyWaveChange(int wave) {
+  for (int i=rgPcm0; i<rgPcm1; i++) if (chan[i].dacSample==-2 && chan[i].wv.num==wave) chan[i].wv.ws.changeWave1(wave);
 }
 
 void DivPlatformGenesis::notifyPitchTable(int sample) {

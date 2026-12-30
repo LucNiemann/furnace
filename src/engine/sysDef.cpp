@@ -553,6 +553,12 @@ void DivEngine::registerSystems() {
     {0xdf, {DIV_CMD_SAMPLE_DIR, _("DFxx: Set sample playback direction (0: normal; 1: reverse)")}},
   });
 
+  // RG: MegaSampleDK: onda dos canais de PCM
+  EffectHandlerMap rgMsdkEffectHandlerMap(fmOPN2EffectHandlerMap);
+  rgMsdkEffectHandlerMap.insert({
+    {0x20, {DIV_CMD_WAVE, _("20xx: Set waveform")}},
+  });
+
   EffectHandlerMap fmOPLDrumsEffectHandlerMap(fmEffectHandlerMap);
   fmOPLDrumsEffectHandlerMap.insert({
     {0x18, {DIV_CMD_FM_EXTCH, _("18xx: Toggle drums mode (1: enabled; 0: disabled)")}},
@@ -2512,7 +2518,7 @@ void DivEngine::registerSystems() {
       DivChanDef(_("PCM 7")     , "P7", DIV_CH_PCM, DIV_INS_AMIGA),
       DivChanDef(_("PCM 8")     , "P8", DIV_CH_PCM, DIV_INS_AMIGA)
     }),
-    fmOPN2EffectHandlerMap,
+    rgMsdkEffectHandlerMap,
     fmOPN2PostEffectHandlerMap
   );
 
