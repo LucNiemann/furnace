@@ -32,6 +32,7 @@
 #include "export/dsf.h"
 #include "export/wsr.h"
 #include "export/xgm.h"
+#include "export/msdk.h"
 #include "export/smaf.h"
 #include "export/prg.h"
 #include "export/z80rom.h"
@@ -91,6 +92,9 @@ DivROMExport* DivEngine::buildROM(DivROMExportOptions sys) {
       break;
     case DIV_ROM_XGM:
       exporter=new DivExportXGM;
+      break;
+    case DIV_ROM_MSDK:
+      exporter=new DivExportMSDK;
       break;
     case DIV_ROM_WSR:
       exporter=new DivExportWSR;

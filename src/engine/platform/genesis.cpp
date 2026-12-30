@@ -1630,6 +1630,7 @@ int DivPlatformGenesis::dispatch(DivCommand c) {
         } else {
           chan[c.chan].dacPos=0;
           chan[c.chan].wv.volta=false;
+          chan[c.chan].wv.nota++;
         }
         chan[c.chan].dacPeriod=0;
         if (c.value!=DIV_NOTE_NULL) {
@@ -1863,6 +1864,7 @@ int DivPlatformGenesis::dispatch(DivCommand c) {
       if (c.chan<rgPcm0) c.chan=rgPcm0;
       chan[c.chan].dacPos=c.value;
       chan[c.chan].setPos=true;
+      chan[c.chan].wv.nota++;
       if (dumpWrites && !isMuted[c.chan]) addWrite(0xffff0005|(rgXgm?((c.chan-rgPcm0)<<8):0),chan[c.chan].dacPos);
       break;
     case DIV_CMD_LEGATO: {
@@ -2476,6 +2478,21 @@ void DivPlatformGenesis::notifyInsDeletion(void* ins) {
   for (int i=0; i<16; i++) {
     chan[i].std.notifyInsDeletion((DivInstrument*)ins);
   }
+}
+
+DivPlatformGenesis::RgVoz DivPlatformGenesis::rgVoz(int v) {
+  RgVoz r;
+  Channel& c=chan[rgPcm0+v];
+  r.modo=(isMuted[rgPcm0+v] || c.dacSample==-1)?0:((c.dacSample==-2)?2:1);
+  r.som=c.dacSample;
+  r.taxa=c.dacRate;
+  r.vol=(r.modo==2 && !c.active)?0:(c.outVol&127);
+  r.tras=c.dacDirection?1:0;
+  r.pos=c.dacPos;
+  r.nota=c.wv.nota;
+  r.len=c.wv.len;
+  r.onda=c.wv.ws.output;
+  return r;
 }
 
 void DivPlatformGenesis::notifyWaveChange(int wave) {

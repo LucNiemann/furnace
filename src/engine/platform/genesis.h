@@ -75,8 +75,9 @@ class DivPlatformGenesis: public DivPlatformOPN {
         int num;
         unsigned int len;
         bool volta;   // a amostra em loop já deu uma volta
+        unsigned int nota;   // conta os recomeços da amostra (para exportar)
         DivWaveSynth ws;
-        PcmWave(): num(-1), len(32), volta(false) {}
+        PcmWave(): num(-1), len(32), volta(false), nota(0) {}
       } wv;
       Channel(bool linear=true):
         FMChannelStereo(linear),
@@ -192,6 +193,16 @@ class DivPlatformGenesis: public DivPlatformOPN {
     void notifyInsChange(int ins);
     virtual void notifyInsDeletion(void* ins);
     void notifyWaveChange(int wave);
+    // RG: MegaSampleDK: o que cada canal de PCM está fazendo agora (para o exportador .msdk)
+    struct RgVoz {
+      int modo;   // 0: parado, 1: amostra, 2: onda
+      int som, taxa, vol, tras;
+      unsigned int pos, nota, len;
+      const int* onda;
+    };
+    RgVoz rgVoz(int v);
+    double rgGanho() { return rgMsdkGain/100.0; }
+    bool rgOito() { return rgMsdk8; }
     void notifyPitchTable(int sample=-1);
     unsigned int getMaxFreq(int ch);
     void setSoftPCM(bool value);

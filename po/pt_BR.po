@@ -24784,3 +24784,13 @@ msgstr "Mesmo chiado da ROM (cada canal em 8 bits)"
 
 msgid "the ROM stores each sound in 8 bits before mixing, which adds a bit of noise.\nturn this on to hear it as on the console. when off, only the final mix is in 8 bits."
 msgstr "a ROM guarda cada som em 8 bits antes de somar, e isso acrescenta um pouco de chiado.\nligue para ouvir como no console. desligado, só a soma final fica em 8 bits."
+
+msgid "this format needs the \"MegaSampleDK\" Mega Drive system (5 FM + 8 PCM)"
+msgstr "este formato precisa do sistema Mega Drive \"MegaSampleDK\" (5 FM + 8 PCM)"
+
+
+msgid "too many different sounds for one file"
+msgstr "sons diferentes demais para um arquivo só"
+
+msgid "MegaSampleDK export (Sega Mega Drive/Genesis).\nkeeps the 8 sample/wavetable channels apart, with the original samples, notes and volumes, plus the FM and PSG.\nplay it in the blog's Chiptune Player, where each of the 8 channels can be seen, muted and soloed."
+msgstr "Exporta para o MegaSampleDK (Mega Drive).\nguarda os 8 canais de amostra ou onda separados, com as amostras, notas e volumes originais, mais o FM e o PSG.\ntoque no Chiptune Player do blog, onde dá para ver, silenciar e solar cada um dos 8 canais."

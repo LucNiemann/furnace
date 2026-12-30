@@ -61,6 +61,7 @@ enum DivROMExportOptions {
   DIV_ROM_ENTERPRISE, // RG: Enterprise EXOS program
   DIV_ROM_SV, // RG: Watara Supervision ROM
   DIV_ROM_XGM, // RG: Mega Drive, driver XGM (SGDK)
+  DIV_ROM_MSDK, // RG: Mega Drive, MegaSampleDK
 
   DIV_ROM_MAX
 };

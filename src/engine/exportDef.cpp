@@ -210,6 +210,18 @@ void DivEngine::registerROMExports() {
     false, DIV_REQPOL_LAX
   );
 
+  romExportDefs[DIV_ROM_MSDK]=new DivROMExportDef(
+    "Mega Drive MegaSampleDK", "Registro Gamer",
+    "MegaSampleDK export (Sega Mega Drive/Genesis).\n"
+    "keeps the 8 sample/wavetable channels apart, with the original samples, notes and volumes, plus the FM and PSG.\n"
+    "play it in the blog's Chiptune Player, where each of the 8 channels can be seen, muted and soloed.",
+    "MegaSampleDK files", ".msdk",
+    {
+      DIV_SYSTEM_YM2612_MSDK, DIV_SYSTEM_YM2612_MSDK_EXT, DIV_SYSTEM_YM2612_MSDK_CSM, DIV_SYSTEM_SMS
+    },
+    false, DIV_REQPOL_LAX
+  );
+
   romExportDefs[DIV_ROM_WSR]=new DivROMExportDef(
     "WonderSwan WSR", "Registro Gamer",
     "WSR (WonderSwan Sound Ripping format) export.\n"
