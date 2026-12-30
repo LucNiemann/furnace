@@ -48,3 +48,8 @@ the following options are available in the Chip Manager window:
 - **Chip type**: changes the chip type. see "SN7 versions" above for more details.
 - **Disable noise period change phase reset**: when checked, the noise channel won't be reset every time its frequency changes. very useful.
 - **Disable easy period to note mapping on upper octaves**: Furnace maps notes in octaves 7 and up directly to periods to make it easier to reach the highest pitches with normal note entry. this can be especially useful for noise. check this option to disable this feature.
+
+## samples (Registro Gamer fork)
+
+- **Samples and wavetables on all channels**: each channel plays a sample through its volume (16 levels). the noise channel only works in emulators and VGM players; it is silent on real hardware.
+- **Better samples on channel 1**: the volumes of the three square channels are added up (816 levels). in a sine test the signal-to-noise ratio went from 20 dB to 32-44 dB. channels 2 and 3 are not heard while channel 1 plays a sample; the noise channel stays free.

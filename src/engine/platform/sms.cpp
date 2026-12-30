@@ -21,6 +21,7 @@
 #include "../engine.h"
 #include "../../ta-log.h"
 #include <math.h>
+#include <algorithm>
 
 #define rWrite(a,v) {if (!skipRegisterWrites) {writes.push(QueuedWrite(a,v)); if (dumpWrites) {addWrite(a,v);}}}
 
@@ -74,6 +75,36 @@ static void rgInitDacTable() {
   rgDacTableInit=true;
 }
 
+// RG: três canais somados: dos 816 volumes possíveis, o mais próximo de cada valor (por volume da coluna). Fica 3x mais alto
+// que um canal só, e com uns 7 bits em vez de 4
+static unsigned char rgTriTable[16][256][3];
+static bool rgTriTableInit=false;
+
+static void rgInitTriTable() {
+  if (rgTriTableInit) return;
+  double lv[16];
+  lv[0]=0;
+  for (int i=1; i<16; i++) lv[i]=pow(10.0,-0.1*(15-i));
+  struct Combo { double sum; unsigned char l[3]; };
+  std::vector<Combo> all;
+  for (int a=0; a<16; a++) for (int b=0; b<=a; b++) for (int c=0; c<=b; c++) {
+    Combo x;
+    x.sum=lv[a]+lv[b]+lv[c];
+    x.l[0]=a; x.l[1]=b; x.l[2]=c;
+    all.push_back(x);
+  }
+  std::sort(all.begin(),all.end(),[](const Combo& a, const Combo& b) { return a.sum<b.sum; });
+  for (int v=0; v<16; v++) {
+    size_t at=0;
+    for (int i=0; i<256; i++) {
+      double want=(v==0)?0.0:(3.0*i/255.0*pow(10.0,-0.1*(15-v)));
+      while (at+1<all.size() && fabs(all[at+1].sum-want)<=fabs(all[at].sum-want)) at++;
+      for (int j=0; j<3; j++) rgTriTable[v][i][j]=all[at].l[j];
+    }
+  }
+  rgTriTableInit=true;
+}
+
 // RG: os canais de tom ficam no período 1 (saída parada) e o volume vira o DAC. No de ruído o registro é reescrito antes
 // de sair o primeiro 1, então a saída fica parada em 0: isso só soa nos emuladores de saída bipolar (a maioria dos players
 // de VGM); no console o canal de ruído fica mudo.
@@ -88,7 +119,7 @@ void DivPlatformSMS::rgRunDAC(double runRate, int advance) {
   }
   for (int i=0; i<4; i++) {
     Channel& c=chan[i];
-    if (!c.dac.on) continue;
+    if (!c.dac.on || ((i==1 || i==2) && rgTri())) continue;
     c.dac.period+=c.dac.rate*advance;
     int amp=0;
     if (c.dac.wave) {
@@ -112,6 +143,18 @@ void DivPlatformSMS::rgRunDAC(double runRate, int advance) {
         amp=((unsigned char)s->data8[c.dac.pos])^0x80;
       }
     }
+    if (i==0 && rgTri()) {
+      bool on=(c.active && !isMuted[0]);
+      for (int j=0; j<3; j++) {
+        int out=on?rgTriTable[c.outVol&15][amp][j]:0;
+        if (out!=chan[j].dac.out || c.dac.dirty) {
+          chan[j].dac.out=out;
+          rgDacWrites.push_back(0x90|(j<<5)|(15-out));
+        }
+      }
+      c.dac.dirty=false;
+      continue;
+    }
     int out=(c.active && !isMuted[i])?MAX(0,(int)rgDacTable[amp]-(15-c.outVol)):0;
     if (out!=c.dac.out || c.dac.dirty) {
       c.dac.out=out;
@@ -124,7 +167,7 @@ void DivPlatformSMS::rgRunDAC(double runRate, int advance) {
 int DivPlatformSMS::rgDacAdvance(int advance) {
   for (int i=0; i<4; i++) {
     Channel& c=chan[i];
-    if (!c.dac.on) continue;
+    if (!c.dac.on || ((i==1 || i==2) && rgTri())) continue;
     if (c.dac.dirty) return 1;
     if (c.dac.rate<=0 || (!c.dac.wave && c.dac.sample<0)) continue;
     int remain=(int)ceil((rate-c.dac.period)/c.dac.rate);
@@ -135,6 +178,19 @@ int DivPlatformSMS::rgDacAdvance(int advance) {
 
 void DivPlatformSMS::rgDacStop(int ch) {
   if (!chan[ch].dac.on) return;
+  if (ch==0 && rgTri()) {
+    // devolve os canais 2 e 3 ao que estavam tocando
+    for (int j=1; j<3; j++) {
+      if (chan[j].dac.on) {
+        rWrite(0,0x81|(j<<5));
+        rWrite(0,0);
+        chan[j].dac.dirty=true;
+      } else {
+        chan[j].freqChanged=true;
+        if (chan[j].active) chan[j].writeVol=true; else rWrite(0,0x9f|(j<<5));
+      }
+    }
+  }
   chan[ch].dac.on=false;
   chan[ch].dac.sample=-1;
   chan[ch].pitchTable=(ch==3)?(&noisePitchTable):(&tonePitchTable);
@@ -155,12 +211,20 @@ void DivPlatformSMS::fillStream(std::vector<DivDelayedWrite>& stream, int sRate,
   }
 }
 
-int DivPlatformSMS::rgDacLevel(unsigned char amp, int vol) {
+int DivPlatformSMS::rgDacLevel(unsigned char amp, int vol, int part) {
   rgInitDacTable();
+  if (part>=0) {
+    rgInitTriTable();
+    return rgTriTable[vol&15][amp][part];
+  }
   return MAX(0,(int)rgDacTable[amp]-(15-vol));
 }
 
 void DivPlatformSMS::rgDacState(int ch, DivSmsDacState& st) {
+  // os canais 2 e 3 tocam a parte deles da amostra do canal 1
+  bool tri=(ch<3 && rgTri());
+  st.part=tri?ch:-1;
+  if (tri) ch=0;
   Channel& c=chan[ch];
   st.on=(c.dac.on && c.active && !isMuted[ch] && c.dac.rate>0 && c.outVol>0 && (c.dac.wave || (c.dac.sample>=0 && c.dac.sample<parent->song.sampleLen)));
   st.wave=c.dac.wave;
@@ -172,6 +236,10 @@ void DivPlatformSMS::rgDacState(int ch, DivSmsDacState& st) {
   st.rate=c.dac.rate;
   if (st.on && st.wave) {
     for (int i=0; i<32; i++) st.out[i]=CLAMP(c.dac.ws.output[i],0,15);
+  }
+  if (tri) {
+    if (st.part==0) rgTriRestart=c.dac.restart;
+    st.restart=rgTriRestart;
   }
   c.dac.restart=false;
 }
@@ -248,8 +316,10 @@ void DivPlatformSMS::acquire_nuked(short** buf, size_t len) {
     buf[0][h]=oL;
     if (stereo) buf[1][h]=oR;
     for (int i=0; i<4; i++) {
-      if (isMuted[i]) {
+      if (isMuted[i] || ((i==1 || i==2) && rgTri())) {
         oscBuf[i]->putSample(h,0);
+      } else if (i==0 && rgTri()) {
+        oscBuf[i]->putSample(h,(sn_nuked.vol_table[sn_nuked.volume_out[0]]+sn_nuked.vol_table[sn_nuked.volume_out[1]]+sn_nuked.vol_table[sn_nuked.volume_out[2]])*0.75f);
       } else if (chan[i].dac.on) {
         oscBuf[i]->putSample(h,sn_nuked.vol_table[sn_nuked.volume_out[i]]*1.5f);
       } else {
@@ -328,8 +398,10 @@ void DivPlatformSMS::acquire_mame(blip_buffer_t** bb, size_t len) {
     }
     
     for (int i=0; i<4; i++) {
-      if (isMuted[i]) {
+      if (isMuted[i] || ((i==1 || i==2) && rgTri())) {
         oscBuf[i]->putSample(h,0);
+      } else if (i==0 && rgTri()) {
+        oscBuf[i]->putSample(h,((sn->m_volume[0]+sn->m_volume[1]+sn->m_volume[2])*3)>>2);
       } else if (chan[i].dac.on) {
         oscBuf[i]->putSample(h,(sn->m_volume[i]*3)>>1);
       } else {
@@ -487,6 +559,7 @@ void DivPlatformSMS::tick(bool sysTick) {
     if (chan[i].keyOff) rgDacStop(i);
   }
   for (int i=0; i<3; i++) {
+    if (i>0 && rgTri()) continue;   // RG: emprestados para a amostra do canal 1; a mudança fica guardada
     if (chan[i].freqChanged) {
       chan[i].freq=snCalcFreq(i);
       if (!chan[i].rawFreq) {
@@ -571,6 +644,10 @@ void DivPlatformSMS::tick(bool sysTick) {
     }
   }
   for (int i=0; i<4; i++) {
+    if ((i==1 || i==2) && rgTri()) {
+      chan[i].keyOff=false;
+      continue;
+    }
     if (chan[i].writeVol) {
       rWrite(0,0x90|(i<<5)|(isMuted[i]?15:(15-(chan[i].outVol&15))));
       chan[i].writeVol=false;
@@ -624,7 +701,14 @@ int DivPlatformSMS::dispatch(DivCommand c) {
           d.dirty=true;
           d.restart=(!d.wave || !was || d.restart);
           chan[c.chan].pitchTable=&dacPitchTable;
-          if (!was) {
+          if (!was && c.chan==0 && rgTriple) {
+            for (int j=0; j<3; j++) {
+              rWrite(0,0x9f|(j<<5));
+              rWrite(0,0x81|(j<<5));
+              rWrite(0,0);
+              chan[j].dac.out=0;
+            }
+          } else if (!was && !((c.chan==1 || c.chan==2) && rgTri())) {
             rWrite(0,0x9f|(c.chan<<5));
             if (c.chan<3) {
               rWrite(0,0x81|(c.chan<<5));
@@ -1011,6 +1095,12 @@ void DivPlatformSMS::setFlags(const DivConfig& flags) {
   resetPhase=!flags.getBool("noPhaseReset",false);
   easyNoise=!flags.getBool("noEasyNoise",false);
   rgFineVol=flags.getBool("rgFineVol",false);
+  bool newTriple=flags.getBool("rgTriple",false);
+  if (newTriple!=rgTriple) {
+    rgDacStop(0);
+    rgTriple=newTriple;
+  }
+  if (rgTriple) rgInitTriTable();
   rgDac=flags.getBool("rgDac",false);
   rgNcr=(flags.getInt("chipType",0)==6 || flags.getInt("chipType",0)==7);
   if (rgDac) {

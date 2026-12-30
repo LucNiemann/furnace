@@ -112,6 +112,7 @@ void DivExportXGM::run() {
     if (sysFM<0 && (isFour || s==DIV_SYSTEM_YM2612 || s==DIV_SYSTEM_YM2612_EXT || s==DIV_SYSTEM_YM2612_CSM)) {
       sysFM=i;
       four=isFour;
+      if (e->song.systemFlags[i].getBool("rgFmPcm",false)) logAppend("WARNING: samples on FM channels are not possible in this format; they will be silent (use VGM)");
     } else if (sysSN<0 && s==DIV_SYSTEM_SMS) {
       sysSN=i;
       if (e->song.systemFlags[i].getBool("rgDac",false)) logAppend("WARNING: samples and wavetables on the PSG are not possible in this format; they will be silent (use VGM)");

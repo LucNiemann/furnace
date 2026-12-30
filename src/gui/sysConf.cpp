@@ -119,6 +119,16 @@ bool FurnaceGUI::drawSysConf(int chan, int sysPos, DivSystem type, DivConfig& fl
         }
       }
 
+      // Registro Gamer: amostras nos canais de FM pelo volume
+      bool rgFmPcm=flags.getBool("rgFmPcm",false);
+      if (ImGui::Checkbox(_("Samples on FM channels 1 to 5 (volume DAC)"),&rgFmPcm)) {
+        e->lockSave([&]() { flags.set("rgFmPcm",rgFmPcm); });
+        altered=true;
+      }
+      if (ImGui::IsItemHovered()) {
+        ImGui::SetTooltip("%s",_("use Generic Sample instruments on FM channels, besides the DAC.\nthe FM wave is frozen at its peak and the operators' volume plays the sample.\nit is rougher than the DAC: up to 3 channels at once sound good.\nit needs a lot of CPU time on real hardware."));
+      }
+
       ImGui::Text(_("DAC interrupt simulation:"));
       if (CWSliderInt(_("cycles##InterruptSim"),&interruptSimCycles,0,256)) {
         if (interruptSimCycles<0) interruptSimCycles=0;
@@ -145,6 +155,7 @@ bool FurnaceGUI::drawSysConf(int chan, int sysPos, DivSystem type, DivConfig& fl
       bool noPhaseReset=flags.getBool("noPhaseReset",false);
       bool noEasyNoise=flags.getBool("noEasyNoise",false);
       bool rgDac=flags.getBool("rgDac",false);
+      bool rgTriple=flags.getBool("rgTriple",false);
 
       ImGui::Text(_("Clock rate:"));
       ImGui::Indent();
@@ -235,6 +246,16 @@ bool FurnaceGUI::drawSysConf(int chan, int sysPos, DivSystem type, DivConfig& fl
       if (ImGui::IsItemHovered()) {
         ImGui::SetTooltip("%s",_("use Generic Sample instruments (sample or wavetable) on any channel.\nthe noise channel only sounds like this in emulators and VGM players - it is silent on real hardware."));
       }
+      if (rgDac) {
+        ImGui::Indent();
+        if (ImGui::Checkbox(_("Better samples on channel 1 (uses the three square channels together)"),&rgTriple)) {
+          altered=true;
+        }
+        if (ImGui::IsItemHovered()) {
+          ImGui::SetTooltip("%s",_("the volumes of the three square channels are added up, which gives 816 levels instead of 16.\nwhile channel 1 plays a sample, channels 2 and 3 are not heard."));
+        }
+        ImGui::Unindent();
+      }
 
       if (altered) {
         e->lockSave([&]() {
@@ -243,6 +264,7 @@ bool FurnaceGUI::drawSysConf(int chan, int sysPos, DivSystem type, DivConfig& fl
           flags.set("noPhaseReset",noPhaseReset);
           flags.set("noEasyNoise",noEasyNoise);
           if (rgDac || flags.has("rgDac")) flags.set("rgDac",rgDac);
+          if (rgTriple || flags.has("rgTriple")) flags.set("rgTriple",rgTriple);
         });
       }
       break;

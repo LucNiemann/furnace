@@ -32,13 +32,29 @@ struct RgDacTarget {
   unsigned char cmd, reg, chip, port, streamReg;
 };
 
-static const RgDacTarget rgTargets[]={
+// 0 a 3: DACs. Depois, os TL do YM2612 (amostra num canal de FM), 2 chips x 2 portas x 0x40-0x4f: esses só viram stream quando
+// a cadência é de áudio (um volume que muda a cada tique continua escrita normal)
+#define RG_DACS 4
+#define RG_TARGETS (RG_DACS+64)
+static const RgDacTarget rgDacs[RG_DACS]={
   {0x52,0x2a,0x02,0,0x2a},  // DAC do YM2612
   {0xa2,0x2a,0x82,0,0x2a},  // do segundo YM2612
   {0xb4,0x11,0x14,0,0x11},  // DPCM do NES pelo $4011
   {0xb4,0x91,0x94,0,0x11},
 };
-#define RG_TARGETS 4
+static RgDacTarget targetInfo(int t) {
+  if (t<RG_DACS) return rgDacs[t];
+  t-=RG_DACS;
+  RgDacTarget r;
+  int port=(t>>4)&1;
+  r.cmd=((t>>5)?0xa2:0x52)+port;
+  r.reg=0x40|(t&15);
+  r.chip=(t>>5)?0x82:0x02;
+  r.port=port;
+  r.streamReg=r.reg;
+  return r;
+}
+#define RG_MIN_TL_RATE 2000
 #define RG_WINDOW 32
 #define RG_MIN_MATCH 100
 #define RG_MAX_LITERAL 6000
@@ -105,8 +121,12 @@ static int waitOf(const unsigned char* d, size_t p) {
 }
 
 static int targetOf(const unsigned char* d, size_t p) {
-  for (int i=0; i<RG_TARGETS; i++) {
-    if (d[p]==rgTargets[i].cmd && d[p+1]==rgTargets[i].reg) return i;
+  for (int i=0; i<RG_DACS; i++) {
+    if (d[p]==rgDacs[i].cmd && d[p+1]==rgDacs[i].reg) return i;
+  }
+  if ((d[p+1]&0xf0)==0x40) {
+    if (d[p]==0x52 || d[p]==0x53) return RG_DACS+((d[p]&1)<<4)+(d[p+1]&15);
+    if (d[p]==0xa2 || d[p]==0xa3) return RG_DACS+32+((d[p]&1)<<4)+(d[p+1]&15);
   }
   return -1;
 }
@@ -165,7 +185,7 @@ SafeWriter* rgLightenVGM(SafeWriter* w) {
   if (start>=end || end>size) return w;
 
   // 1ª passada: recolhe as escritas de DAC
-  RgTrack track[RG_TARGETS];
+  std::vector<RgTrack> track(RG_TARGETS);
   bool usedStream[256];
   memset(usedStream,0,sizeof(usedStream));
   size_t setupAt=start, base=0;
@@ -234,7 +254,9 @@ SafeWriter* rgLightenVGM(SafeWriter* w) {
         hi=nhi;
       }
       size_t run=j-i;
-      if (run<RG_MIN_RUN) {
+      // (a cadência média; hi é 1e9 quando a corrida tem uma escrita só)
+      bool slow=(ti>=RG_DACS && run>1 && (double)(t.time[j-1]-t.time[i])*RG_MIN_TL_RATE>44100.0*(double)(run-1));
+      if (run<RG_MIN_RUN || slow) {
         // solta: fica como estava. (corridas curtas não compensam o comando)
         i++;
         continue;
@@ -300,7 +322,7 @@ SafeWriter* rgLightenVGM(SafeWriter* w) {
   o.insert(o.end(),bank.data.begin(),bank.data.end());
   for (int i=0; i<RG_TARGETS; i++) {
     if (track[i].stream<0) continue;
-    const RgDacTarget& g=rgTargets[i];
+    const RgDacTarget g=targetInfo(i);
     const unsigned char s=track[i].stream;
     const unsigned char setup[10]={0x90,s,g.chip,g.port,g.streamReg,0x91,s,0x00,1,0};
     o.insert(o.end(),setup,setup+10);

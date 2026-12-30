@@ -32,6 +32,7 @@ extern "C" {
 struct DivSmsDacState {
   bool on, wave, restart;
   int sample, pos, vol;
+  int part;   // -1: canal sozinho; 0 a 2: parte da amostra dividida nos três canais
   double frac, rate;
   unsigned char out[32];
 };
@@ -98,6 +99,9 @@ class DivPlatformSMS: public DivDispatch {
   // RG: tocar amostra/wavetable nos 4 canais pelo volume (como o SnoozeTracker, de Erik Thomasson Forsberg)
   bool rgDac=false;
   bool rgNcr=false;
+  bool rgTriple=false;   // a amostra do canal 1 usa os volumes dos três canais de tom somados
+  bool rgTriRestart=false;
+  bool rgTri() { return rgDac && rgTriple && chan[0].dac.on; }
   bool rgNoiseFlip=false;
   double rgNoiseReset=0;
   std::vector<unsigned char> rgDacWrites;
@@ -127,7 +131,7 @@ class DivPlatformSMS: public DivDispatch {
     double rgDacNoiseRate() { return (double)chipClock/(1024.0*divider); }
     void rgDacState(int ch, DivSmsDacState& st);   // lê (e apaga o aviso de recomeço)
     void rgDacSkip(int runRate, int len);          // anda sem escrever nada
-    static int rgDacLevel(unsigned char amp, int vol);   // 0 a 15
+    static int rgDacLevel(unsigned char amp, int vol, int part=-1);   // 0 a 15
     void fillStream(std::vector<DivDelayedWrite>& stream, int sRate, size_t len);
     void notifyWaveChange(int wave);
     void getPaired(int ch, std::vector<DivChannelPair>& ret);

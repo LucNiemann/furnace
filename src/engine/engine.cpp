@@ -4125,6 +4125,14 @@ bool DivEngine::rgEnableSmsSamples(int ins, int chan) {
       liga(j);
       return true;
     }
+    // canal de FM do YM2612: a amostra toca pelo volume dos operadores
+    if (j>=0 && j<song.systemLen && rgFmPcmChan(chan) && i->type==DIV_INS_AMIGA && !song.systemFlags[j].getBool("rgFmPcm",false)) {
+      lockSave([this,j]() {
+        song.systemFlags[j].set("rgFmPcm",true);
+      });
+      updateSysFlags(j,false,true);
+      return true;
+    }
   }
   bool has=false;
   for (int j=0; j<song.systemLen; j++) {

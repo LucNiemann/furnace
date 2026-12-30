@@ -24706,3 +24706,27 @@ msgstr "Sega Mega Drive (com Mega CD, amostras e wavetables no PSG, XGM2: 3 cana
 
 msgid "Sega Genesis (with Sega CD, samples and wavetables on the PSG, XGM2: 3 PCM channels, extended channel 3)"
 msgstr "Sega Mega Drive (com Mega CD, amostras e wavetables no PSG, XGM2: 3 canais PCM, canal 3 estendido)"
+
+msgid "Samples on FM channels 1 to 5 (volume DAC)"
+msgstr "Amostras nos canais FM 1 a 5 (pelo volume)"
+
+msgid ""
+"use Generic Sample instruments on FM channels, besides the DAC.\n"
+"the FM wave is frozen at its peak and the operators' volume plays the sample.\n"
+"it is rougher than the DAC: up to 3 channels at once sound good.\n"
+"it needs a lot of CPU time on real hardware."
+msgstr ""
+"use instrumentos de amostra nos canais de FM, além do DAC.\n"
+"a onda do FM fica congelada no pico, e o volume dos operadores toca a amostra.\n"
+"é mais áspero que o DAC: até 3 canais ao mesmo tempo soam bem.\n"
+"no console de verdade, gasta muito processador."
+
+msgid "Better samples on channel 1 (uses the three square channels together)"
+msgstr "Amostra melhor no canal 1 (junta os três canais quadrados)"
+
+msgid ""
+"the volumes of the three square channels are added up, which gives 816 levels instead of 16.\n"
+"while channel 1 plays a sample, channels 2 and 3 are not heard."
+msgstr ""
+"os volumes dos três canais quadrados são somados: 816 níveis em vez de 16.\n"
+"enquanto o canal 1 toca uma amostra, os canais 2 e 3 não soam. o de ruído continua livre."

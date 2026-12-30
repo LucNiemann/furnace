@@ -154,6 +154,161 @@ void DivPlatformGenesis::processDAC(int iRate) {
   }
 }
 
+// RG: congela a onda do canal: algoritmo 7, ataque imediato e sem queda. A 1/4 de volta por 64 amostras do chip o OP4
+// (MULT 1) para no pico; o OP2 (MULT 3) anda 3/4 de volta no mesmo tempo e para no fundo. A frequência zero segura os dois ali.
+void DivPlatformGenesis::rgFmFreeze(int ch) {
+  Channel& c=chan[ch];
+  DivInstrumentFM p;
+  p.alg=7;
+  p.fb=0;
+  p.fms=0;
+  p.ams=0;
+  for (int i=0; i<4; i++) {
+    DivInstrumentFM::Operator& op=p.op[i];
+    op.enable=false;   // (o TL normal do canal fica em 127; o da amostra é escrito por fora)
+    op.am=0; op.ar=31; op.dr=0; op.d2r=0; op.rr=15; op.sl=0; op.rs=0; op.dt=3; op.ssgEnv=0; op.tl=127; op.kvs=0;
+    op.mult=(i==2)?3:1;
+  }
+  c.state=p;
+  c.opMask=15;
+  for (int i=0; i<4; i++) {
+    unsigned short baseAddr=chanOffs[ch]|opOffs[i];
+    DivInstrumentFM::Operator& op=c.state.op[i];
+    oldWrites[baseAddr+ADDR_TL]=-1;
+    rWrite(baseAddr+ADDR_TL,127);
+    rWrite(baseAddr+ADDR_MULT_DT,(op.mult&15)|(dtTable[op.dt&7]<<4));
+    rWrite(baseAddr+ADDR_RS_AR,(op.ar&31)|(op.rs<<6));
+    rWrite(baseAddr+ADDR_AM_DR,(op.dr&31)|(op.am<<7));
+    rWrite(baseAddr+ADDR_DT2_D2R,op.d2r&31);
+    rWrite(baseAddr+ADDR_SL_RR,(op.rr&15)|(op.sl<<4));
+    rWrite(baseAddr+ADDR_SSG,op.ssgEnv&15);
+  }
+  rWrite(chanOffs[ch]+ADDR_FB_ALG,7);
+  rWrite(chanOffs[ch]+ADDR_LRAF,IS_REALLY_MUTED(ch)?0:(c.pan<<6));
+  c.keyOn=true;
+  c.keyOff=false;
+  c.freqChanged=true;
+  c.fp.on=true;
+  c.fp.force=false;
+  c.fp.silent=true;
+  c.fp.state=0;
+  c.fp.want[0]=c.fp.want[1]=127;
+  c.fp.last[0]=c.fp.last[1]=127;
+}
+
+// RG: o canal volta a ser de FM: tudo do instrumento é escrito de novo
+void DivPlatformGenesis::rgFmLeave(int ch) {
+  bool force=chan[ch].fp.force;
+  chan[ch].fp=Channel::FmPcm();
+  chan[ch].fp.force=force;
+  chan[ch].insChanged=true;
+  chan[ch].sampleNote=DIV_NOTE_NULL;
+  chan[ch].sampleNoteDelta=0;
+  for (int i=0; i<4; i++) oldWrites[(chanOffs[ch]|opOffs[i])+ADDR_TL]=-1;
+}
+
+void DivPlatformGenesis::rgFmOut(int ch, int amp) {
+  Channel::FmPcm& f=chan[ch].fp;
+  int tl=127;
+  if (!isMuted[ch] && amp!=0) tl=MIN(127,rgFmTL[(amp<0)?-amp:amp]+127-(chan[ch].outVol&127));
+  if ((chan[ch].outVol&127)==0) tl=127;
+  f.want[0]=(amp>0)?tl:127;
+  f.want[1]=(amp<0)?tl:127;
+}
+
+void DivPlatformGenesis::rgFmRun(int iRate, std::vector<DivDelayedWrite>* stream, int time) {
+  // no VGM os dois lados são escritos a cada passo: a cadência fixa vira data stream
+  auto put=[&](int ch) {
+    if (stream==NULL) return;
+    stream->push_back(DivDelayedWrite(time,0x40000000+ch*4,chanOffs[ch]+0x4c,chan[ch].fp.want[0]));
+    stream->push_back(DivDelayedWrite(time,0x40000001+ch*4,chanOffs[ch]+0x48,chan[ch].fp.want[1]));
+  };
+  for (int i=0; i<5; i++) {
+    Channel::FmPcm& f=chan[i].fp;
+    if (!f.on || f.state==0) continue;
+    if (f.state==1) {
+      if (stream==NULL && !writes.empty()) continue;
+      f.state=2;
+      f.time=0;
+    }
+    if (f.state==2) {
+      f.time+=((double)chipClock/144.0)/(double)iRate;
+      if (f.time<64.0) continue;
+      if (stream!=NULL) {
+        stream->push_back(DivDelayedWrite(time,0x3ffffff0,chanOffs[i]+ADDR_FREQH,0));
+        stream->push_back(DivDelayedWrite(time,0x3ffffff1,chanOffs[i]+ADDR_FREQ,0));
+      } else {
+        immWrite(chanOffs[i]+ADDR_FREQH,0);
+        immWrite(chanOffs[i]+ADDR_FREQ,0);
+      }
+      f.state=3;
+      f.first=true;
+    }
+    DivSample* s=(f.sample>=0 && f.sample<parent->song.sampleLen)?parent->getSample(f.sample):NULL;
+    if (s==NULL || s->samples<1 || s->data8==NULL || f.rate<=0) {
+      if (!f.silent) {
+        rgFmOut(i,0);
+        put(i);
+        f.silent=true;
+      }
+      continue;
+    }
+    // a taxa da própria amostra, até 26,6 kHz (acima disso, pula amostras)
+    double step=MIN(f.rate,(double)chipClock/288.0);
+    if (f.first) {
+      f.first=false;
+      f.period=0;
+    } else {
+      f.period+=step;
+      if (f.period<iRate) continue;
+      f.period-=iRate;
+      if (f.period>=iRate) f.period=0;
+      f.pos+=f.rate/step;
+      if (!f.dir && s->isLoopable() && f.pos>=s->loopEnd) {
+        f.pos-=MAX(1,s->loopEnd-s->loopStart);
+        if (f.pos<s->loopStart || f.pos>=s->loopEnd) f.pos=s->loopStart;
+      } else if (f.pos>=s->samples) {
+        f.sample=-1;
+        rgFmOut(i,0);
+        put(i);
+        f.silent=true;
+        continue;
+      }
+    }
+    int p=(int)f.pos;
+    if (p>=(int)s->samples) p=s->samples-1;
+    rgFmOut(i,s->data8[f.dir?(s->samples-p-1):p]);
+    f.silent=false;
+    put(i);
+  }
+}
+
+// RG: põe na frente da fila o próximo TL de amostra, dividindo a vez com as outras escritas
+void DivPlatformGenesis::rgFmPump() {
+  if (flushFirst || skipRegisterWrites) return;
+  if (!writes.empty() && (writes.front().urgent || writes.front().addrOrVal || rgFmTurn)) {
+    rgFmTurn=false;
+    return;
+  }
+  for (int k=0; k<10; k++) {
+    int n=(rgFmNext+k)%10;
+    int ch=n>>1;
+    int side=n&1;
+    Channel::FmPcm& f=chan[ch].fp;
+    if (!f.on || f.state!=3 || f.want[side]==f.last[side]) continue;
+    f.last[side]=f.want[side];
+    urgentWrite(chanOffs[ch]+(side?0x48:0x4c),f.want[side]);
+    rgFmNext=(n+1)%10;
+    rgFmTurn=true;
+    return;
+  }
+}
+
+void DivPlatformGenesis::rgFmStream(std::vector<DivDelayedWrite>& stream, int sRate, size_t len) {
+  if (!rgFmPcm) return;
+  for (size_t i=0; i<len; i++) rgFmRun(sRate,&stream,i);
+}
+
 void DivPlatformGenesis::acquire_nuked(short** buf, size_t len) {
   thread_local short o[2];
   thread_local int os[2];
@@ -164,6 +319,10 @@ void DivPlatformGenesis::acquire_nuked(short** buf, size_t len) {
 
   for (size_t h=0; h<len; h++) {
     processDAC(rate);
+    if (rgFmPcm) {
+      rgFmRun(rate,NULL,0);
+      rgFmPump();
+    }
 
     if (delay>0) delay--;
 
@@ -271,6 +430,10 @@ void DivPlatformGenesis::acquire_ymfm(short** buf, size_t len) {
 
   for (size_t h=0; h<len; h++) {
     processDAC(rate);
+    if (rgFmPcm) {
+      rgFmRun(rate,NULL,0);
+      rgFmPump();
+    }
 
     if (delay>0) delay--;
   
@@ -439,6 +602,10 @@ void DivPlatformGenesis::acquire_nuked276(short** buf, size_t len) {
 
   for (size_t h=0; h<len; h++) {
     processDAC(rate);
+    if (rgFmPcm) {
+      rgFmRun(rate,NULL,0);
+      rgFmPump();
+    }
 
     int sum_l=0;
     int sum_r=0;
@@ -679,6 +846,7 @@ void DivPlatformGenesis::acquire(short** buf, size_t len) {
 
 void DivPlatformGenesis::fillStream(std::vector<DivDelayedWrite>& stream, int sRate, size_t len) {
   writes.clear();
+  rgFmStream(stream,sRate,len);
   for (size_t i=0; i<len; i++) {
     processDAC(sRate);
 
@@ -707,7 +875,7 @@ void DivPlatformGenesis::tick(bool sysTick) {
 
     if (chan[i].std.vol.had) {
       int inVol=chan[i].std.vol.val;
-      if (chan[i].dacMode && inVol>0) {
+      if ((chan[i].dacMode || chan[i].fp.on) && inVol>0) {
         inVol+=63;
       }
       chan[i].outVol=VOL_SCALE_LOG_BROKEN(chan[i].vol,MIN(127,inVol),127);
@@ -726,7 +894,7 @@ void DivPlatformGenesis::tick(bool sysTick) {
       }
     }
 
-    if (i>=5 && chan[i].dacMode) {
+    if (rgSmp(i)) {
       if (NEW_ARP_STRAT) {
         chan[i].handleArp();
       } else if (chan[i].std.arp.had && !chan[i].rawFreq) {
@@ -758,6 +926,10 @@ void DivPlatformGenesis::tick(bool sysTick) {
       if (chan[i].std.panL.had || chan[i].std.panR.had) {
         rWrite(chanOffs[5]+ADDR_LRAF,(IS_REALLY_MUTED(i)?0:(chan[5].pan<<6))|(chan[5].state.fms&7)|((chan[5].state.ams&3)<<4));
       }
+    } else if (chan[i].fp.on) {
+      if (chan[i].std.panL.had) chan[i].pan=(chan[i].pan&1)|(chan[i].std.panL.val?2:0);
+      if (chan[i].std.panR.had) chan[i].pan=(chan[i].pan&2)|(chan[i].std.panR.val?1:0);
+      if (chan[i].std.panL.had || chan[i].std.panR.had) rWrite(chanOffs[i]+ADDR_LRAF,IS_REALLY_MUTED(i)?0:(chan[i].pan<<6));
     } else {
       if (chan[i].std.panL.had) {
         chan[i].pan=chan[i].std.panL.val&3;
@@ -784,6 +956,14 @@ void DivPlatformGenesis::tick(bool sysTick) {
     }
 
     if (i>=6) continue;
+
+    if (chan[i].fp.on) {   // RG: amostra: as macros de FM não valem
+      if (chan[i].std.phaseReset.had && chan[i].std.phaseReset.val==1) {
+        chan[i].fp.pos=0;
+        chan[i].fp.first=true;
+      }
+      continue;
+    }
 
     if (chan[i].std.phaseReset.had) {
       if (chan[i].std.phaseReset.val==1 && chan[i].active) {
@@ -931,6 +1111,23 @@ void DivPlatformGenesis::tick(bool sysTick) {
 
   for (int i=0; i<csmChan; i++) {
     if (i==2 && extMode) continue;
+    if (chan[i].freqChanged && i<6 && chan[i].fp.on) {
+      // RG: amostra no canal de FM: a altura é a velocidade da amostra
+      double off=1.0;
+      Channel::FmPcm& f=chan[i].fp;
+      if (f.sample>=0 && f.sample<parent->song.sampleLen) {
+        DivSample* s=parent->getSample(f.sample);
+        if (s->centerRate>=1) off=(double)s->centerRate/parent->getCenterRate();
+      }
+      chan[i].freq=parent->calcFreq(chan[i].baseFreq,chan[i].pitch,chan[i].fixedArp?chan[i].baseNoteOverride:chan[i].arpOff,chan[i].fixedArp,false,2,chan[i].pitch2,1,1);
+      f.rate=MAX(1.0,chan[i].freq*off);
+      if (chan[i].keyOn) {
+        immWrite(chanOffs[i]+ADDR_FREQH,0x1c);   // F-Num 0x400, bloco 3
+        immWrite(chanOffs[i]+ADDR_FREQ,0);
+        hardResetElapsed+=2;
+      }
+      chan[i].freqChanged=false;
+    }
     if (chan[i].freqChanged) {
       if (chan[i].rawFreq) {
         chan[i].freq=(chan[i].baseFreq+chan[i].pitch)&0x3fff;
@@ -991,6 +1188,10 @@ void DivPlatformGenesis::tick(bool sysTick) {
       if (i<6) {
         immWrite(0x28,(chan[i].opMask<<4)|konOffs[i]);
         hardResetElapsed++;
+        if (chan[i].fp.on && chan[i].keyOn) {
+          chan[i].fp.state=1;
+          chan[i].fp.last[0]=chan[i].fp.last[1]=127;
+        }
       }
       chan[i].opMaskChanged=false;
       chan[i].keyOn=false;
@@ -1018,6 +1219,10 @@ void DivPlatformGenesis::tick(bool sysTick) {
             immWrite(baseAddr+ADDR_SL_RR,(op.rr&15)|(op.sl<<4));
           }
           immWrite(0x28,(chan[i].opMask<<4)|konOffs[i]);
+          if (chan[i].fp.on) {
+            chan[i].fp.state=1;
+            chan[i].fp.last[0]=chan[i].fp.last[1]=127;
+          }
         }
         chan[i].opMaskChanged=false;
         chan[i].keyOn=false;
@@ -1149,6 +1354,32 @@ void DivPlatformGenesis::commitState(int ch, DivInstrument* ins) {
 }
 
 int DivPlatformGenesis::dispatch(DivCommand c) {
+  if (c.chan<5 && chan[c.chan].fp.on) {   // RG: amostra num canal de FM
+    Channel::FmPcm& f=chan[c.chan].fp;
+    switch (c.cmd) {
+      case DIV_CMD_NOTE_OFF:
+      case DIV_CMD_NOTE_OFF_ENV:   // a onda continua congelada, em silêncio
+        f.sample=-1;
+        chan[c.chan].active=false;
+        chan[c.chan].keyOff=false;
+        if (c.cmd==DIV_CMD_NOTE_OFF_ENV) chan[c.chan].std.release();
+        return 1;
+      case DIV_CMD_SAMPLE_POS:
+        f.pos=c.value;
+        f.setPos=true;
+        return 1;
+      case DIV_CMD_SAMPLE_DIR:
+        f.dir=c.value;
+        return 1;
+      case DIV_CMD_FM_ALG: case DIV_CMD_FM_FB: case DIV_CMD_FM_FMS: case DIV_CMD_FM_AMS: case DIV_CMD_FM_MULT:
+      case DIV_CMD_FM_TL: case DIV_CMD_FM_AR: case DIV_CMD_FM_RS: case DIV_CMD_FM_AM: case DIV_CMD_FM_DR:
+      case DIV_CMD_FM_SL: case DIV_CMD_FM_RR: case DIV_CMD_FM_D2R: case DIV_CMD_FM_DT: case DIV_CMD_FM_SSG:
+      case DIV_CMD_FM_OPMASK:
+        return 1;
+      default:
+        break;
+    }
+  }
   switch (c.cmd) {
     case DIV_CMD_NOTE_ON: {
       DivInstrument* ins=parent->getIns(chan[c.chan].ins,DIV_INS_FM);
@@ -1166,6 +1397,42 @@ int DivPlatformGenesis::dispatch(DivCommand c) {
         chan[c.chan].keyOn=true;
         chan[c.chan].active=true;
         break;
+      }
+      // RG: amostra num canal de FM
+      if (rgFmCan(c.chan)) {
+        Channel::FmPcm& f=chan[c.chan].fp;
+        if (ins->type==DIV_INS_AMIGA) {
+          if (c.value!=DIV_NOTE_NULL) {
+            f.sample=ins->amiga.getSample(c.value);
+            chan[c.chan].sampleNote=c.value;
+            c.value=ins->amiga.getFreq(c.value);
+            chan[c.chan].sampleNoteDelta=c.value-chan[c.chan].sampleNote;
+          } else if (chan[c.chan].sampleNote!=DIV_NOTE_NULL) {
+            f.sample=ins->amiga.getSample(chan[c.chan].sampleNote);
+            c.value=ins->amiga.getFreq(chan[c.chan].sampleNote);
+          }
+          if (f.sample>=parent->song.sampleLen) f.sample=-1;
+          if (f.setPos) {
+            f.setPos=false;
+          } else {
+            f.pos=0;
+          }
+          f.first=true;
+          if (!f.on || f.force) rgFmFreeze(c.chan);
+          if (c.value!=DIV_NOTE_NULL) {
+            chan[c.chan].baseFreq=parent->calcBaseFreq(1,1,c.value,false);
+            chan[c.chan].rawFreq=false;
+            chan[c.chan].portaPause=false;
+            chan[c.chan].rgVibC=false;
+            chan[c.chan].note=c.value;
+            chan[c.chan].freqChanged=true;
+          }
+          chan[c.chan].macroInit(ins);
+          if (!chan[c.chan].std.vol.will) chan[c.chan].outVol=chan[c.chan].vol;
+          chan[c.chan].active=true;
+          break;
+        }
+        if (f.on) rgFmLeave(c.chan);
       }
       // RG: 2Fxx: a nota de FM entra por baixo da batida: o DAC, o sample, a taxa e o volume dele não mudam
       if (c.chan==5 && chan[5].underNext) {
@@ -1413,7 +1680,7 @@ int DivPlatformGenesis::dispatch(DivCommand c) {
         }
         break;
       }
-      if (c.chan>=5 && chan[c.chan].dacMode) {
+      if (rgSmp(c.chan)) {
         int destFreq=parent->calcBaseFreq(1,1,c.value2+chan[c.chan].sampleNoteDelta,false);
         bool return2=false;
         if (destFreq>chan[c.chan].baseFreq) {
@@ -1484,7 +1751,7 @@ int DivPlatformGenesis::dispatch(DivCommand c) {
       }
       if (c.chan==csmChan) {
         chan[c.chan].baseFreq=chan[c.chan].calcBaseFreq(c.value);
-      } else if (c.chan>=5 && chan[c.chan].dacMode) {
+      } else if (rgSmp(c.chan)) {
         chan[c.chan].baseFreq=parent->calcBaseFreq(1,1,c.value+chan[c.chan].sampleNoteDelta,false);
       } else {
         if (chan[c.chan].insChanged) {
@@ -1791,6 +2058,10 @@ int DivPlatformGenesis::dispatch(DivCommand c) {
 
 void DivPlatformGenesis::forceIns() {
   for (int i=0; i<6; i++) {
+    if (chan[i].fp.on) {   // RG: congela de novo (na hora, se está tocando; senão, na próxima nota)
+      if (chan[i].active) rgFmFreeze(i); else chan[i].fp.force=true;
+      continue;
+    }
     for (int j=0; j<4; j++) {
       unsigned short baseAddr=chanOffs[i]|opOffs[j];
       DivInstrumentFM::Operator& op=chan[i].state.op[j];
@@ -1873,6 +2144,7 @@ unsigned short DivPlatformGenesis::getPan(int ch) {
 
 DivSamplePos DivPlatformGenesis::getSamplePos(int ch) {
   if (extSys && ch>=6) ch-=3;   // RG: (faltava descontar os operadores do canal 3)
+  if (ch>=0 && ch<5 && chan[ch].fp.on) return DivSamplePos(chan[ch].fp.sample,(int)chan[ch].fp.pos,(int)chan[ch].fp.rate);
   if (rgXgm) {
     if (ch<rgPcm0 || ch>=rgPcm1) return DivSamplePos();
     return DivSamplePos(chan[ch].dacSample,chan[ch].dacPos,chan[ch].dacRate);
@@ -2080,7 +2352,7 @@ void DivPlatformGenesis::notifyPitchTable(int sample) {
 unsigned int DivPlatformGenesis::getMaxFreq(int ch) {
   if (ch==csmChan) return 0x3ff;
   // DAC mode maximum
-  if (ch>=rgPcm0) return 0x3ffff;
+  if (ch>=rgPcm0 || (ch>=0 && ch<5 && chan[ch].fp.on)) return 0x3ffff;
   return 0x3fff;
 }
 
@@ -2139,6 +2411,8 @@ void DivPlatformGenesis::setFlags(const DivConfig& flags) {
     chipType=1;
   }
   noExtMacros=flags.getBool("noExtMacros",false);
+  rgFmPcm=flags.getBool("rgFmPcm",false);
+  if (!rgFmPcm) for (int i=0; i<5; i++) if (chan[i].fp.on) rgFmLeave(i);
   sharedExtBlock=flags.getBool("sharedExtBlock",false);
   fbAllOps=flags.getBool("fbAllOps",false);
   msw=flags.getBool("msw",false);
@@ -2197,6 +2471,8 @@ int DivPlatformGenesis::init(DivEngine* p, int channels, int sugRate, const DivC
     dacVolTable[127-i]=128*pow(10.0f,(float)(-i)*0.75f/20.0f);
   }
   dacVolTable[0]=0;
+  rgFmTL[0]=127;
+  for (int i=1; i<=128; i++) rgFmTL[i]=(unsigned char)round(-20.0*log10((double)i/128.0)/0.75);
 
   reset();
   return 10;

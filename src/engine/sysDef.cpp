@@ -365,7 +365,30 @@ DivInstrumentType DivEngine::getPreferInsSecondType(int chan) {
     if (sys>=0 && sys<song.systemLen && song.system[sys]==DIV_SYSTEM_SMS && !song.systemFlags[sys].getBool("rgDac",false)) return DIV_INS_NULL;
   }
 
+  // RG: canais de FM do YM2612 tocando amostra
+  if (rgFmPcmChan(chan) && song.systemFlags[song.dispatchOfChan[chan]].getBool("rgFmPcm",false)) return DIV_INS_AMIGA;
+
   return song.chanDef[chan].insType[1];
+}
+
+bool DivEngine::rgFmPcmChan(int chan) {
+  if (chan<0 || chan>=song.chans || song.dispatchChanOfChan[chan]<0) return false;
+  int sys=song.dispatchOfChan[chan];
+  if (sys<0 || sys>=song.systemLen) return false;
+  int ch=song.dispatchChanOfChan[chan];
+  switch (song.system[sys]) {
+    case DIV_SYSTEM_YM2612:
+    case DIV_SYSTEM_YM2612_DUALPCM:
+    case DIV_SYSTEM_YM2612_XGM:
+      return ch<5;
+    case DIV_SYSTEM_YM2612_EXT:
+    case DIV_SYSTEM_YM2612_CSM:
+    case DIV_SYSTEM_YM2612_DUALPCM_EXT:
+    case DIV_SYSTEM_YM2612_XGM_EXT:
+      return ch<2 || ch==6 || ch==7;
+    default:
+      return false;
+  }
 }
 
 int DivEngine::minVGMVersion(DivSystem which) {

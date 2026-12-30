@@ -23,7 +23,18 @@
 #include "../utfutils.h"
 #include "song.h"
 #include "platform/sms.h"
+#include "platform/genesis.h"
 #include <map>
+
+static bool rgIsOPN2(DivSystem s) {
+  switch (s) {
+    case DIV_SYSTEM_YM2612: case DIV_SYSTEM_YM2612_EXT: case DIV_SYSTEM_YM2612_CSM: case DIV_SYSTEM_YM2612_DUALPCM:
+    case DIV_SYSTEM_YM2612_DUALPCM_EXT: case DIV_SYSTEM_YM2612_XGM: case DIV_SYSTEM_YM2612_XGM_EXT:
+      return true;
+    default:
+      return false;
+  }
+}
 
 // this function is so long
 // may as well make it something else
@@ -1971,7 +1982,7 @@ SafeWriter* DivEngine::saveVGM(bool* sysToExport, bool loop, int version, bool p
     size_t fix;
   };
   struct SmsBlock {
-    int sample, vol, first, last;
+    int sample, vol, first, last, part;
     std::vector<unsigned char> data;   // wavetable: a volta pronta
   };
   struct SmsFix {
@@ -2237,6 +2248,10 @@ SafeWriter* DivEngine::saveVGM(bool* sysToExport, bool loop, int version, bool p
       if (prevOrder!=ord) {
         logI("registering order change %d on %d",prevOrder, prevRow);
         ord=prevOrder;
+        // (e o canal de FM que toca amostra é congelado de novo: no fim da música ele pode ter outro instrumento)
+        if (prevOrder==loopOrder) for (int i=0; i<song.systemLen; i++) {
+          if (willExport[i] && rgIsOPN2(song.system[i])) ((DivPlatformGenesis*)disCont[i].dispatch)->rgFmForce();
+        }
         smsForce=true;   // a volta da música pode cair aqui: o que está soando é mandado de novo
 
         if (patternHints) {
@@ -2345,6 +2360,18 @@ SafeWriter* DivEngine::saveVGM(bool* sysToExport, bool loop, int version, bool p
       }
     }
 
+    // RG: amostras nos canais de FM do YM2612: os TL saem um a um, e no fim viram data streams (rgLightenVGM)
+    if (!directStream) {
+      for (int i=0; i<song.systemLen; i++) {
+        if (!willExport[i] || !rgIsOPN2(song.system[i])) continue;
+        ((DivPlatformGenesis*)disCont[i].dispatch)->rgFmStream(delayedWrites[i],44100,totalWait);
+        for (DivDelayedWrite& j: delayedWrites[i]) {
+          sortedWrites.push_back(std::pair<int,DivDelayedWrite>(i,j));
+        }
+        delayedWrites[i].clear();
+      }
+    }
+
     // RG: SN76489 pelo volume
     if (!smsStreams.empty()) {
       int smsOrder=0x40000000;
@@ -2377,6 +2404,7 @@ SafeWriter* DivEngine::saveVGM(bool* sysToExport, bool loop, int version, bool p
               SmsBlock b;
               b.sample=-1;
               b.vol=0;
+              b.part=-1;
               b.first=0;
               b.last=4;
               // 22 00 escreve E2 e 02: o mesmo valor duas vezes
@@ -2419,9 +2447,9 @@ SafeWriter* DivEngine::saveVGM(bool* sysToExport, bool loop, int version, bool p
         std::string k;
         if (st.wave) {
           k="w";
-          for (int j=0; j<32; j++) k+=(char)('A'+15-DivPlatformSMS::rgDacLevel(st.out[j]*17,st.vol));
+          for (int j=0; j<32; j++) k+=(char)('A'+15-DivPlatformSMS::rgDacLevel(st.out[j]*17,st.vol,st.part));
         } else {
-          k=fmt::sprintf("s%d.%d",st.sample,st.vol);
+          k=fmt::sprintf("s%d.%d.%d",st.sample,st.vol,st.part);
         }
         std::map<std::string,int>::iterator it=smsKeys.find(k);
         int key=0;
@@ -2429,6 +2457,7 @@ SafeWriter* DivEngine::saveVGM(bool* sysToExport, bool loop, int version, bool p
           SmsBlock b;
           b.sample=st.wave?-1:st.sample;
           b.vol=st.vol;
+          b.part=st.part;
           b.first=st.wave?0:INT_MAX;
           b.last=0;
           if (st.wave) {
@@ -2604,7 +2633,7 @@ SafeWriter* DivEngine::saveVGM(bool* sysToExport, bool loop, int version, bool p
       where.push_back((int)bank.size()-b.first);
       for (int i=b.first; i<b.last; i++) {
         unsigned char amp=(i<(int)smp->samples && smp->data8!=NULL)?(((unsigned char)smp->data8[i])^0x80):0;
-        bank.push_back(15-DivPlatformSMS::rgDacLevel(amp,b.vol));
+        bank.push_back(15-DivPlatformSMS::rgDacLevel(amp,b.vol,b.part));
       }
     }
     for (SmsFix& i: smsFixes) {
