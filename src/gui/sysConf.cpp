@@ -134,6 +134,14 @@ bool FurnaceGUI::drawSysConf(int chan, int sysPos, DivSystem type, DivConfig& fl
         if (ImGui::IsItemHovered()) {
           ImGui::SetTooltip("%s",_("the 8 samples share the DAC's 8 bits. lower this if loud parts distort.\nthe ROM compiler finds the best level by itself."));
         }
+        bool msdk8=flags.getBool("msdk8",false);
+        if (ImGui::Checkbox(_("Same noise as the ROM (each channel in 8 bits)"),&msdk8)) {
+          e->lockSave([&]() { flags.set("msdk8",msdk8); });
+          altered=true;
+        }
+        if (ImGui::IsItemHovered()) {
+          ImGui::SetTooltip("%s",_("the ROM stores each sound in 8 bits before mixing, which adds a bit of noise.\nturn this on to hear it as on the console. when off, only the final mix is in 8 bits."));
+        }
       }
 
       // Registro Gamer: amostras nos canais de FM pelo volume

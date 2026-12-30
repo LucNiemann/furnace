@@ -74,8 +74,9 @@ class DivPlatformGenesis: public DivPlatformOPN {
       struct PcmWave {
         int num;
         unsigned int len;
+        bool volta;   // a amostra em loop já deu uma volta
         DivWaveSynth ws;
-        PcmWave(): num(-1), len(32) {}
+        PcmWave(): num(-1), len(32), volta(false) {}
       } wv;
       Channel(bool linear=true):
         FMChannelStereo(linear),
@@ -105,6 +106,7 @@ class DivPlatformGenesis: public DivPlatformOPN {
     bool rgMsdk=false, rgMsdkQuiet=false;   // MegaSampleDK: 6 a 13 (8 PCM)
     int rgMsdkGain=70;
     double rgMsdkVol[128];
+    bool rgMsdk8=false;   // MegaSampleDK: cada voz arredondada em 8 bits antes da soma, como na ROM
     int rgPcm0, rgPcm1, rgPcmRate;
     int rgVolOut[16]; // (registro para exportar: volume de sample já avisado)
     bool rgIsPcm(int ch) { return ch>=rgPcm0; }

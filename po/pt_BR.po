@@ -24777,3 +24777,10 @@ msgstr "Sega Mega Drive (XGM: 4 canais PCM)"
 
 msgid "Sega Genesis (XGM: 4 PCM channels, extended channel 3)"
 msgstr "Sega Mega Drive (XGM: 4 canais PCM, canal 3 estendido)"
+
+msgid "Same noise as the ROM (each channel in 8 bits)"
+msgstr "Mesmo chiado da ROM (cada canal em 8 bits)"
+
+
+msgid "the ROM stores each sound in 8 bits before mixing, which adds a bit of noise.\nturn this on to hear it as on the console. when off, only the final mix is in 8 bits."
+msgstr "a ROM guarda cada som em 8 bits antes de somar, e isso acrescenta um pouco de chiado.\nligue para ouvir como no console. desligado, só a soma final fica em 8 bits."

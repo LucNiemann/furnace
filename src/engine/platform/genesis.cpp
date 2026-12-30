@@ -23,6 +23,47 @@
 #include <string.h>
 #include <math.h>
 
+// RG: MegaSampleDK: lê a amostra na taxa do driver com filtro (seno cardinal com janela de Kaiser, o mesmo que o compilador da ROM
+// usa), e não pulando pontos: uma amostra de 44 kHz tocada a 13,3 kHz enchia o som de chiado e notas falsas.
+// No console não custa nada: lá o som já vem pronto na ROM
+#define RG_FILTRO_Z 10
+#define RG_FILTRO_N 256
+static double rgFiltra(DivSample* s, int pos, double frac, double passo, bool tras, bool volta) {
+  static float tab[RG_FILTRO_Z*RG_FILTRO_N+2];
+  static bool pronta=[]() {
+    auto i0=[](double x) { double r=1.0, t=1.0; for (int k=1; k<30; k++) { t*=(x/(2.0*k))*(x/(2.0*k)); r+=t; } return r; };
+    for (int i=0; i<=RG_FILTRO_Z*RG_FILTRO_N; i++) {
+      double x=(double)i/RG_FILTRO_N, w=x/RG_FILTRO_Z;
+      tab[i]=((i==0)?1.0:(sin(M_PI*x)/(M_PI*x)))*i0(5.0*sqrt(1.0-w*w))/i0(5.0);
+    }
+    tab[RG_FILTRO_Z*RG_FILTRO_N+1]=0;
+    return true;
+  }();
+  (void)pronta;
+  double fc=(passo>1.0)?(1.0/passo):1.0;
+  int meia=MIN(4096,(int)(RG_FILTRO_Z/fc)), n=s->samples;
+  bool dezesseis=(s->depth==DIV_SAMPLE_DEPTH_16BIT && s->data16!=NULL);
+  bool gira=(!tras && s->isLoopable() && s->loopEnd>s->loopStart);
+  int ini=s->loopStart, fim=s->loopEnd, tam=fim-ini;
+  double soma=0, peso=0;
+  for (int k=-meia; k<=meia+1; k++) {
+    double x=fabs(k-frac)*fc*RG_FILTRO_N;
+    if (x>=RG_FILTRO_Z*RG_FILTRO_N) continue;
+    int xi=(int)x;
+    double h=tab[xi]+(tab[xi+1]-tab[xi])*(x-xi);
+    peso+=h;
+    int p=pos+k;
+    if (gira) {
+      if (p>=fim) p=ini+(p-ini)%tam;
+      else if (volta && p<ini) p=fim-1-(ini-1-p)%tam;
+    }
+    if (p<0 || p>=n) continue;
+    if (tras) p=n-1-p;
+    soma+=h*(dezesseis?(s->data16[p]/256.0):s->data8[p]);
+  }
+  return (peso!=0)?(soma/peso):0.0;
+}
+
 #define CHIP_FREQBASE fmFreqBase
 #define CHIP_DIVIDER fmDivBase
 
@@ -83,6 +124,7 @@ void DivPlatformGenesis::processDAC(int iRate) {
 
       rgMsdkQuiet=false;
       int sample=0;
+      double rgSoma=0;   // MegaSampleDK: a soma das vozes, sem arredondar
       for (int i=rgPcm0; i<rgPcm1; i++) {
         if (chan[i].dacSample==-2) {   // MegaSampleDK: onda, em volta
           if (isMuted[i] || !chan[i].active) {
@@ -97,8 +139,9 @@ void DivPlatformGenesis::processDAC(int iRate) {
               soma+=(q-p)*(CLAMP(w.ws.output[(unsigned int)(p+1e-9)%w.len],0,255)-127.5);
               p=q;
             }
-            chan[i].dacOutput=(int)round(soma/larg*rgMsdkVol[chan[i].outVol&127]);
-            sample+=chan[i].dacOutput;
+            double v=soma/larg*rgMsdkVol[chan[i].outVol&127];
+            chan[i].dacOutput=(int)round(v);
+            rgSoma+=rgMsdk8?chan[i].dacOutput:v;
           }
           chan[i].dacPeriod+=chan[i].dacRate;
           chan[i].dacPos=(chan[i].dacPos+chan[i].dacPeriod/rgPcmRate)%chan[i].wv.len;
@@ -112,8 +155,13 @@ void DivPlatformGenesis::processDAC(int iRate) {
               chan[i].dacOutput=(s->data8[chan[i].dacDirection?(s->samples-chan[i].dacPos-1):chan[i].dacPos]*dacVolTable[chan[i].outVol])>>7;
             }
             // MegaSampleDK: cada voz já vem no volume final, e a soma nunca satura (o compilador da ROM garante)
-            if (rgMsdk) chan[i].dacOutput=(int)round((double)s->data8[chan[i].dacDirection?(s->samples-chan[i].dacPos-1):chan[i].dacPos]*rgMsdkVol[chan[i].outVol&127]);
-            sample+=chan[i].dacOutput;
+            if (rgMsdk) {
+              double v=rgFiltra(s,chan[i].dacPos,(double)chan[i].dacPeriod/rgPcmRate,(double)chan[i].dacRate/rgPcmRate,chan[i].dacDirection,chan[i].wv.volta)*rgMsdkVol[chan[i].outVol&127];
+              chan[i].dacOutput=(int)round(v);
+              rgSoma+=rgMsdk8?chan[i].dacOutput:v;
+            } else {
+              sample+=chan[i].dacOutput;
+            }
             if (rgXgm && !rgMsdk) sample=CLAMP(sample,-128,127);   // RG: o driver satura a cada canal somado
           } else {
             chan[i].dacOutput=0;
@@ -125,6 +173,7 @@ void DivPlatformGenesis::processDAC(int iRate) {
                 ++chan[i].dacPos;
                 if (!chan[i].dacDirection && (s->isLoopable() && chan[i].dacPos>=(unsigned int)s->loopEnd)) {
                   chan[i].dacPos=s->loopStart;
+                  chan[i].wv.volta=true;
                 } else if (chan[i].dacPos>=s->samples) {
                   chan[i].dacSample=-1;
                   chan[i].dacPeriod=0;
@@ -138,6 +187,7 @@ void DivPlatformGenesis::processDAC(int iRate) {
           }
         }
       }
+      if (rgMsdk) sample=(int)round(rgSoma);
       //sample>>=1;
       if (sample<-128) sample=-128;
       if (sample>127) sample=127;
@@ -1579,6 +1629,7 @@ int DivPlatformGenesis::dispatch(DivCommand c) {
           chan[c.chan].setPos=false;
         } else {
           chan[c.chan].dacPos=0;
+          chan[c.chan].wv.volta=false;
         }
         chan[c.chan].dacPeriod=0;
         if (c.value!=DIV_NOTE_NULL) {
@@ -2545,6 +2596,7 @@ void DivPlatformGenesis::setFlags(const DivConfig& flags) {
   CHECK_CUSTOM_CLOCK;
   rgPcmRate=(rgXgm && !rgXgm2 && !rgMsdk)?14000:(chipClock/576);
   rgMsdkGain=flags.getInt("msdkGain",70);
+  rgMsdk8=flags.getBool("msdk8",false);
   for (int i=0; i<128; i++) rgMsdkVol[i]=(i==0)?0.0:(rgMsdkGain/100.0*pow(10.0,-(127-i)*0.75/20.0));
   if (useYMFM==1 || useYMFM==3) {
     if (fm_ymfm!=NULL) delete fm_ymfm;
