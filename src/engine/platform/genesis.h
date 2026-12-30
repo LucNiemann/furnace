@@ -89,13 +89,16 @@ class DivPlatformGenesis: public DivPlatformOPN {
         dacOutput(0) {}
     };
     // RG: 12: o sistema XGM tem FM 1 a 6 (0 a 5) e PCM 1 a 4 (6 a 9)
-    Channel chan[12];
-    DivDispatchOscBuffer* oscBuf[12];
-    bool isMuted[12];
+    Channel chan[16];
+    DivDispatchOscBuffer* oscBuf[16];
+    bool isMuted[16];
     // RG: canais de PCM somados por software: DualPCM = 5 e 6; XGM = 6 a 9 (o FM 6 fica com coluna própria)
     bool rgXgm, rgXgm2;
+    bool rgMsdk=false, rgMsdkQuiet=false;   // MegaSampleDK: 6 a 13 (8 PCM)
+    int rgMsdkGain=70;
+    double rgMsdkVol[128];
     int rgPcm0, rgPcm1, rgPcmRate;
-    int rgVolOut[12]; // (registro para exportar: volume de sample já avisado)
+    int rgVolOut[16]; // (registro para exportar: volume de sample já avisado)
     bool rgIsPcm(int ch) { return ch>=rgPcm0; }
     bool rgPcmAtivo() { for (int i=rgPcm0; i<rgPcm1; i++) if (chan[i].dacSample!=-1) return true; return false; }
     bool rgPcmMudo() { for (int i=rgPcm0; i<rgPcm1; i++) if (!isMuted[i]) return false; return true; }
@@ -182,7 +185,8 @@ class DivPlatformGenesis: public DivPlatformOPN {
     unsigned int getMaxFreq(int ch);
     void setSoftPCM(bool value);
     void setXgm(bool value);
-    int getPortaFloor(int ch);
+    void setMsdk();
+    virtual int getPortaFloor(int ch);
     void poke(unsigned int addr, unsigned short val);
     void poke(std::vector<DivRegWrite>& wlist);
     // RG: modo VGM Music Maker: o tocador do VGMMM escreve direto nos registradores (rgVge.cpp)
@@ -198,5 +202,22 @@ class DivPlatformGenesis: public DivPlatformOPN {
       rgVge(false),
       DivPlatformOPN(2, 6, 6, 6, 6, 9437184.0, 72, 32, false, 7) {}
     ~DivPlatformGenesis();
+};
+
+class DivPlatformGenesisMsdk: public DivPlatformGenesis {
+  public:
+    int dispatch(DivCommand c);
+    SharedChannel* getChanState(int chan);
+    DivMacroInt* getChanMacroInt(int ch);
+    unsigned short getPan(int chan);
+    DivSamplePos getSamplePos(int ch);
+    DivDispatchOscBuffer* getOscBuffer(int chan);
+    int mapVelocity(int ch, float vel);
+    float getGain(int ch, int vol);
+    void muteChannel(int ch, bool mute);
+    bool keyOffAffectsArp(int ch);
+    bool keyOffAffectsPorta(int ch);
+    int getPortaFloor(int ch);
+    unsigned int getMaxFreq(int ch);
 };
 #endif

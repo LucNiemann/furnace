@@ -241,6 +241,7 @@ void putDispatchChip(void* data, int type) {
     case DIV_SYSTEM_YM2612:
     case DIV_SYSTEM_YM2612_EXT:
     case DIV_SYSTEM_YM2612_XGM:
+    case DIV_SYSTEM_YM2612_MSDK:
     case DIV_SYSTEM_YM2612_DUALPCM:
     case DIV_SYSTEM_YM2612_XGM_EXT:
     case DIV_SYSTEM_YM2612_DUALPCM_EXT: {
@@ -578,6 +579,7 @@ void putDispatchChan(void* data, int chanNum, int type) {
     }
     case DIV_SYSTEM_YM2612:
     case DIV_SYSTEM_YM2612_XGM:
+    case DIV_SYSTEM_YM2612_MSDK:
     case DIV_SYSTEM_YM2612_DUALPCM: {
       GENESIS_CHAN_DEBUG;
       break;

@@ -35,6 +35,7 @@ bool FurnaceGUI::drawSysConf(int chan, int sysPos, DivSystem type, DivConfig& fl
     case DIV_SYSTEM_YM2612:
     case DIV_SYSTEM_YM2612_EXT: 
     case DIV_SYSTEM_YM2612_XGM:
+    case DIV_SYSTEM_YM2612_MSDK:
     case DIV_SYSTEM_YM2612_DUALPCM:
     case DIV_SYSTEM_YM2612_XGM_EXT:
     case DIV_SYSTEM_YM2612_DUALPCM_EXT:
@@ -116,6 +117,20 @@ bool FurnaceGUI::drawSysConf(int chan, int sysPos, DivSystem type, DivConfig& fl
         if (ImGui::Checkbox(_("XGM2 driver (samples mixed at 13.3kHz, 3 channels)"),&xgm2)) {
           e->lockSave([&]() { flags.set("xgm2",xgm2); });
           altered=true;
+        }
+      }
+
+      if (type==DIV_SYSTEM_YM2612_MSDK) {
+        int msdkGain=flags.getInt("msdkGain",70);
+        ImGui::Text(_("Sample mix level (MegaSampleDK):"));
+        if (CWSliderInt("##MsdkGain",&msdkGain,10,100,"%d%%")) {
+          if (msdkGain<10) msdkGain=10;
+          if (msdkGain>100) msdkGain=100;
+          e->lockSave([&]() { flags.set("msdkGain",msdkGain); });
+          altered=true;
+        } rightClickable
+        if (ImGui::IsItemHovered()) {
+          ImGui::SetTooltip("%s",_("the 8 samples share the DAC's 8 bits. lower this if loud parts distort.\nthe ROM compiler finds the best level by itself."));
         }
       }
 

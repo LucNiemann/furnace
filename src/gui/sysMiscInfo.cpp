@@ -87,6 +87,7 @@ const char* FurnaceGUI::getSystemPartNumber(DivSystem sys, DivConfig& flags) {
     case DIV_SYSTEM_YM2612:
     case DIV_SYSTEM_YM2612_CSM:
     case DIV_SYSTEM_YM2612_XGM:
+    case DIV_SYSTEM_YM2612_MSDK:
     case DIV_SYSTEM_YM2612_DUALPCM:
     case DIV_SYSTEM_YM2612_XGM_EXT:
     case DIV_SYSTEM_YM2612_DUALPCM_EXT:

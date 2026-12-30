@@ -379,6 +379,7 @@ bool DivEngine::rgFmPcmChan(int chan) {
   switch (song.system[sys]) {
     case DIV_SYSTEM_YM2612:
     case DIV_SYSTEM_YM2612_DUALPCM:
+    case DIV_SYSTEM_YM2612_MSDK:
     case DIV_SYSTEM_YM2612_XGM:
       return ch<5;
     case DIV_SYSTEM_YM2612_EXT:
@@ -2489,6 +2490,30 @@ void DivEngine::registerSystems() {
     fmOPN2EffectHandlerMap,
     fmOPN2PostEffectHandlerMap,
     fmExtChEffectHandlerMap
+  );
+
+  // Registro Gamer: os canais do driver MegaSampleDK
+  sysDefs[DIV_SYSTEM_YM2612_MSDK]=new DivSysDef(
+    _("Yamaha YM2612 (OPN2) with 8 PCM (MegaSampleDK)"), NULL, 0xf9, 0, 13, 13, 13,
+    true, false, 0x150, false, 1U<<DIV_SAMPLE_DEPTH_8BIT, 0, 0,
+    _("the YM2612 as used by the MegaSampleDK driver (Sega Mega Drive/Genesis).\neight sample channels are mixed by the 68000 (at 13.3kHz) and sent to the chip's only DAC, which takes the place of FM 6."),
+    DivChanDefFunc({
+      DivChanDef(_("FM 1")      , "F1", DIV_CH_FM , DIV_INS_FM),
+      DivChanDef(_("FM 2")      , "F2", DIV_CH_FM , DIV_INS_FM),
+      DivChanDef(_("FM 3")      , "F3", DIV_CH_FM , DIV_INS_FM),
+      DivChanDef(_("FM 4")      , "F4", DIV_CH_FM , DIV_INS_FM),
+      DivChanDef(_("FM 5")      , "F5", DIV_CH_FM , DIV_INS_FM),
+      DivChanDef(_("PCM 1")     , "P1", DIV_CH_PCM, DIV_INS_AMIGA),
+      DivChanDef(_("PCM 2")     , "P2", DIV_CH_PCM, DIV_INS_AMIGA),
+      DivChanDef(_("PCM 3")     , "P3", DIV_CH_PCM, DIV_INS_AMIGA),
+      DivChanDef(_("PCM 4")     , "P4", DIV_CH_PCM, DIV_INS_AMIGA),
+      DivChanDef(_("PCM 5")     , "P5", DIV_CH_PCM, DIV_INS_AMIGA),
+      DivChanDef(_("PCM 6")     , "P6", DIV_CH_PCM, DIV_INS_AMIGA),
+      DivChanDef(_("PCM 7")     , "P7", DIV_CH_PCM, DIV_INS_AMIGA),
+      DivChanDef(_("PCM 8")     , "P8", DIV_CH_PCM, DIV_INS_AMIGA)
+    }),
+    fmOPN2EffectHandlerMap,
+    fmOPN2PostEffectHandlerMap
   );
 
   // Registro Gamer: os canais do driver XGM (SGDK)

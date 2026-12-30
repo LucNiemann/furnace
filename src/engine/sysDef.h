@@ -287,6 +287,7 @@ enum DivSystem {
   DIV_SYSTEM_AICA, // Registro Gamer: Sega Dreamcast
   DIV_SYSTEM_YM2612_XGM, // Registro Gamer: YM2612 com os canais de PCM do driver XGM (SGDK)
   DIV_SYSTEM_YM2612_XGM_EXT, // Registro Gamer: idem, com o canal 3 expandido
+  DIV_SYSTEM_YM2612_MSDK, // Registro Gamer: YM2612 com 5 FM e 8 PCM (driver MegaSampleDK)
 
   DIV_SYSTEM_MAX
 };

@@ -24730,3 +24730,26 @@ msgid ""
 msgstr ""
 "os volumes dos três canais quadrados são somados: 816 níveis em vez de 16.\n"
 "enquanto o canal 1 toca uma amostra, os canais 2 e 3 não soam. o de ruído continua livre."
+
+msgid "Yamaha YM2612 (OPN2) with 8 PCM (MegaSampleDK)"
+msgstr "Yamaha YM2612 (OPN2) com 8 PCM (MegaSampleDK)"
+
+msgid ""
+"the YM2612 as used by the MegaSampleDK driver (Sega Mega Drive/Genesis).\n"
+"eight sample channels are mixed by the 68000 (at 13.3kHz) and sent to the chip's only DAC, which takes the place of FM 6."
+msgstr ""
+"o YM2612 como o driver MegaSampleDK usa (Sega Mega Drive).\n"
+"oito canais de amostra são somados pelo 68000 (a 13,3 kHz) e saem pelo único DAC do chip, que fica no lugar do FM 6."
+
+msgid "Sega Genesis (MegaSampleDK: 5 FM and 8 PCM channels)"
+msgstr "Sega Mega Drive (MegaSampleDK: 5 canais de FM e 8 de PCM)"
+
+msgid "Sample mix level (MegaSampleDK):"
+msgstr "Nível da mistura das amostras (MegaSampleDK):"
+
+msgid ""
+"the 8 samples share the DAC's 8 bits. lower this if loud parts distort.\n"
+"the ROM compiler finds the best level by itself."
+msgstr ""
+"as 8 amostras dividem os 8 bits do DAC. abaixe se as partes altas distorcerem.\n"
+"o compilador da ROM acha o melhor nível sozinho."
