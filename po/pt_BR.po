@@ -24754,5 +24754,26 @@ msgstr ""
 "as 8 amostras dividem os 8 bits do DAC. abaixe se as partes altas distorcerem.\n"
 "o compilador da ROM acha o melhor nível sozinho."
 
-msgid "Sega Genesis (5 FM + 8 PCM channels on the DAC, MegaSampleDK)"
-msgstr "Sega Mega Drive (5 FM + 8 canais PCM no DAC, MegaSampleDK)"
+msgid "Sega Genesis (MegaSampleDK: 5 FM + 8 PCM or wavetable channels)"
+msgstr "Sega Mega Drive (MegaSampleDK: 5 FM + 8 canais PCM ou wavetable)"
+
+msgid "Sega Genesis (MegaSampleDK: 5 FM + 8 PCM or wavetable channels, extended channel 3)"
+msgstr "Sega Mega Drive (MegaSampleDK: 5 FM + 8 canais PCM ou wavetable, canal 3 estendido)"
+
+msgid "Sega Genesis (MegaSampleDK: 5 FM + 8 PCM or wavetable channels, extended channel 3, CSM on emulators only)"
+msgstr "Sega Mega Drive (MegaSampleDK: 5 FM + 8 canais PCM ou wavetable, canal 3 estendido, CSM só em emulador)"
+
+msgid "Sega Genesis (with Sega CD, MegaSampleDK: 5 FM + 8 PCM or wavetable channels)"
+msgstr "Sega Mega Drive (com Mega CD, MegaSampleDK: 5 FM + 8 canais PCM ou wavetable)"
+
+msgid "Sega Genesis (with Sega CD, MegaSampleDK: 5 FM + 8 PCM or wavetable channels, extended channel 3)"
+msgstr "Sega Mega Drive (com Mega CD, MegaSampleDK: 5 FM + 8 canais PCM ou wavetable, canal 3 estendido)"
+
+msgid "Sega Genesis (with Sega CD, MegaSampleDK: 5 FM + 8 PCM or wavetable channels, extended channel 3, CSM on emulators only)"
+msgstr "Sega Mega Drive (com Mega CD, MegaSampleDK: 5 FM + 8 canais PCM ou wavetable, canal 3 estendido, CSM só em emulador)"
+
+msgid "Sega Genesis (XGM: 4 PCM channels)"
+msgstr "Sega Mega Drive (XGM: 4 canais PCM)"
+
+msgid "Sega Genesis (XGM: 4 PCM channels, extended channel 3)"
+msgstr "Sega Mega Drive (XGM: 4 canais PCM, canal 3 estendido)"

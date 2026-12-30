@@ -166,11 +166,53 @@ void initSystemPresetsGameConsoles(std::vector<FurnaceGUISysCategory>& sysCatego
       }
     );
   ENTRY( // Registro Gamer: MegaSampleDK
-    _("Sega Genesis (5 FM + 8 PCM channels on the DAC, MegaSampleDK)"), {
+    _("Sega Genesis (MegaSampleDK: 5 FM + 8 PCM or wavetable channels)"), {
       CH(DIV_SYSTEM_YM2612_MSDK, 1.0f, 0, ""),
       CH(DIV_SYSTEM_SMS, 0.68f, 0, "")
     }
   );
+    SUB_ENTRY( // Registro Gamer: MegaSampleDK
+      _("Sega Genesis (MegaSampleDK: 5 FM + 8 PCM or wavetable channels, extended channel 3)"), {
+        CH(DIV_SYSTEM_YM2612_MSDK_EXT, 1.0f, 0, ""),
+        CH(DIV_SYSTEM_SMS, 0.68f, 0, "")
+      }
+    );
+    SUB_ENTRY( // Registro Gamer: MegaSampleDK
+      _("Sega Genesis (MegaSampleDK: 5 FM + 8 PCM or wavetable channels, extended channel 3, CSM on emulators only)"), {
+        CH(DIV_SYSTEM_YM2612_MSDK_CSM, 1.0f, 0, ""),
+        CH(DIV_SYSTEM_SMS, 0.68f, 0, "")
+      }
+    );
+    SUB_ENTRY( // Registro Gamer: MegaSampleDK
+      _("Sega Genesis (with Sega CD, MegaSampleDK: 5 FM + 8 PCM or wavetable channels)"), {
+        CH(DIV_SYSTEM_YM2612_MSDK, 1.0f, 0, ""),
+        CH(DIV_SYSTEM_SMS, 0.68f, 0, ""),
+        CH(DIV_SYSTEM_RF5C68, 1.0f, 0,
+          "clockSel=2\n"
+          "chipType=1\n"
+        )
+      }
+    );
+    SUB_ENTRY( // Registro Gamer: MegaSampleDK
+      _("Sega Genesis (with Sega CD, MegaSampleDK: 5 FM + 8 PCM or wavetable channels, extended channel 3)"), {
+        CH(DIV_SYSTEM_YM2612_MSDK_EXT, 1.0f, 0, ""),
+        CH(DIV_SYSTEM_SMS, 0.68f, 0, ""),
+        CH(DIV_SYSTEM_RF5C68, 1.0f, 0,
+          "clockSel=2\n"
+          "chipType=1\n"
+        )
+      }
+    );
+    SUB_ENTRY( // Registro Gamer: MegaSampleDK
+      _("Sega Genesis (with Sega CD, MegaSampleDK: 5 FM + 8 PCM or wavetable channels, extended channel 3, CSM on emulators only)"), {
+        CH(DIV_SYSTEM_YM2612_MSDK_CSM, 1.0f, 0, ""),
+        CH(DIV_SYSTEM_SMS, 0.68f, 0, ""),
+        CH(DIV_SYSTEM_RF5C68, 1.0f, 0,
+          "clockSel=2\n"
+          "chipType=1\n"
+        )
+      }
+    );
   ENTRY(
     _("Sega Master System"), {
       CH(DIV_SYSTEM_SMS, 1.0f, 0, "")

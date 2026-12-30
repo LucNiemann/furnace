@@ -36,6 +36,8 @@ bool FurnaceGUI::drawSysConf(int chan, int sysPos, DivSystem type, DivConfig& fl
     case DIV_SYSTEM_YM2612_EXT: 
     case DIV_SYSTEM_YM2612_XGM:
     case DIV_SYSTEM_YM2612_MSDK:
+    case DIV_SYSTEM_YM2612_MSDK_EXT:
+    case DIV_SYSTEM_YM2612_MSDK_CSM:
     case DIV_SYSTEM_YM2612_DUALPCM:
     case DIV_SYSTEM_YM2612_XGM_EXT:
     case DIV_SYSTEM_YM2612_DUALPCM_EXT:
@@ -93,7 +95,7 @@ bool FurnaceGUI::drawSysConf(int chan, int sysPos, DivSystem type, DivConfig& fl
       }
       ImGui::Unindent();
 
-      if (type==DIV_SYSTEM_YM2612_EXT || type==DIV_SYSTEM_YM2612_DUALPCM_EXT || type==DIV_SYSTEM_YM2612_XGM_EXT || type==DIV_SYSTEM_YM2612_CSM) {
+      if (type==DIV_SYSTEM_YM2612_EXT || type==DIV_SYSTEM_YM2612_DUALPCM_EXT || type==DIV_SYSTEM_YM2612_XGM_EXT || type==DIV_SYSTEM_YM2612_CSM || type==DIV_SYSTEM_YM2612_MSDK_EXT || type==DIV_SYSTEM_YM2612_MSDK_CSM) {
         if (ImGui::Checkbox(_("Disable ExtCh FM macros (compatibility)"),&noExtMacros)) {
           altered=true;
         }
@@ -120,7 +122,7 @@ bool FurnaceGUI::drawSysConf(int chan, int sysPos, DivSystem type, DivConfig& fl
         }
       }
 
-      if (type==DIV_SYSTEM_YM2612_MSDK) {
+      if (type==DIV_SYSTEM_YM2612_MSDK || type==DIV_SYSTEM_YM2612_MSDK_EXT || type==DIV_SYSTEM_YM2612_MSDK_CSM) {
         int msdkGain=flags.getInt("msdkGain",70);
         ImGui::Text(_("Sample mix level (MegaSampleDK):"));
         if (CWSliderInt("##MsdkGain",&msdkGain,10,100,"%d%%")) {
@@ -255,10 +257,12 @@ bool FurnaceGUI::drawSysConf(int chan, int sysPos, DivSystem type, DivConfig& fl
         altered=true;
       }
 
-      if (ImGui::Checkbox(_("Samples and wavetables on the 3 tone channels (volume DAC; on the noise channel, emulators only)"),&rgDac)) {
+      // no Mega Drive, amostras e ondas são com o MegaSampleDK (no DAC): aqui a opção só aparece em projetos que já a usam
+      bool rgMostra=rgDac || !e->rgHasMegaDrive();
+      if (rgMostra) if (ImGui::Checkbox(_("Samples and wavetables on the 3 tone channels (volume DAC; on the noise channel, emulators only)"),&rgDac)) {
         altered=true;
       }
-      if (ImGui::IsItemHovered()) {
+      if (rgMostra && ImGui::IsItemHovered()) {
         ImGui::SetTooltip("%s",_("use Generic Sample instruments (sample or wavetable) on any channel.\nthe noise channel only sounds like this in emulators and VGM players - it is silent on real hardware."));
       }
       if (rgDac) {

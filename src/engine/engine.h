@@ -2065,6 +2065,8 @@ class DivEngine {
     // RG: liga as amostras do SN76489 (rgDac) quando um instrumento de amostra só pode tocar nele, ou (Mega Drive e
     // outros com mais chips) quando a nota dele vai ser escrita num canal do SN76489 (chan). true se ligou
     bool rgEnableSmsSamples(int ins, int chan=-1);
+    // Registro Gamer: a música usa o FM do Mega Drive (YM2612)?
+    bool rgHasMegaDrive();
     // RG: canal de FM do YM2612 (1 a 5) que pode tocar amostra pelo volume
     bool rgFmPcmChan(int chan);
 

@@ -298,6 +298,12 @@ void DivDispatchContainer::init(DivSystem sys, DivEngine* eng, int chanCount, do
       ((DivPlatformGenesis*)dispatch)->setYMFM(eng->getConfInt(isRender?"ym2612CoreRender":"ym2612Core",3));
       ((DivPlatformGenesis*)dispatch)->setMsdk();
       break;
+    case DIV_SYSTEM_YM2612_MSDK_EXT: // Registro Gamer
+    case DIV_SYSTEM_YM2612_MSDK_CSM:
+      dispatch=new DivPlatformGenesisMsdkExt;
+      ((DivPlatformGenesisExt*)dispatch)->setYMFM(eng->getConfInt(isRender?"ym2612CoreRender":"ym2612Core",3));
+      ((DivPlatformGenesisExt*)dispatch)->setMsdk();
+      break;
     case DIV_SYSTEM_YM2612_XGM_EXT: // Registro Gamer
       dispatch=new DivPlatformGenesisExt;
       ((DivPlatformGenesisExt*)dispatch)->setYMFM(eng->getConfInt(isRender?"ym2612CoreRender":"ym2612Core",3));

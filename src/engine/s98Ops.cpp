@@ -35,6 +35,8 @@ bool DivEngine::supportedByS98(DivSystem which) {
     case DIV_SYSTEM_YM2612_EXT:
     case DIV_SYSTEM_YM2612_XGM:
     case DIV_SYSTEM_YM2612_MSDK:
+    case DIV_SYSTEM_YM2612_MSDK_EXT:
+    case DIV_SYSTEM_YM2612_MSDK_CSM:
     case DIV_SYSTEM_YM2612_DUALPCM:
     case DIV_SYSTEM_YM2612_XGM_EXT:
     case DIV_SYSTEM_YM2612_DUALPCM_EXT:
@@ -123,7 +125,7 @@ SafeWriter* DivEngine::saveS98(float tickRate, bool* sysToExport, bool loop, int
     // check whether YM2612 DualPCM is present
     // if so then assume a high tick rate
     for (int i: toExport) {
-      if (song.system[i]==DIV_SYSTEM_YM2612_MSDK || song.system[i]==DIV_SYSTEM_YM2612_XGM || song.system[i]==DIV_SYSTEM_YM2612_XGM_EXT || song.system[i]==DIV_SYSTEM_YM2612_DUALPCM || song.system[i]==DIV_SYSTEM_YM2612_DUALPCM_EXT) {
+      if (song.system[i]==DIV_SYSTEM_YM2612_MSDK || song.system[i]==DIV_SYSTEM_YM2612_MSDK_EXT || song.system[i]==DIV_SYSTEM_YM2612_MSDK_CSM || song.system[i]==DIV_SYSTEM_YM2612_XGM || song.system[i]==DIV_SYSTEM_YM2612_XGM_EXT || song.system[i]==DIV_SYSTEM_YM2612_DUALPCM || song.system[i]==DIV_SYSTEM_YM2612_DUALPCM_EXT) {
         logD("YM2612 DualPCM detected - using high rate");
         giveUp=true;
         break;
@@ -276,6 +278,8 @@ SafeWriter* DivEngine::saveS98(float tickRate, bool* sysToExport, bool loop, int
       case DIV_SYSTEM_YM2612_EXT:
       case DIV_SYSTEM_YM2612_XGM:
       case DIV_SYSTEM_YM2612_MSDK:
+      case DIV_SYSTEM_YM2612_MSDK_EXT:
+      case DIV_SYSTEM_YM2612_MSDK_CSM:
       case DIV_SYSTEM_YM2612_DUALPCM:
       case DIV_SYSTEM_YM2612_XGM_EXT:
       case DIV_SYSTEM_YM2612_DUALPCM_EXT:

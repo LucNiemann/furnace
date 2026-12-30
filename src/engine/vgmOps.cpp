@@ -29,7 +29,7 @@
 static bool rgIsOPN2(DivSystem s) {
   switch (s) {
     case DIV_SYSTEM_YM2612: case DIV_SYSTEM_YM2612_EXT: case DIV_SYSTEM_YM2612_CSM: case DIV_SYSTEM_YM2612_DUALPCM:
-    case DIV_SYSTEM_YM2612_DUALPCM_EXT: case DIV_SYSTEM_YM2612_XGM: case DIV_SYSTEM_YM2612_XGM_EXT: case DIV_SYSTEM_YM2612_MSDK:
+    case DIV_SYSTEM_YM2612_DUALPCM_EXT: case DIV_SYSTEM_YM2612_XGM: case DIV_SYSTEM_YM2612_XGM_EXT: case DIV_SYSTEM_YM2612_MSDK: case DIV_SYSTEM_YM2612_MSDK_EXT: case DIV_SYSTEM_YM2612_MSDK_CSM:
       return true;
     default:
       return false;
@@ -231,6 +231,8 @@ void DivEngine::performVGMWrite(SafeWriter* w, DivSystem sys, DivRegWrite& write
     case DIV_SYSTEM_YM2612_EXT:
     case DIV_SYSTEM_YM2612_XGM:
     case DIV_SYSTEM_YM2612_MSDK:
+    case DIV_SYSTEM_YM2612_MSDK_EXT:
+    case DIV_SYSTEM_YM2612_MSDK_CSM:
     case DIV_SYSTEM_YM2612_DUALPCM:
     case DIV_SYSTEM_YM2612_XGM_EXT:
     case DIV_SYSTEM_YM2612_DUALPCM_EXT:
@@ -586,7 +588,7 @@ SafeWriter* DivEngine::saveVGM(bool* sysToExport, bool loop, int version, bool p
   // RG: o modo direto que o XGM exige não vale para o SN76489 com amostras, que continua saindo em streams (bem menor)
   bool rgSmsStream=!directStream;
   for (int i=0; i<song.systemLen; i++) {
-    if ((song.system[i]==DIV_SYSTEM_YM2612_MSDK || song.system[i]==DIV_SYSTEM_YM2612_XGM || song.system[i]==DIV_SYSTEM_YM2612_XGM_EXT) && (sysToExport==NULL || sysToExport[i])) directStream=true;
+    if ((song.system[i]==DIV_SYSTEM_YM2612_MSDK || song.system[i]==DIV_SYSTEM_YM2612_MSDK_EXT || song.system[i]==DIV_SYSTEM_YM2612_MSDK_CSM || song.system[i]==DIV_SYSTEM_YM2612_XGM || song.system[i]==DIV_SYSTEM_YM2612_XGM_EXT) && (sysToExport==NULL || sysToExport[i])) directStream=true;
   }
 
   if (version<0x150) {
@@ -708,7 +710,7 @@ SafeWriter* DivEngine::saveVGM(bool* sysToExport, bool loop, int version, bool p
     switch (song.system[i]) {
       case DIV_SYSTEM_YM2612: case DIV_SYSTEM_YM2612_EXT: case DIV_SYSTEM_YM2612_CSM:
       case DIV_SYSTEM_YM2612_DUALPCM: case DIV_SYSTEM_YM2612_DUALPCM_EXT:
-      case DIV_SYSTEM_YM2612_XGM: case DIV_SYSTEM_YM2612_XGM_EXT: case DIV_SYSTEM_YM2612_MSDK:
+      case DIV_SYSTEM_YM2612_XGM: case DIV_SYSTEM_YM2612_XGM_EXT: case DIV_SYSTEM_YM2612_MSDK: case DIV_SYSTEM_YM2612_MSDK_EXT: case DIV_SYSTEM_YM2612_MSDK_CSM:
         rgVolSN=1.6/0.68;
         break;
       default:
@@ -975,6 +977,8 @@ SafeWriter* DivEngine::saveVGM(bool* sysToExport, bool loop, int version, bool p
       case DIV_SYSTEM_YM2612_EXT:
       case DIV_SYSTEM_YM2612_XGM:
       case DIV_SYSTEM_YM2612_MSDK:
+      case DIV_SYSTEM_YM2612_MSDK_EXT:
+      case DIV_SYSTEM_YM2612_MSDK_CSM:
       case DIV_SYSTEM_YM2612_DUALPCM:
       case DIV_SYSTEM_YM2612_XGM_EXT:
       case DIV_SYSTEM_YM2612_DUALPCM_EXT:
@@ -1521,7 +1525,7 @@ SafeWriter* DivEngine::saveVGM(bool* sysToExport, bool loop, int version, bool p
         switch (song.system[i]) {
           case DIV_SYSTEM_YM2612: case DIV_SYSTEM_YM2612_EXT: case DIV_SYSTEM_YM2612_CSM:
           case DIV_SYSTEM_YM2612_DUALPCM: case DIV_SYSTEM_YM2612_DUALPCM_EXT:
-          case DIV_SYSTEM_YM2612_XGM: case DIV_SYSTEM_YM2612_XGM_EXT: case DIV_SYSTEM_YM2612_MSDK:
+          case DIV_SYSTEM_YM2612_XGM: case DIV_SYSTEM_YM2612_XGM_EXT: case DIV_SYSTEM_YM2612_MSDK: case DIV_SYSTEM_YM2612_MSDK_EXT: case DIV_SYSTEM_YM2612_MSDK_CSM:
             if (rgYM>=0) rgOnly=false;
             rgYM=i;
             break;
@@ -2013,6 +2017,8 @@ SafeWriter* DivEngine::saveVGM(bool* sysToExport, bool loop, int version, bool p
         case DIV_SYSTEM_YM2612_EXT:
         case DIV_SYSTEM_YM2612_XGM:
         case DIV_SYSTEM_YM2612_MSDK:
+        case DIV_SYSTEM_YM2612_MSDK_EXT:
+        case DIV_SYSTEM_YM2612_MSDK_CSM:
         case DIV_SYSTEM_YM2612_DUALPCM:
         case DIV_SYSTEM_YM2612_XGM_EXT:
         case DIV_SYSTEM_YM2612_DUALPCM_EXT:

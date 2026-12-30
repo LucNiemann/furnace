@@ -54,4 +54,23 @@ class DivPlatformGenesisExt: public DivPlatformGenesis {
     ~DivPlatformGenesisExt();
 };
 
+// Registro Gamer: MegaSampleDK com o canal 3 estendido: o FM 6 não existe para quem usa, os canais a partir do 9º andam uma casa
+class DivPlatformGenesisMsdkExt: public DivPlatformGenesisExt {
+  static inline int in(int ch) { return (ch>=8)?(ch+1):ch; }
+  public:
+    int dispatch(DivCommand c) { c.chan=in(c.chan); return DivPlatformGenesisExt::dispatch(c); }
+    SharedChannel* getChanState(int ch) { return DivPlatformGenesisExt::getChanState(in(ch)); }
+    DivMacroInt* getChanMacroInt(int ch) { return DivPlatformGenesisExt::getChanMacroInt(in(ch)); }
+    unsigned short getPan(int ch) { return DivPlatformGenesisExt::getPan(in(ch)); }
+    DivSamplePos getSamplePos(int ch) { return DivPlatformGenesisExt::getSamplePos(in(ch)); }
+    DivDispatchOscBuffer* getOscBuffer(int ch) { return DivPlatformGenesisExt::getOscBuffer(in(ch)); }
+    int mapVelocity(int ch, float vel) { return DivPlatformGenesisExt::mapVelocity(in(ch),vel); }
+    float getGain(int ch, int vol) { return DivPlatformGenesisExt::getGain((ch>=8)?8:ch,vol); }
+    void muteChannel(int ch, bool mute) { DivPlatformGenesisExt::muteChannel(in(ch),mute); }
+    bool keyOffAffectsArp(int ch) { return DivPlatformGenesisExt::keyOffAffectsArp(in(ch)); }
+    bool keyOffAffectsPorta(int ch) { return DivPlatformGenesisExt::keyOffAffectsPorta(in(ch)); }
+    int getPortaFloor(int ch) { return DivPlatformGenesisExt::getPortaFloor(in(ch)); }
+    unsigned int getMaxFreq(int ch) { return DivPlatformGenesisExt::getMaxFreq(in(ch)); }
+};
+
 #endif

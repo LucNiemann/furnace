@@ -386,6 +386,8 @@ bool DivEngine::rgFmPcmChan(int chan) {
     case DIV_SYSTEM_YM2612_CSM:
     case DIV_SYSTEM_YM2612_DUALPCM_EXT:
     case DIV_SYSTEM_YM2612_XGM_EXT:
+    case DIV_SYSTEM_YM2612_MSDK_EXT:
+    case DIV_SYSTEM_YM2612_MSDK_CSM:
       return ch<2 || ch==6 || ch==7;
     default:
       return false;
@@ -2502,7 +2504,7 @@ void DivEngine::registerSystems() {
   sysDefs[DIV_SYSTEM_YM2612_MSDK]=new DivSysDef(
     _("Yamaha YM2612 (OPN2) with 8 PCM (MegaSampleDK)"), NULL, 0xf9, 0, 13, 13, 13,
     true, false, 0x150, false, 1U<<DIV_SAMPLE_DEPTH_8BIT, 0, 0,
-    _("the YM2612 as used by the MegaSampleDK driver (Sega Mega Drive/Genesis).\neight sample channels are mixed by the 68000 (at 13.3kHz) and sent to the chip's only DAC, which takes the place of FM 6."),
+    _("the YM2612 as used by the MegaSampleDK driver (Sega Mega Drive/Genesis).\neight sample or wavetable channels are mixed by the 68000 (at 13.3kHz) and sent to the chip's only DAC, which takes the place of FM 6."),
     DivChanDefFunc({
       DivChanDef(_("FM 1")      , "F1", DIV_CH_FM , DIV_INS_FM),
       DivChanDef(_("FM 2")      , "F2", DIV_CH_FM , DIV_INS_FM),
@@ -2520,6 +2522,61 @@ void DivEngine::registerSystems() {
     }),
     rgMsdkEffectHandlerMap,
     fmOPN2PostEffectHandlerMap
+  );
+
+  sysDefs[DIV_SYSTEM_YM2612_MSDK_EXT]=new DivSysDef(
+    _("Yamaha YM2612 (OPN2) Extended Channel 3 with 8 PCM (MegaSampleDK)"), NULL, 0xf8, 0, 16, 16, 16,
+    true, false, 0x150, false, 1U<<DIV_SAMPLE_DEPTH_8BIT, 0, 0,
+    _("the YM2612 as used by the MegaSampleDK driver (Sega Mega Drive/Genesis).\neight sample or wavetable channels are mixed by the 68000 (at 13.3kHz) and sent to the chip's only DAC, which takes the place of FM 6.\nthis one is in Extended Channel mode, which turns the third FM channel into four operators with independent notes/frequencies."),
+    DivChanDefFunc({
+      DivChanDef(_("FM 1"), "F1", DIV_CH_FM, DIV_INS_FM),
+      DivChanDef(_("FM 2"), "F2", DIV_CH_FM, DIV_INS_FM),
+      DivChanDef(_("FM 3 OP1"), "O1", DIV_CH_OP, DIV_INS_FM),
+      DivChanDef(_("FM 3 OP2"), "O2", DIV_CH_OP, DIV_INS_FM),
+      DivChanDef(_("FM 3 OP3"), "O3", DIV_CH_OP, DIV_INS_FM),
+      DivChanDef(_("FM 3 OP4"), "O4", DIV_CH_OP, DIV_INS_FM),
+      DivChanDef(_("FM 4"), "F4", DIV_CH_FM, DIV_INS_FM),
+      DivChanDef(_("FM 5"), "F5", DIV_CH_FM, DIV_INS_FM),
+      DivChanDef(_("PCM 1"), "P1", DIV_CH_PCM, DIV_INS_AMIGA),
+      DivChanDef(_("PCM 2"), "P2", DIV_CH_PCM, DIV_INS_AMIGA),
+      DivChanDef(_("PCM 3"), "P3", DIV_CH_PCM, DIV_INS_AMIGA),
+      DivChanDef(_("PCM 4"), "P4", DIV_CH_PCM, DIV_INS_AMIGA),
+      DivChanDef(_("PCM 5"), "P5", DIV_CH_PCM, DIV_INS_AMIGA),
+      DivChanDef(_("PCM 6"), "P6", DIV_CH_PCM, DIV_INS_AMIGA),
+      DivChanDef(_("PCM 7"), "P7", DIV_CH_PCM, DIV_INS_AMIGA),
+      DivChanDef(_("PCM 8"), "P8", DIV_CH_PCM, DIV_INS_AMIGA)
+    }),
+    rgMsdkEffectHandlerMap,
+    fmOPN2PostEffectHandlerMap,
+    fmExtChEffectHandlerMap
+  );
+
+  sysDefs[DIV_SYSTEM_YM2612_MSDK_CSM]=new DivSysDef(
+    _("Yamaha YM2612 (OPN2) CSM with 8 PCM (MegaSampleDK)"), NULL, 0xf7, 0, 17, 17, 17,
+    true, false, 0x150, false, 1U<<DIV_SAMPLE_DEPTH_8BIT, 0, 0,
+    _("the YM2612 as used by the MegaSampleDK driver (Sega Mega Drive/Genesis).\neight sample or wavetable channels are mixed by the 68000 (at 13.3kHz) and sent to the chip's only DAC, which takes the place of FM 6.\nthis one is in Extended Channel mode, which turns the third FM channel into four operators with independent notes/frequencies, and has CSM mode control.\nnote: CSM only works in emulators and VGM players here. on the console the driver needs the same timer to play the samples."),
+    DivChanDefFunc({
+      DivChanDef(_("FM 1"), "F1", DIV_CH_FM, DIV_INS_FM),
+      DivChanDef(_("FM 2"), "F2", DIV_CH_FM, DIV_INS_FM),
+      DivChanDef(_("FM 3 OP1"), "O1", DIV_CH_OP, DIV_INS_FM),
+      DivChanDef(_("FM 3 OP2"), "O2", DIV_CH_OP, DIV_INS_FM),
+      DivChanDef(_("FM 3 OP3"), "O3", DIV_CH_OP, DIV_INS_FM),
+      DivChanDef(_("FM 3 OP4"), "O4", DIV_CH_OP, DIV_INS_FM),
+      DivChanDef(_("FM 4"), "F4", DIV_CH_FM, DIV_INS_FM),
+      DivChanDef(_("FM 5"), "F5", DIV_CH_FM, DIV_INS_FM),
+      DivChanDef(_("PCM 1"), "P1", DIV_CH_PCM, DIV_INS_AMIGA),
+      DivChanDef(_("PCM 2"), "P2", DIV_CH_PCM, DIV_INS_AMIGA),
+      DivChanDef(_("PCM 3"), "P3", DIV_CH_PCM, DIV_INS_AMIGA),
+      DivChanDef(_("PCM 4"), "P4", DIV_CH_PCM, DIV_INS_AMIGA),
+      DivChanDef(_("PCM 5"), "P5", DIV_CH_PCM, DIV_INS_AMIGA),
+      DivChanDef(_("PCM 6"), "P6", DIV_CH_PCM, DIV_INS_AMIGA),
+      DivChanDef(_("PCM 7"), "P7", DIV_CH_PCM, DIV_INS_AMIGA),
+      DivChanDef(_("PCM 8"), "P8", DIV_CH_PCM, DIV_INS_AMIGA),
+      DivChanDef(_("CSM Timer"), "CSM", DIV_CH_TIMER, DIV_INS_FM, DIV_INS_NULL, DIV_CHFLAG_AUXILIARY|DIV_CHFLAG_NO_VOLUME)
+    }),
+    rgMsdkEffectHandlerMap,
+    fmOPN2PostEffectHandlerMap,
+    fmExtChEffectHandlerMap
   );
 
   // Registro Gamer: os canais do driver XGM (SGDK)
