@@ -3368,6 +3368,7 @@ class FurnaceGUI {
   // RG: visual de programa do Windows (0 nenhum, 1 FamiTracker/Windows clássico, 2 OpenMPT/Windows 10) — rgSkins.cpp
   int rgLook=0;
   float rgChanGap=0.0f;
+  bool rgPistas=false; // skin Pistas: uma cor por canal
   int rgLookOf(const String& id);
   void drawRgPianoRoll();
   void drawSysManager();
@@ -3571,6 +3572,7 @@ class FurnaceGUI {
     void rgRequestSkin(const String& id);
     void rgTogglePianoRoll() { rgPianoRollOpen=!rgPianoRollOpen; }
     bool rgApplySkin(const String& id);
+    ImVec4 rgPistaCor(int ch);
     void editStr(String* which);
     void showError(String what);
     void showWarning(String what, FurnaceGUIWarnings type);

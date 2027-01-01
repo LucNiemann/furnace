@@ -68,7 +68,7 @@ EM_ASYNC_JS(void, rgWebWaitFrame, (), { await new Promise(function (r) { request
 void rgWebSyncConfigNow();
 #endif
 // RG: aumentar quando as cores/fontes de alguma skin mudarem (o navegador reaplica a skin escolhida)
-#define RG_SKIN_VER 2
+#define RG_SKIN_VER 3
 #define MOBILE_LAYOUT_INI "/mobileLayout.ini"
 #define BACKUPS_DIR "/backups"
 #endif
@@ -970,6 +970,7 @@ ImVec4 FurnaceGUI::channelColor(int ch) {
       return uiColors[GUI_COLOR_CHANNEL_BG];
       break;
     case 1:
+      if (rgPistas && !e->curSubSong->chanColor[ch]) return rgPistaCor(ch);
       return e->curSubSong->chanColor[ch]?ImGui::ColorConvertU32ToFloat4(e->curSubSong->chanColor[ch]):uiColors[GUI_COLOR_CHANNEL_FM+e->getChannelType(ch)];
       break;
     case 2:

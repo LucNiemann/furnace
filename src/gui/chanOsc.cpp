@@ -798,7 +798,8 @@ void FurnaceGUI::drawChanOsc() {
               ImU32 color=0;
               switch (chanOscColorMode) {
                 case 0:
-                  color=ImGui::GetColorU32(chanOscColor);
+                  // (a cor padrão é branca: no fundo claro da skin Pistas vale a cor do canal)
+                  color=ImGui::GetColorU32((rgPistas && chanOscColor.x>0.99f && chanOscColor.y>0.99f && chanOscColor.z>0.99f)?channelColor(oscData[i].chan):chanOscColor);
                   break;
                 case 1:
                   color=ImGui::GetColorU32(channelColor(oscData[i].chan));

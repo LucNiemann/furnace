@@ -602,6 +602,18 @@ void FurnaceGUI::drawPattern() {
               rMin.y+=6.0f*dpiScale;
               rMax.x-=3.0f*dpiScale;
               rMax.y-=6.0f*dpiScale;
+              if (rgPistas) {
+                // Pistas: etiqueta cheia na cor do canal, com um halo que acende quando a nota toca
+                float luz=muted?0.0f:MIN(1.0f,keyHit[i]*4.0f);
+                ImVec4 base=muted?ImVec4(0.60f,0.65f,0.78f,1.0f):chanHeadBase;
+                if (hovered) base=ImVec4(base.x*0.85f,base.y*0.85f,base.z*0.85f,1.0f);
+                ImVec2 h0=ImVec2(rMin.x-3.0f*dpiScale,rMin.y-4.0f*dpiScale);
+                ImVec2 h1=ImVec2(rMax.x+3.0f*dpiScale,rMax.y+4.0f*dpiScale);
+                if (luz>0.01f) dl->AddRectFilled(h0,h1,ImGui::GetColorU32(ImVec4(base.x,base.y,base.z,0.4f*luz)),11.0f*dpiScale);
+                dl->AddRectFilled(ImVec2(rMin.x,rMin.y-1.0f*dpiScale),ImVec2(rMax.x,rMax.y+1.0f*dpiScale),ImGui::GetColorU32(base),8.0f*dpiScale);
+                dl->AddTextNoHashHide(ImVec2(minLabelArea.x,rectHeader.Min.y+6.0*dpiScale),IM_COL32(255,255,255,255),chanID);
+                break;
+              }
               dl->AddRectFilledMultiColor(rMin,rMax,fadeCol0,fadeCol0,fadeCol,fadeCol,4.0f*dpiScale);
               dl->AddTextNoHashHide(ImVec2(minLabelArea.x,rectHeader.Min.y+6.0*dpiScale),ImGui::GetColorU32(channelTextColor(i)),chanID);
             }
@@ -1560,6 +1572,12 @@ void FurnaceGUI::drawPattern() {
           dl->AddRectFilled(ImVec2(xs,thisTop.y),ImVec2(xs+4.0f*dpiScale,maxArea.y),IM_COL32(0xf0,0xf0,0xf0,255));
           dl->AddRectFilled(ImVec2(xs,thisTop.y),ImVec2(xs+w,maxArea.y),IM_COL32(0xff,0xff,0xff,255));
           dl->AddRectFilled(ImVec2(xs+4.0f*dpiScale-w,thisTop.y),ImVec2(xs+4.0f*dpiScale,maxArea.y),IM_COL32(0xa0,0xa0,0xa0,255));
+        } else if (rgPistas) {
+          // RG: Pistas: cada canal é uma faixa com um toque da sua cor, separada das vizinhas
+          ImVec4 pc=channelColor(i);
+          float xe=top.x+PAT_COARSE_X(i+1);
+          dl->AddRectFilled(ImVec2(thisTop.x,thisTop.y),ImVec2(xe-4.0f*dpiScale,maxArea.y),ImGui::GetColorU32(ImVec4(pc.x,pc.y,pc.z,0.09f)));
+          dl->AddRectFilled(ImVec2(xe-4.0f*dpiScale,thisTop.y),ImVec2(xe,maxArea.y),IM_COL32(0xee,0xf0,0xf6,255));
         } else {
         dl->AddLine(
           ImVec2(thisTop.x-PAT_BORDER_SIZE,thisTop.y),
@@ -1598,6 +1616,11 @@ void FurnaceGUI::drawPattern() {
           } else {
             activeColor=ImGui::GetColorU32(uiColors[GUI_COLOR_PATTERN_ACTIVE]);
             inactiveColor=ImGui::GetColorU32(uiColors[GUI_COLOR_PATTERN_INACTIVE]);
+          }
+          if (rgPistas) {
+            // a nota na cor do canal, escurecida para ler bem no fundo claro
+            ImVec4 pc=channelColor(i);
+            activeColor=ImGui::GetColorU32(ImVec4(pc.x*0.72f,pc.y*0.72f,pc.z*0.72f,1.0f));
           }
 
           if (isFirstChan) {

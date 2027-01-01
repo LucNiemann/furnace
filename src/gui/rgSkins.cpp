@@ -187,6 +187,107 @@ static const RGSkinColor skinOpenMPT[]={
   {-1,0,0}
 };
 
+// ---------- Pistas: painéis claros sobre azul, com uma cor por canal (as mesmas cores do rg-pistas.js do player) ----------
+static const RGSkinColor skinPistas[]={
+  C(BACKGROUND,0x0d34d4,255), C(FRAME_BACKGROUND,0xd3d8e7,255), C(FRAME_BACKGROUND_CHILD,0xf0f0f0,0),
+  C(FRAME_BACKGROUND_POPUP,0xe4e7f0,255), C(MODAL_BACKDROP,0x06145c,120), C(HEADER,0xc6cce0,255),
+  C(TEXT,0x1a2138,255), C(TEXT_DISABLED,0x6a7596,255), C(ACCENT_PRIMARY,0x1f6bf0,255), C(ACCENT_SECONDARY,0x4c8cf8,255),
+  C(TITLE_INACTIVE,0x8ea6ea,255), C(TITLE_COLLAPSED,0x8ea6ea,255), C(TITLE_BACKGROUND_ACTIVE,0xa4bdff,255), C(MENU_BAR,0xe8eaf1,255),
+  C(BORDER,0xffffff,255), C(BORDER_SHADOW,0xffffff,0),
+  C(SCROLL_BACKGROUND,0xc3c9df,160), C(SCROLL,0x9aa5c6,255), C(SCROLL_HOVER,0x4c8cf8,255), C(SCROLL_ACTIVE,0x1f6bf0,255),
+  C(SEPARATOR,0xa9b3d0,255), C(SEPARATOR_HOVER,0xf08c1e,255), C(SEPARATOR_ACTIVE,0xf08c1e,255),
+  C(DOCKING_PREVIEW,0x1f6bf0,120), C(DOCKING_EMPTY,0x0d34d4,255),
+  C(TABLE_HEADER,0xc3c9df,255), C(TABLE_BORDER_HARD,0xa9b3d0,255), C(TABLE_BORDER_SOFT,0xbcc4dc,255),
+  C(TABLE_ROW_EVEN,0xffffff,0), C(TABLE_ROW_ODD,0x1a2138,10),
+  C(DRAG_DROP_TARGET,0xf08c1e,255), C(NAV_HIGHLIGHT,0x1f6bf0,255), C(NAV_WIN_HIGHLIGHT,0x1f6bf0,200), C(NAV_WIN_BACKDROP,0x000000,40),
+  C(PLOT_LINES,0x1f6bf0,255), C(PLOT_LINES_HOVER,0xec4899,255), C(PLOT_HISTOGRAM,0x1f83ee,255), C(PLOT_HISTOGRAM_HOVER,0xec4899,255),
+  // os 3 tons de botão precisam ser diferentes: o desenho do Windows 7 reconhece pelo tom
+  C(BUTTON,0xeef0f6,255), C(BUTTON_HOVER,0xcfe0ff,255), C(BUTTON_ACTIVE,0x8fb8fb,255),
+  C(TAB,0xc3c9df,255), C(TAB_HOVER,0xcfe0ff,255), C(TAB_ACTIVE,0xeef0f6,255), C(TAB_UNFOCUSED,0xb4bcd6,255), C(TAB_UNFOCUSED_ACTIVE,0xe4e7f0,255),
+  C(TAB_SELECTED_OVERLINE,0xffffff,0), C(TAB_DIMMED_SELECTED_OVERLINE,0xffffff,0),
+  C(IMGUI_HEADER,0xa9c9ff,255), C(IMGUI_HEADER_HOVER,0xcfe0ff,255), C(IMGUI_HEADER_ACTIVE,0x8fb8fb,255),
+  C(RESIZE_GRIP,0xa0a0a0,0), C(RESIZE_GRIP_HOVER,0xf08c1e,200), C(RESIZE_GRIP_ACTIVE,0xf08c1e,255),
+  C(WIDGET_BACKGROUND,0xeef0f6,255), C(WIDGET_BACKGROUND_HOVER,0xffffff,255), C(WIDGET_BACKGROUND_ACTIVE,0xcfe0ff,255),
+  C(SLIDER_GRAB,0x1f6bf0,255), C(SLIDER_GRAB_ACTIVE,0x1250dc,255),
+  C(CHECK_MARK,0x1250dc,255), C(CHECKBOX_BACKGROUND_ACTIVE,0xffffff,255),
+  C(TEXT_SELECTION,0x3399ff,120), C(INPUT_TEXT_CURSOR,0x000000,255), C(TEXT_LINK,0x1250dc,255), C(TREE_LINES,0xa9b3d0,255),
+  C(TOGGLE_OFF,0xc9cfe3,255), C(TOGGLE_ON,0x4c9bff,255),
+  C(FILE_DIR,0x000080,255), C(FILE_SONG_NATIVE,0x006000,255), C(FILE_SONG_IMPORT,0x004080,255), C(FILE_INSTR,0x804000,255),
+  C(FILE_AUDIO,0x800000,255), C(FILE_AUDIO_COMPRESSED,0x800040,255), C(FILE_WAVE,0x600080,255), C(FILE_VGM,0x606000,255),
+  C(FILE_ZSM,0x606000,255), C(FILE_FONT,0x404040,255), C(FILE_OTHER,0x000000,255),
+  C(ORDER_ROW_INDEX,0x56607d,255), C(ORDER_ACTIVE,0xffcf85,255), C(ORDER_SELECTED,0xec4899,255), C(ORDER_SIMILAR,0x14967c,255), C(ORDER_INACTIVE,0x56607d,255),
+  C(CHANNEL_BG,0xc3c9df,255), C(CHANNEL_FG,0x1a2138,255), C(CHANNEL_MUTED,0xb43216,255),
+  C(EDITING,0xc8321c,255), C(EDITING_CLONE,0xb06000,255), C(SONG_LOOP,0x9ad9c6,255),
+  C(PIANO_BACKGROUND,0xc6cce0,255),
+  C(CLOCK_TEXT,0x000000,255),
+  C(LOGLEVEL_INFO,0x000000,255), C(LOGLEVEL_DEBUG,0x000080,255), C(LOGLEVEL_TRACE,0x606060,255),
+  C(PLAYBACK_STAT,0x000000,255),
+  C(PATTERN_BG,0xd6dae8,255),
+  C(PATTERN_HI_1,0xc9cfe3,255),
+  C(PATTERN_HI_2,0xb7c0db,255),
+  C(PATTERN_ACTIVE,0x1a2138,255),
+  C(PATTERN_ACTIVE_HI1,0x1a2138,255),
+  C(PATTERN_ACTIVE_HI2,0x1a2138,255),
+  C(PATTERN_INACTIVE,0xa3adca,255),
+  C(PATTERN_INACTIVE_HI1,0x97a2c2,255),
+  C(PATTERN_INACTIVE_HI2,0x8592b6,255),
+  C(PATTERN_ROW_INDEX,0x6a7596,255),
+  C(PATTERN_ROW_INDEX_HI1,0x3f4966,255),
+  C(PATTERN_ROW_INDEX_HI2,0x1a2138,255),
+  C(PATTERN_INS,0x0a7b94,255),
+  C(PATTERN_INS_WARN,0xa06000,255),
+  C(PATTERN_INS_ERROR,0xc8321c,255),
+  C(PATTERN_VOLUME_MAX,0x0f7e68,255),
+  C(PATTERN_VOLUME_HALF,0x0f7e68,255),
+  C(PATTERN_VOLUME_MIN,0x0c6352,255),
+  C(PATTERN_EFFECT_INVALID,0xc8321c,255),
+  C(PATTERN_EFFECT_PITCH,0xa06000,255),
+  C(PATTERN_EFFECT_VOLUME,0x0f7e68,255),
+  C(PATTERN_EFFECT_PANNING,0x0a7b94,255),
+  C(PATTERN_EFFECT_SONG,0xc8321c,255),
+  C(PATTERN_EFFECT_TIME,0xc02673,255),
+  C(PATTERN_EFFECT_SPEED,0xc02673,255),
+  C(PATTERN_EFFECT_SYS_PRIMARY,0x1250dc,255),
+  C(PATTERN_EFFECT_SYS_SECONDARY,0x6a3fc4,255),
+  C(PATTERN_EFFECT_MISC,0x3f4966,255),
+  C(PATTERN_CURSOR,0x6ba3fb,255),
+  C(PATTERN_CURSOR_HOVER,0x8fb8fb,255),
+  C(PATTERN_CURSOR_ACTIVE,0x4c8cf8,255),
+  C(PATTERN_SELECTION,0x4c8cf8,110),
+  C(PATTERN_SELECTION_HOVER,0x4c8cf8,60),
+  C(PATTERN_SELECTION_ACTIVE,0x4c8cf8,150),
+  C(PATTERN_PLAY_HEAD,0xffc46b,190),
+  C(PATTERN_CURSOR_POS_INDICATOR,0x1f6bf0,255),
+  C(OSC_BG1,0xd6dae8,255),
+  C(OSC_BG2,0xd6dae8,255),
+  C(OSC_BG3,0xc3c9df,255),
+  C(OSC_BG4,0xc3c9df,255),
+  C(OSC_BORDER,0xffffff,255),
+  C(OSC_WAVE,0x1f6bf0,255),
+  C(OSC_GUIDE,0x9aa5c6,255),
+  C(OSC_REF,0x9aa5c6,255),
+  C(SAMPLE_BG,0xd6dae8,255),
+  C(SAMPLE_FG,0x1f6bf0,255),
+  C(SAMPLE_CENTER,0x9aa5c6,255),
+  C(SAMPLE_GRID,0xb4bcd6,255),
+  C(SAMPLE_TIME_BG,0xc6cce0,255),
+  C(SAMPLE_TIME_FG,0x1a2138,255),
+  C(WARNING,0x9a5b00,255), C(ERROR,0xc8321c,255),
+  {-1,0,0}
+};
+
+static const unsigned int pistasCor[14]={
+  0xf08c1e, 0xec4899, 0x1f83ee, 0x14967c, 0x7f58d2, 0xe8502e, 0x0aa2c0, 0xc79a00, 0x5b6ef0, 0x3f9c35, 0xb5459b, 0x8a6a4a, 0xd6336c, 0x2c7a9c
+};
+
+ImVec4 FurnaceGUI::rgPistaCor(int ch) {
+  // conta só os canais que aparecem, na ordem da tela
+  int n=0;
+  for (int i=0; i<ch; i++) if (e->curSubSong->chanShow[i]) n++;
+  unsigned int c=pistasCor[n%14];
+  return ImVec4((float)((c>>16)&0xff)/255.0f,(float)((c>>8)&0xff)/255.0f,(float)(c&0xff)/255.0f,1.0f);
+}
+
 #undef C
 
 struct RGSkin {
@@ -210,6 +311,7 @@ struct RGSkin {
 static const RGSkin rgSkins[]={
   {"registro","Chiptune Player",1,{NULL,NULL,NULL},false,true,false,6,"/fonts/Oxanium-Medium.ttf",16,0,"",18,0,"/fonts/Oxanium-Bold.ttf"},
   {"studio","Chiptune Studio",0,{skinStudio,NULL,NULL},false,true,false,6,"/fonts/Oxanium-Medium.ttf",16,0,"",18,0,"/fonts/Oxanium-Bold.ttf"},
+  {"pistas","Pistas",0,{skinPistas,NULL,NULL},true,true,false,6,"/fonts/Archivo-Medium.ttf",16,0,"",18,0,"/fonts/Archivo-Black.ttf"},
   {"furnace","Furnace (original)",0,{NULL,NULL,NULL},false,true,false,0,"",18,0,"",18,0,""},
   // FamiTracker e OpenMPT: janelas do Windows 7, como nos prints deles. FamiTracker: texto em Tahoma (aqui DejaVu Sans Condensed, do mesmo desenho) e padrão em Verdana
   // (DejaVu Sans, que veio da mesma família de desenho; deixada monoespaçada como o FamiTracker desenha, letra por letra)
@@ -307,6 +409,13 @@ bool FurnaceGUI::rgApplySkin(const String& id) {
     for (int i=GUI_COLOR_INSTR_STD; i<=GUI_COLOR_INSTR_UNKNOWN; i++) uiColors[i]=ImVec4(0.0f,1.0f,0.0f,1.0f);
   }
 
+  // Pistas: cores dos instrumentos mais escuras, para ler no fundo claro
+  if (id=="pistas") {
+    for (int i=GUI_COLOR_INSTR_STD; i<=GUI_COLOR_INSTR_UNKNOWN; i++) {
+      uiColors[i].x*=0.55f; uiColors[i].y*=0.55f; uiColors[i].z*=0.55f;
+    }
+  }
+
   // padrão: cabeçalho, espaços entre colunas e números das linhas de cada programa
   // (a fileira de botões extras embaixo do cabeçalho não existe nesses programas; volta pelo menu "++" do padrão)
   if (sk->look!=0) { patExtraButtons=false; patChannelHints=0; }
@@ -342,6 +451,7 @@ bool FurnaceGUI::rgApplySkin(const String& id) {
       settings.headFontSize=sk->mainSize+2;
       break;
     default: // volta ao padrão do Furnace
+      if (rgCurrentSkin()=="pistas" && id!="pistas" && settings.channelStyle==2) settings.channelStyle=1;
       if (rgLookOf(rgCurrentSkin())!=0) {
         settings.channelStyle=1;
         settings.channelVolStyle=0;
@@ -354,6 +464,7 @@ bool FurnaceGUI::rgApplySkin(const String& id) {
         settings.effectValCellSpacing=0;
         settings.patRowsBase=0;
       }
+      if (id=="pistas") { settings.channelStyle=2; settings.channelTextCenter=true; }
       break;
   }
 

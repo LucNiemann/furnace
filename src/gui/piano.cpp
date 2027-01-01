@@ -35,6 +35,7 @@
 ImVec4 FurnaceGUI::pianoKeyColor(int chan, ImVec4 fallback) {
   switch (pianoKeyColorMode) {
     case PIANO_KEY_COLOR_CHANNEL:
+      if (rgPistas && !e->curSubSong->chanColor[chan]) return rgPistaCor(chan);
       return e->curSubSong->chanColor[chan]?ImGui::ColorConvertU32ToFloat4(e->curSubSong->chanColor[chan]):uiColors[GUI_COLOR_CHANNEL_FM+e->getChannelType(chan)];
     case PIANO_KEY_COLOR_INSTRUMENT: {
       DivChannelState* state=e->getChanState(chan);

@@ -494,7 +494,10 @@ void FurnaceGUI::drawRgPianoRoll() {
   ImU32 colLine=ImGui::GetColorU32(ImGuiCol_Separator,0.35f);
   ImU32 colBeat=ImGui::GetColorU32(uiColors[GUI_COLOR_PATTERN_HI_1]);
   ImU32 colBar=ImGui::GetColorU32(uiColors[GUI_COLOR_PATTERN_ROW_INDEX_HI1]);
-  ImVec4 noteV=uiColors[GUI_COLOR_ACCENT_PRIMARY];
+  // skin Pistas: notas de pontas redondas, na cor do canal
+  ImVec4 noteV=rgPistas?channelColor(ch):uiColors[GUI_COLOR_ACCENT_PRIMARY];
+  float noteRound=rgPistas?((rh-3.0f)*0.5f):(3.0f*dpiScale);
+  if (rgPistas) colBlack=ImGui::GetColorU32(ImVec4(0.765f,0.79f,0.875f,1.0f));
   ImU32 colNoteBorder=ImGui::GetColorU32(ImVec4(noteV.x,noteV.y,noteV.z,1.0f));
   ImU32 colHead=ImGui::GetColorU32(uiColors[GUI_COLOR_PATTERN_PLAY_HEAD]);
   ImU32 colText=ImGui::GetColorU32(ImGuiCol_Text);
@@ -933,8 +936,8 @@ void FurnaceGUI::drawRgPianoRoll() {
       // (vibrato ondula, slide sobe/desce, arpejo pula, portamento escorrega)
       ImVec4 faint=fill;
       faint.w*=0.28f;
-      dl->AddRectFilled(ImVec2(x0,y0),ImVec2(x1,y1),ImGui::GetColorU32(faint),3.0f*dpiScale);
-      dl->AddRect(ImVec2(x0,y0),ImVec2(x1,y1),grabbed?colText:ImGui::GetColorU32(ImVec4(noteV.x,noteV.y,noteV.z,0.6f)),3.0f*dpiScale,0,grabbed?2.0f:1.0f);
+      dl->AddRectFilled(ImVec2(x0,y0),ImVec2(x1,y1),ImGui::GetColorU32(faint),noteRound);
+      dl->AddRect(ImVec2(x0,y0),ImVec2(x1,y1),grabbed?colText:ImGui::GetColorU32(ImVec4(noteV.x,noteV.y,noteV.z,0.6f)),noteRound,0,grabbed?2.0f:1.0f);
       const std::vector<ImVec2>& pts=bend.pts[i];
       float endP=bend.endPos[i];
       float bh=MAX(2.0f,rh-2.0f);
@@ -956,8 +959,8 @@ void FurnaceGUI::drawRgPianoRoll() {
         dl->AddPolyline(line.data(),(int)line.size(),lc,0,(sounding?1.6f:1.0f)*dpiScale);
       }
     } else {
-      dl->AddRectFilled(ImVec2(x0,y0),ImVec2(x1,y1),ImGui::GetColorU32(fill),3.0f*dpiScale);
-      dl->AddRect(ImVec2(x0,y0),ImVec2(x1,y1),grabbed?colText:colNoteBorder,3.0f*dpiScale,0,grabbed?2.0f:1.0f);
+      dl->AddRectFilled(ImVec2(x0,y0),ImVec2(x1,y1),ImGui::GetColorU32(fill),noteRound);
+      dl->AddRect(ImVec2(x0,y0),ImVec2(x1,y1),grabbed?colText:colNoteBorder,noteRound,0,grabbed?2.0f:1.0f);
     }
     // borda de esticar
     dl->AddRectFilled(ImVec2(MAX(x0,x1-4.0f*dpiScale),y0+2.0f),ImVec2(x1-1.0f,y1-2.0f),IM_COL32(0,0,0,70),2.0f);
