@@ -311,7 +311,7 @@ struct RGSkin {
 static const RGSkin rgSkins[]={
   {"registro","Chiptune Player",1,{NULL,NULL,NULL},false,true,false,6,"/fonts/Oxanium-Medium.ttf",16,0,"",18,0,"/fonts/Oxanium-Bold.ttf"},
   {"studio","Chiptune Studio",0,{skinStudio,NULL,NULL},false,true,false,6,"/fonts/Oxanium-Medium.ttf",16,0,"",18,0,"/fonts/Oxanium-Bold.ttf"},
-  {"pistas","Pistas",0,{skinPistas,NULL,NULL},true,true,false,6,"/fonts/Archivo-Medium.ttf",16,0,"",18,0,"/fonts/Archivo-Black.ttf"},
+  {"pistas","Voicebit",0,{skinPistas,NULL,NULL},true,true,false,6,"/fonts/Archivo-Medium.ttf",16,0,"",18,0,"/fonts/Archivo-Black.ttf"},
   {"furnace","Furnace (original)",0,{NULL,NULL,NULL},false,true,false,0,"",18,0,"",18,0,""},
   // FamiTracker e OpenMPT: janelas do Windows 7, como nos prints deles. FamiTracker: texto em Tahoma (aqui DejaVu Sans Condensed, do mesmo desenho) e padrão em Verdana
   // (DejaVu Sans, que veio da mesma família de desenho; deixada monoespaçada como o FamiTracker desenha, letra por letra)
