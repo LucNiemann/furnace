@@ -31,6 +31,8 @@ bool FurnaceGUI::drawSysConf(int chan, int sysPos, DivSystem type, DivConfig& fl
   bool supportsCustomRate=true;
   bool supportsChannelCount=true;
 
+  if (type==DIV_SYSTEM_YM2612_MSDK_CSM) supportsChannelCount=false;   // RG: o último canal é o do CSM
+
   switch (type) {
     case DIV_SYSTEM_YM2612:
     case DIV_SYSTEM_YM2612_EXT: 
@@ -132,8 +134,16 @@ bool FurnaceGUI::drawSysConf(int chan, int sysPos, DivSystem type, DivConfig& fl
           altered=true;
         } rightClickable
         if (ImGui::IsItemHovered()) {
-          ImGui::SetTooltip("%s",_("the 8 samples share the DAC's 8 bits. lower this if loud parts distort.\nthe ROM compiler finds the best level by itself."));
+          ImGui::SetTooltip("%s",_("the samples share the DAC's 8 bits. lower this if loud parts distort.\nthe ROM compiler finds the best level by itself."));
         }
+        bool msdk17k=flags.getBool("msdk17k",false);
+        if (ImGui::Checkbox(_("Mix at 17.8kHz instead of 13.3kHz (brighter)"),&msdk17k)) {
+          e->lockSave([&]() { flags.set("msdk17k",msdk17k); });
+          altered=true;
+        }
+        ImGui::PushTextWrapPos(0.0f);
+        ImGui::TextUnformatted(_("These channels are best for drums and percussion. For melodies, use samples on the PSG square channels: they sound better."));
+        ImGui::PopTextWrapPos();
         bool msdk8=flags.getBool("msdk8",false);
         if (ImGui::Checkbox(_("Same noise as the ROM (each channel in 8 bits)"),&msdk8)) {
           e->lockSave([&]() { flags.set("msdk8",msdk8); });
@@ -265,13 +275,18 @@ bool FurnaceGUI::drawSysConf(int chan, int sysPos, DivSystem type, DivConfig& fl
         altered=true;
       }
 
-      // no Mega Drive, amostras e ondas são com o MegaSampleDK (no DAC): aqui a opção só aparece em projetos que já a usam
-      bool rgMostra=rgDac || !e->rgHasMegaDrive();
+      // no Mega Drive, amostras e ondas são com o MegaSampleDK (5 no DAC e 3 aqui); nos outros sistemas dele a opção só aparece em projetos que já a usam
+      bool rgMostra=rgDac || !e->rgHasMegaDrive() || e->rgHasMsdk();
       if (rgMostra) if (ImGui::Checkbox(_("Samples and wavetables on the 3 tone channels (volume DAC; on the noise channel, emulators only)"),&rgDac)) {
         altered=true;
       }
       if (rgMostra && ImGui::IsItemHovered()) {
         ImGui::SetTooltip("%s",_("use Generic Sample instruments (sample or wavetable) on any channel.\nthe noise channel only sounds like this in emulators and VGM players - it is silent on real hardware."));
+      }
+      if (rgMostra && e->rgHasMsdk()) {
+        ImGui::PushTextWrapPos(0.0f);
+        ImGui::TextUnformatted(_("Samples sound better here than on the DAC: use these three channels for melodies, and the DAC for drums and percussion."));
+        ImGui::PopTextWrapPos();
       }
       if (rgDac) {
         ImGui::Indent();

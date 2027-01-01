@@ -107,6 +107,7 @@ class DivPlatformGenesis: public DivPlatformOPN {
     bool rgMsdk=false, rgMsdkQuiet=false;   // MegaSampleDK: 6 a 13 (8 PCM)
     int rgMsdkGain=70;
     double rgMsdkVol[128];
+    bool rgMsdkRapido=false;   // MegaSampleDK: DAC a 17,8 kHz em vez de 13,3
     bool rgMsdk8=false;   // MegaSampleDK: cada voz arredondada em 8 bits antes da soma, como na ROM
     int rgPcm0, rgPcm1, rgPcmRate;
     int rgVolOut[16]; // (registro para exportar: volume de sample já avisado)
@@ -203,6 +204,7 @@ class DivPlatformGenesis: public DivPlatformOPN {
     RgVoz rgVoz(int v);
     double rgGanho() { return rgMsdkGain/100.0; }
     bool rgOito() { return rgMsdk8; }
+    bool rgRapido() { return rgMsdkRapido; }
     void notifyPitchTable(int sample=-1);
     unsigned int getMaxFreq(int ch);
     void setSoftPCM(bool value);

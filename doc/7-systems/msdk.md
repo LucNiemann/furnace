@@ -1,6 +1,8 @@
 # MSDK file format (`.msdk`)
 
-a song for the [MegaSampleDK](https://github.com/MegaSampleDK/MegaSampleDK) driver (Sega Mega Drive/Genesis): 5 FM channels, PSG and 8 sample/wavetable channels, kept apart. made by Registro Gamer; free to use.
+a song for the [MegaSampleDK](https://github.com/MegaSampleDK/MegaSampleDK) driver (Sega Mega Drive/Genesis): 5 FM channels, PSG and sample/wavetable channels, kept apart: 5 on the DAC (up to 8 in old projects) and 3 on the PSG square channels.
+
+samples on the PSG sound better than on the DAC, where all channels share 8 bits and one rate. use the PSG ones for melodies, and the DAC ones for drums and percussion. made by Registro Gamer; free to use.
 
 the FM and PSG are chip writes per tick. each sample channel is a list of orders (which sound, at which rate and volume, when to stop). the samples are the original ones: whoever plays the file resamples (with a filter), mixes and rounds the mix to 8 bits for the DAC.
 
@@ -10,8 +12,8 @@ the file is gzip-compressed (the inside starts with `MSDK`). all numbers are lit
 size | description
 -----|------------------------------------
   4  | "MSDK"
-  2  | version (1)
-  2  | flags. bit 0: loops. bit 1: each sample channel is rounded to 8 bits before mixing (like the ROM)
+  2  | version. 1: 8 channels at 13317Hz, no samples on the PSG. 2: with the three things marked (v2) below
+  2  | flags. bit 0: loops. bit 1: each sample channel is rounded to 8 bits before mixing (like the ROM). bit 2 (v2): the DAC runs at YM2612 clock / 432 (17756Hz). bits 8 to 11 (v2): number of sample channels on the DAC (0 is 8)
   4  | YM2612 clock
   4  | PSG clock (0: no PSG)
   4  | ticks per second * 65536
@@ -42,7 +44,7 @@ size | description
  ??? | data
 ```
 
-**music data**. `v` is the sample channel (0 to 7), `n` is a count minus one:
+**music data**. `v` is the sample channel (0 to 7: DAC; 8 to 11 (v2): PSG channels 1 to 4), `n` is a count minus one:
 
 ```
 00                          | end of tick
@@ -59,4 +61,7 @@ size | description
 FF                          | end of the song (go back to the loop position, if it loops)
 ```
 
-the driver plays samples at YM2612 clock / 576 (13317Hz). the DAC enable and DAC data registers are never in the FM writes.
+on the PSG channels (v2), the volume is 0 to 15 (2dB per step). add 16, 32 or 48 to it when the channel plays the first, second or third part of a sample shared by the three square channels. each sample value becomes the nearest of the 16 volume levels, and the square channel stays at period 1.
+samples on PSG channel 4 (noise) only sound in emulators and players: the console stays silent.
+
+unless flag bit 2 is set, samples on the DAC are played at YM2612 clock / 576 (13317Hz). the DAC enable and DAC data registers are never in the FM writes.

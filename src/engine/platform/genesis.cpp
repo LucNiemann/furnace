@@ -2540,7 +2540,7 @@ void DivPlatformGenesis::setXgm(bool value) {
   csmChan=value?10:7;
 }
 
-// RG: driver MegaSampleDK: 5 canais de FM e 8 amostras somadas no DAC a 13,3 kHz. Por dentro é o XGM com mais canais de PCM;
+// RG: driver MegaSampleDK: 5 canais de FM e 5 amostras somadas no DAC (até 8, nos projetos antigos), a 17,8 ou 13,3 kHz. Por dentro é o XGM com mais canais de PCM;
 // o FM 6 não existe para quem usa (o DAC fica sempre ligado), então os canais de fora a partir do 6º andam uma casa
 void DivPlatformGenesis::setMsdk() {
   setXgm(true);
@@ -2611,7 +2611,8 @@ void DivPlatformGenesis::setFlags(const DivConfig& flags) {
   }
   OPN2_SetMSW(&fm,msw?1:0);
   CHECK_CUSTOM_CLOCK;
-  rgPcmRate=(rgXgm && !rgXgm2 && !rgMsdk)?14000:(chipClock/576);
+  rgMsdkRapido=flags.getBool("msdk17k",false);   // 5 canais em vez de 8: sobra tempo para somar a 17,8 kHz (Timer A de 3 em 3)
+  rgPcmRate=(rgXgm && !rgXgm2 && !rgMsdk)?14000:(chipClock/((rgMsdk && rgMsdkRapido)?432:576));
   rgMsdkGain=flags.getInt("msdkGain",70);
   rgMsdk8=flags.getBool("msdk8",false);
   for (int i=0; i<128; i++) rgMsdkVol[i]=(i==0)?0.0:(rgMsdkGain/100.0*pow(10.0,-(127-i)*0.75/20.0));

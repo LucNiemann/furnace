@@ -314,7 +314,8 @@ float FurnaceGUI::drawSystemChannelInfo(const DivSysDef* whichDef, int keyHitOff
   if (ledSize.x<8.0f*dpiScale) ledSize.x=8.0f*dpiScale;
   float x=p.x, y=p.y;
   for (int i=0; i<chanCount; i++) {
-    DivChanDef chanDef=whichDef->getChanDef(i);
+    int sj=(whichDef->id==0xf7 && i==chanCount-1)?16:i;   // RG: MegaSampleDK com CSM: o último canal é o do CSM
+    DivChanDef chanDef=whichDef->getChanDef(sj);
 
     if (x+ledSize.x-0.125>tooltipWidth+p.x) {
       x=p.x;

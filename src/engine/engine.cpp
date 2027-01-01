@@ -4108,6 +4108,13 @@ void DivEngine::setOrder(unsigned char order) {
   BUSY_END;
 }
 
+bool DivEngine::rgHasMsdk() {
+  for (int j=0; j<song.systemLen; j++) {
+    if (song.system[j]==DIV_SYSTEM_YM2612_MSDK || song.system[j]==DIV_SYSTEM_YM2612_MSDK_EXT || song.system[j]==DIV_SYSTEM_YM2612_MSDK_CSM) return true;
+  }
+  return false;
+}
+
 bool DivEngine::rgHasMegaDrive() {
   for (int j=0; j<song.systemLen; j++) switch (song.system[j]) {
     case DIV_SYSTEM_YM2612: case DIV_SYSTEM_YM2612_EXT: case DIV_SYSTEM_YM2612_CSM:
@@ -4134,7 +4141,7 @@ bool DivEngine::rgEnableSmsSamples(int ins, int chan) {
   // a nota vai ser escrita neste canal: liga só o chip dele, mesmo que outro também toque amostras
   if (chan>=0 && chan<song.chans && song.dispatchChanOfChan[chan]>=0) {
     int j=song.dispatchOfChan[chan];
-    if (j>=0 && j<song.systemLen && song.system[j]==DIV_SYSTEM_SMS && !rgHasMegaDrive() && !song.systemFlags[j].getBool("rgDac",false)) {
+    if (j>=0 && j<song.systemLen && song.system[j]==DIV_SYSTEM_SMS && (!rgHasMegaDrive() || rgHasMsdk()) && !song.systemFlags[j].getBool("rgDac",false)) {
       liga(j);
       return true;
     }

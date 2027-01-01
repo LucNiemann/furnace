@@ -17,7 +17,7 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
-// .msdk: música do MegaSampleDK (Mega Drive), com os 8 canais de PCM separados. Formato do Registro Gamer; a descrição está em
+// .msdk: música do MegaSampleDK (Mega Drive), com os canais de PCM do DAC (5; até 8 nos projetos antigos) e as amostras do PSG separados. Formato do Registro Gamer; a descrição está em
 // doc/7-systems/msdk.md. O FM e o PSG vão como escritas nos chips, por tique; cada canal de PCM vai como ordens (qual som, em que
 // taxa e volume, quando para). As amostras vão originais: quem toca faz a leitura com filtro e a soma, como o Tracker.
 
@@ -26,6 +26,7 @@
 #include "../ta-log.h"
 #include "../rgVgmLight.h"
 #include "../platform/genesis.h"
+#include "../platform/sms.h"
 #include <fmt/printf.h>
 #include <map>
 
@@ -35,6 +36,13 @@ static void p16(std::vector<unsigned char>& v, unsigned int x) { v.push_back(x&2
 static void p32(std::vector<unsigned char>& v, unsigned int x) { p16(v,x&0xffff); p16(v,x>>16); }
 static void pf(std::vector<unsigned char>& v, float f) { unsigned int x; memcpy(&x,&f,4); p32(v,x); }
 static void ps(std::vector<unsigned char>& v, const String& s) { v.insert(v.end(),s.begin(),s.end()); v.push_back(0); }
+
+// um canal do PSG tocando amostra ou onda pelo volume
+struct MSDKPsg {
+  bool on, wave, restart;
+  int som, pos, vol;   // vol: 0 a 15, mais a parte da amostra dividida nos três canais (parte+1)*16
+  unsigned int taxa;
+};
 
 struct MSDKVoice {
   DivPlatformGenesis::RgVoz v;
@@ -50,13 +58,12 @@ void DivExportMSDK::run() {
       if (e->song.systemFlags[i].getBool("rgFmPcm",false)) logAppend("WARNING: samples on FM channels do not go in this format; they will be silent (use VGM)");
     } else if (sysSN<0 && s==DIV_SYSTEM_SMS) {
       sysSN=i;
-      if (e->song.systemFlags[i].getBool("rgDac",false)) logAppend("WARNING: samples and wavetables on the PSG do not go in this format; they will be silent (use VGM)");
     } else {
       logAppendf("WARNING: chip %d (%s) is not part of this format; ignored",i,e->getSystemName(s));
     }
   }
   if (sysFM<0) {
-    fail(_("this format needs the \"MegaSampleDK\" Mega Drive system (5 FM + 8 PCM)"));
+    fail(_("this format needs the \"MegaSampleDK\" Mega Drive system (5 FM + 5 PCM)"));
     return;
   }
 
@@ -100,6 +107,10 @@ void DivExportMSDK::run() {
 
   // o estado dos 8 canais em cada tique
   std::vector<std::vector<MSDKVoice>> est;
+  std::vector<std::vector<MSDKPsg>> estSN;
+  bool comPsg=(sysSN>=0 && e->song.systemFlags[sysSN].getBool("rgDac",false)), usaPsg=false;
+  int nPcm=e->song.systemChans[sysFM]-((e->song.system[sysFM]==DIV_SYSTEM_YM2612_MSDK)?5:((e->song.system[sysFM]==DIV_SYSTEM_YM2612_MSDK_EXT)?8:9));
+  nPcm=CLAMP(nPcm,1,MSDK_VOICES);
   DivPlatformGenesis* fm=NULL;
   tickHook=[&](int t) {
     if (fm==NULL) fm=(DivPlatformGenesis*)dispatchOf(sysFM);
@@ -115,6 +126,30 @@ void DivExportMSDK::run() {
       q[i].v.onda=NULL;
     }
     est.push_back(q);
+    if (comPsg) {
+      DivPlatformSMS* sms=(DivPlatformSMS*)dispatchOf(sysSN);
+      std::vector<MSDKPsg> p(4);
+      for (int i=0; i<4; i++) {
+        DivSmsDacState st;
+        sms->rgDacState(i,st);
+        p[i]=MSDKPsg{st.on,st.wave,st.restart,-1,0,0,0};
+        if (st.on && !st.wave && e->getSample(st.sample)->samples<1) p[i].on=false;
+        if (!p[i].on) continue;
+        usaPsg=true;
+        if (st.wave) {
+          int o[32];
+          for (int j=0; j<32; j++) o[j]=st.out[j]*17;
+          p[i].som=onda(o,32);
+        } else {
+          p[i].som=amostra(st.sample);
+        }
+        p[i].pos=st.wave?(st.pos&31):st.pos;
+        p[i].vol=(st.vol&15)|((st.part+1)<<4);
+        p[i].taxa=(unsigned int)MAX(1.0,st.rate+0.5);
+      }
+      estSN.push_back(p);
+      sms->rgDacSkip(44100,(int)(44100.0/tickRate+0.5));
+    }
   };
   std::vector<int> sys;
   sys.push_back(sysFM);
@@ -139,6 +174,7 @@ void DivExportMSDK::run() {
   std::map<int,int> fmReg, fmLoop;
   int snReg[8], snLoop[8], snLatch=0;
   for (int i=0; i<8; i++) snReg[i]=snLoop[i]=-1;
+  std::vector<MSDKPsg> antSN(4,MSDKPsg{false,false,false,-1,0,0,0});
   auto fecha=[&]() {
     while (vazio>0) {
       int n=MIN(vazio,256);
@@ -246,6 +282,40 @@ void DivExportMSDK::run() {
       voz(i,est[t][i],ant[i]);
     }
     ant=est[t];
+    if (t<(int)estSN.size()) {
+      // canais 8 a 11: as amostras do PSG
+      for (int i=0; i<4; i++) {
+        const MSDKPsg& n=estSN[t][i];
+        const MSDKPsg& a=antSN[i];
+        int v=8+i;
+        if (!n.on) {
+          if (a.on) mus.push_back(0x80|v);
+        } else if (!a.on || n.restart || a.wave!=n.wave || (!n.wave && a.som!=n.som)) {
+          mus.push_back((n.pos?0x50:0x40)|v);
+          p16(mus,n.som);
+          p32(mus,n.taxa);
+          mus.push_back(n.vol);
+          if (n.pos) {
+            p32(mus,n.pos);
+            mus.push_back(0);
+          }
+        } else {
+          if (a.som!=n.som) {
+            mus.push_back(0x90|v);
+            p16(mus,n.som);
+          }
+          if (a.taxa!=n.taxa) {
+            mus.push_back(0x60|v);
+            p32(mus,n.taxa);
+          }
+          if (a.vol!=n.vol) {
+            mus.push_back(0x70|v);
+            mus.push_back(n.vol);
+          }
+        }
+      }
+      antSN=estSN[t];
+    }
     std::vector<unsigned char> novo;
     novo.swap(mus);
     mus.swap(guarda);
@@ -269,8 +339,9 @@ void DivExportMSDK::run() {
   std::vector<unsigned char> out;
   const char* id="MSDK";
   out.insert(out.end(),id,id+4);
-  p16(out,1);
-  p16(out,((loopTick>=0)?1:0)|(fm->rgOito()?2:0));
+  // versão 2: DAC a 17,8 kHz, menos canais de PCM ou amostras no PSG. o resto sai na 1, que os players antigos abrem
+  p16(out,(usaPsg || nPcm<MSDK_VOICES || fm->rgRapido())?2:1);
+  p16(out,((loopTick>=0)?1:0)|(fm->rgOito()?2:0)|(fm->rgRapido()?4:0)|((nPcm<MSDK_VOICES)?(nPcm<<8):0));
   p32(out,(unsigned int)(dispatchOf(sysFM)->chipClock+0.5));
   p32(out,(sysSN>=0)?(unsigned int)(dispatchOf(sysSN)->chipClock+0.5):0);
   p32(out,(unsigned int)(tickRate*65536.0+0.5));

@@ -24794,3 +24794,57 @@ msgstr "sons diferentes demais para um arquivo só"
 
 msgid "MegaSampleDK export (Sega Mega Drive/Genesis).\nkeeps the 8 sample/wavetable channels apart, with the original samples, notes and volumes, plus the FM and PSG.\nplay it in the blog's Chiptune Player, where each of the 8 channels can be seen, muted and soloed."
 msgstr "Exporta para o MegaSampleDK (Mega Drive).\nguarda os 8 canais de amostra ou onda separados, com as amostras, notas e volumes originais, mais o FM e o PSG.\ntoque no Chiptune Player do blog, onde dá para ver, silenciar e solar cada um dos 8 canais."
+
+msgid "Mix at 17.8kHz instead of 13.3kHz (brighter)"
+msgstr "Somar a 17,8 kHz em vez de 13,3 (mais agudo)"
+
+msgid "These channels are best for drums and percussion. For melodies, use samples on the PSG square channels: they sound better."
+msgstr "Estes canais são melhores para bateria e percussão. Para melodias, use amostras nos canais de onda quadrada do PSG: a qualidade é superior."
+
+msgid "Samples sound better here than on the DAC: use these three channels for melodies, and the DAC for drums and percussion."
+msgstr "Amostra aqui tem qualidade superior à do DAC: use estes três canais para melodias, e o DAC para bateria e percussão."
+
+msgid "Sega Genesis (MegaSampleDK: 5 FM + 8 samples or wavetables, 5 on the DAC and 3 on the PSG)"
+msgstr "Sega Mega Drive (MegaSampleDK: 5 FM + 8 amostras ou wavetables, 5 no DAC e 3 no PSG)"
+
+msgid "Sega Genesis (MegaSampleDK: 5 FM + 8 samples or wavetables, 5 on the DAC and 3 on the PSG, extended channel 3)"
+msgstr "Sega Mega Drive (MegaSampleDK: 5 FM + 8 amostras ou wavetables, 5 no DAC e 3 no PSG, canal 3 estendido)"
+
+msgid "Sega Genesis (MegaSampleDK: 5 FM + 8 samples or wavetables, 5 on the DAC and 3 on the PSG, extended channel 3, CSM on emulators only)"
+msgstr "Sega Mega Drive (MegaSampleDK: 5 FM + 8 amostras ou wavetables, 5 no DAC e 3 no PSG, canal 3 estendido, CSM só em emulador)"
+
+msgid "Sega Genesis (with Sega CD, MegaSampleDK: 5 FM + 8 samples or wavetables, 5 on the DAC and 3 on the PSG)"
+msgstr "Sega Mega Drive (com Mega CD, MegaSampleDK: 5 FM + 8 amostras ou wavetables, 5 no DAC e 3 no PSG)"
+
+msgid "Sega Genesis (with Sega CD, MegaSampleDK: 5 FM + 8 samples or wavetables, 5 on the DAC and 3 on the PSG, extended channel 3)"
+msgstr "Sega Mega Drive (com Mega CD, MegaSampleDK: 5 FM + 8 amostras ou wavetables, 5 no DAC e 3 no PSG, canal 3 estendido)"
+
+msgid "Sega Genesis (with Sega CD, MegaSampleDK: 5 FM + 8 samples or wavetables, 5 on the DAC and 3 on the PSG, extended channel 3, CSM on emulators only)"
+msgstr "Sega Mega Drive (com Mega CD, MegaSampleDK: 5 FM + 8 amostras ou wavetables, 5 no DAC e 3 no PSG, canal 3 estendido, CSM só em emulador)"
+
+msgid "Yamaha YM2612 (OPN2) with 5 PCM (MegaSampleDK)"
+msgstr "Yamaha YM2612 (OPN2) com 5 PCM (MegaSampleDK)"
+
+msgid "Yamaha YM2612 (OPN2) Extended Channel 3 with 5 PCM (MegaSampleDK)"
+msgstr "Yamaha YM2612 (OPN2) com canal 3 estendido e 5 PCM (MegaSampleDK)"
+
+msgid "Yamaha YM2612 (OPN2) CSM with 5 PCM (MegaSampleDK)"
+msgstr "Yamaha YM2612 (OPN2) CSM com 5 PCM (MegaSampleDK)"
+
+msgid "the YM2612 as used by the MegaSampleDK driver (Sega Mega Drive/Genesis).\nfive sample or wavetable channels are mixed by the 68000 and sent to the chip's only DAC, which takes the place of FM 6.\nthese are best for drums and percussion. for melodies, use samples on the three PSG square channels: they sound better."
+msgstr "o YM2612 como o driver MegaSampleDK usa (Sega Mega Drive).\ncinco canais de amostra ou onda são somados pelo 68000 e saem pelo único DAC do chip, que fica no lugar do FM 6.\neles são melhores para bateria e percussão. para melodias, use amostras nos três canais de onda quadrada do PSG: a qualidade é superior."
+
+msgid "the YM2612 as used by the MegaSampleDK driver (Sega Mega Drive/Genesis).\nfive sample or wavetable channels are mixed by the 68000 and sent to the chip's only DAC, which takes the place of FM 6.\nthese are best for drums and percussion. for melodies, use samples on the three PSG square channels: they sound better.\nthis one is in Extended Channel mode, which turns the third FM channel into four operators with independent notes/frequencies."
+msgstr "o YM2612 como o driver MegaSampleDK usa (Sega Mega Drive).\ncinco canais de amostra ou onda são somados pelo 68000 e saem pelo único DAC do chip, que fica no lugar do FM 6.\neles são melhores para bateria e percussão. para melodias, use amostras nos três canais de onda quadrada do PSG: a qualidade é superior.\neste usa o canal 3 estendido, que transforma o terceiro canal de FM em quatro operadores com notas independentes."
+
+msgid "the YM2612 as used by the MegaSampleDK driver (Sega Mega Drive/Genesis).\nfive sample or wavetable channels are mixed by the 68000 and sent to the chip's only DAC, which takes the place of FM 6.\nthese are best for drums and percussion. for melodies, use samples on the three PSG square channels: they sound better.\nthis one is in Extended Channel mode, which turns the third FM channel into four operators with independent notes/frequencies, and has CSM mode control.\nnote: CSM only works in emulators and VGM players here. on the console the driver needs the same timer to play the samples."
+msgstr "o YM2612 como o driver MegaSampleDK usa (Sega Mega Drive).\ncinco canais de amostra ou onda são somados pelo 68000 e saem pelo único DAC do chip, que fica no lugar do FM 6.\neles são melhores para bateria e percussão. para melodias, use amostras nos três canais de onda quadrada do PSG: a qualidade é superior.\neste usa o canal 3 estendido, que transforma o terceiro canal de FM em quatro operadores com notas independentes, e controla o CSM.\naviso: aqui o CSM só funciona em emulador e player de VGM. no console, o driver precisa do mesmo timer para tocar as amostras."
+
+msgid "the samples share the DAC's 8 bits. lower this if loud parts distort.\nthe ROM compiler finds the best level by itself."
+msgstr "as amostras dividem os 8 bits do DAC. abaixe se as partes altas distorcerem.\no compilador da ROM acha o melhor nível sozinho."
+
+msgid "this format needs the \"MegaSampleDK\" Mega Drive system (5 FM + 5 PCM)"
+msgstr "este formato precisa do sistema Mega Drive \"MegaSampleDK\" (5 FM + 5 PCM)"
+
+msgid "MegaSampleDK export (Sega Mega Drive/Genesis).\nkeeps the sample/wavetable channels apart (5 on the DAC and 3 on the PSG), with the original samples, notes and volumes, plus the FM and PSG.\nplay it in the blog's Chiptune Player, where each channel can be seen, muted and soloed."
+msgstr "Exporta para o MegaSampleDK (Mega Drive).\nguarda os canais de amostra ou onda separados (5 no DAC e 3 no PSG), com as amostras, notas e volumes originais, mais o FM e o PSG.\ntoque no Chiptune Player do blog, onde dá para ver, silenciar e solar cada canal."

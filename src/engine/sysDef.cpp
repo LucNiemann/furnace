@@ -2502,9 +2502,9 @@ void DivEngine::registerSystems() {
 
   // Registro Gamer: os canais do driver MegaSampleDK
   sysDefs[DIV_SYSTEM_YM2612_MSDK]=new DivSysDef(
-    _("Yamaha YM2612 (OPN2) with 8 PCM (MegaSampleDK)"), NULL, 0xf9, 0, 13, 13, 13,
+    _("Yamaha YM2612 (OPN2) with 5 PCM (MegaSampleDK)"), NULL, 0xf9, 0, 10, 10, 13,   // RG: 5 no DAC; os projetos antigos, de 8, continuam abrindo
     true, false, 0x150, false, 1U<<DIV_SAMPLE_DEPTH_8BIT, 0, 0,
-    _("the YM2612 as used by the MegaSampleDK driver (Sega Mega Drive/Genesis).\neight sample or wavetable channels are mixed by the 68000 (at 13.3kHz) and sent to the chip's only DAC, which takes the place of FM 6."),
+    _("the YM2612 as used by the MegaSampleDK driver (Sega Mega Drive/Genesis).\nfive sample or wavetable channels are mixed by the 68000 and sent to the chip's only DAC, which takes the place of FM 6.\nthese are best for drums and percussion. for melodies, use samples on the three PSG square channels: they sound better."),
     DivChanDefFunc({
       DivChanDef(_("FM 1")      , "F1", DIV_CH_FM , DIV_INS_FM),
       DivChanDef(_("FM 2")      , "F2", DIV_CH_FM , DIV_INS_FM),
@@ -2525,9 +2525,9 @@ void DivEngine::registerSystems() {
   );
 
   sysDefs[DIV_SYSTEM_YM2612_MSDK_EXT]=new DivSysDef(
-    _("Yamaha YM2612 (OPN2) Extended Channel 3 with 8 PCM (MegaSampleDK)"), NULL, 0xf8, 0, 16, 16, 16,
+    _("Yamaha YM2612 (OPN2) Extended Channel 3 with 5 PCM (MegaSampleDK)"), NULL, 0xf8, 0, 13, 13, 16,
     true, false, 0x150, false, 1U<<DIV_SAMPLE_DEPTH_8BIT, 0, 0,
-    _("the YM2612 as used by the MegaSampleDK driver (Sega Mega Drive/Genesis).\neight sample or wavetable channels are mixed by the 68000 (at 13.3kHz) and sent to the chip's only DAC, which takes the place of FM 6.\nthis one is in Extended Channel mode, which turns the third FM channel into four operators with independent notes/frequencies."),
+    _("the YM2612 as used by the MegaSampleDK driver (Sega Mega Drive/Genesis).\nfive sample or wavetable channels are mixed by the 68000 and sent to the chip's only DAC, which takes the place of FM 6.\nthese are best for drums and percussion. for melodies, use samples on the three PSG square channels: they sound better.\nthis one is in Extended Channel mode, which turns the third FM channel into four operators with independent notes/frequencies."),
     DivChanDefFunc({
       DivChanDef(_("FM 1"), "F1", DIV_CH_FM, DIV_INS_FM),
       DivChanDef(_("FM 2"), "F2", DIV_CH_FM, DIV_INS_FM),
@@ -2552,9 +2552,9 @@ void DivEngine::registerSystems() {
   );
 
   sysDefs[DIV_SYSTEM_YM2612_MSDK_CSM]=new DivSysDef(
-    _("Yamaha YM2612 (OPN2) CSM with 8 PCM (MegaSampleDK)"), NULL, 0xf7, 0, 17, 17, 17,
+    _("Yamaha YM2612 (OPN2) CSM with 5 PCM (MegaSampleDK)"), NULL, 0xf7, 0, 14, 14, 17,   // RG: o CSM é sempre o último canal (DivSong::recalcChans)
     true, false, 0x150, false, 1U<<DIV_SAMPLE_DEPTH_8BIT, 0, 0,
-    _("the YM2612 as used by the MegaSampleDK driver (Sega Mega Drive/Genesis).\neight sample or wavetable channels are mixed by the 68000 (at 13.3kHz) and sent to the chip's only DAC, which takes the place of FM 6.\nthis one is in Extended Channel mode, which turns the third FM channel into four operators with independent notes/frequencies, and has CSM mode control.\nnote: CSM only works in emulators and VGM players here. on the console the driver needs the same timer to play the samples."),
+    _("the YM2612 as used by the MegaSampleDK driver (Sega Mega Drive/Genesis).\nfive sample or wavetable channels are mixed by the 68000 and sent to the chip's only DAC, which takes the place of FM 6.\nthese are best for drums and percussion. for melodies, use samples on the three PSG square channels: they sound better.\nthis one is in Extended Channel mode, which turns the third FM channel into four operators with independent notes/frequencies, and has CSM mode control.\nnote: CSM only works in emulators and VGM players here. on the console the driver needs the same timer to play the samples."),
     DivChanDefFunc({
       DivChanDef(_("FM 1"), "F1", DIV_CH_FM, DIV_INS_FM),
       DivChanDef(_("FM 2"), "F2", DIV_CH_FM, DIV_INS_FM),

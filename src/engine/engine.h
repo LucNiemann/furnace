@@ -2067,6 +2067,7 @@ class DivEngine {
     bool rgEnableSmsSamples(int ins, int chan=-1);
     // Registro Gamer: a música usa o FM do Mega Drive (YM2612)?
     bool rgHasMegaDrive();
+    bool rgHasMsdk();   // Mega Drive com o MegaSampleDK: as amostras também podem ir nos 3 canais de tom do PSG
     // RG: canal de FM do YM2612 (1 a 5) que pode tocar amostra pelo volume
     bool rgFmPcmChan(int chan);
 

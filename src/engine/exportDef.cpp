@@ -213,8 +213,8 @@ void DivEngine::registerROMExports() {
   romExportDefs[DIV_ROM_MSDK]=new DivROMExportDef(
     "Mega Drive MegaSampleDK", "Registro Gamer",
     "MegaSampleDK export (Sega Mega Drive/Genesis).\n"
-    "keeps the 8 sample/wavetable channels apart, with the original samples, notes and volumes, plus the FM and PSG.\n"
-    "play it in the blog's Chiptune Player, where each of the 8 channels can be seen, muted and soloed.",
+    "keeps the sample/wavetable channels apart (5 on the DAC and 3 on the PSG), with the original samples, notes and volumes, plus the FM and PSG.\n"
+    "play it in the blog's Chiptune Player, where each channel can be seen, muted and soloed.",
     "MegaSampleDK files", ".msdk",
     {
       DIV_SYSTEM_YM2612_MSDK, DIV_SYSTEM_YM2612_MSDK_EXT, DIV_SYSTEM_YM2612_MSDK_CSM, DIV_SYSTEM_SMS

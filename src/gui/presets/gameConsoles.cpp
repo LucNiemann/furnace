@@ -166,27 +166,27 @@ void initSystemPresetsGameConsoles(std::vector<FurnaceGUISysCategory>& sysCatego
       }
     );
   ENTRY( // Registro Gamer: MegaSampleDK
-    _("Sega Genesis (MegaSampleDK: 5 FM + 8 PCM or wavetable channels)"), {
-      CH(DIV_SYSTEM_YM2612_MSDK, 1.0f, 0, ""),
-      CH(DIV_SYSTEM_SMS, 0.68f, 0, "")
+    _("Sega Genesis (MegaSampleDK: 5 FM + 8 samples or wavetables, 5 on the DAC and 3 on the PSG)"), {
+      CH(DIV_SYSTEM_YM2612_MSDK, 1.0f, 0, "msdk17k=true\nmsdkGain=80"),
+      CH(DIV_SYSTEM_SMS, 0.68f, 0, "rgDac=true")
     }
   );
     SUB_ENTRY( // Registro Gamer: MegaSampleDK
-      _("Sega Genesis (MegaSampleDK: 5 FM + 8 PCM or wavetable channels, extended channel 3)"), {
-        CH(DIV_SYSTEM_YM2612_MSDK_EXT, 1.0f, 0, ""),
-        CH(DIV_SYSTEM_SMS, 0.68f, 0, "")
+      _("Sega Genesis (MegaSampleDK: 5 FM + 8 samples or wavetables, 5 on the DAC and 3 on the PSG, extended channel 3)"), {
+        CH(DIV_SYSTEM_YM2612_MSDK_EXT, 1.0f, 0, "msdk17k=true\nmsdkGain=80"),
+        CH(DIV_SYSTEM_SMS, 0.68f, 0, "rgDac=true")
       }
     );
     SUB_ENTRY( // Registro Gamer: MegaSampleDK
-      _("Sega Genesis (MegaSampleDK: 5 FM + 8 PCM or wavetable channels, extended channel 3, CSM on emulators only)"), {
-        CH(DIV_SYSTEM_YM2612_MSDK_CSM, 1.0f, 0, ""),
-        CH(DIV_SYSTEM_SMS, 0.68f, 0, "")
+      _("Sega Genesis (MegaSampleDK: 5 FM + 8 samples or wavetables, 5 on the DAC and 3 on the PSG, extended channel 3, CSM on emulators only)"), {
+        CH(DIV_SYSTEM_YM2612_MSDK_CSM, 1.0f, 0, "msdk17k=true\nmsdkGain=80"),
+        CH(DIV_SYSTEM_SMS, 0.68f, 0, "rgDac=true")
       }
     );
     SUB_ENTRY( // Registro Gamer: MegaSampleDK
-      _("Sega Genesis (with Sega CD, MegaSampleDK: 5 FM + 8 PCM or wavetable channels)"), {
-        CH(DIV_SYSTEM_YM2612_MSDK, 1.0f, 0, ""),
-        CH(DIV_SYSTEM_SMS, 0.68f, 0, ""),
+      _("Sega Genesis (with Sega CD, MegaSampleDK: 5 FM + 8 samples or wavetables, 5 on the DAC and 3 on the PSG)"), {
+        CH(DIV_SYSTEM_YM2612_MSDK, 1.0f, 0, "msdk17k=true\nmsdkGain=80"),
+        CH(DIV_SYSTEM_SMS, 0.68f, 0, "rgDac=true"),
         CH(DIV_SYSTEM_RF5C68, 1.0f, 0,
           "clockSel=2\n"
           "chipType=1\n"
@@ -194,9 +194,9 @@ void initSystemPresetsGameConsoles(std::vector<FurnaceGUISysCategory>& sysCatego
       }
     );
     SUB_ENTRY( // Registro Gamer: MegaSampleDK
-      _("Sega Genesis (with Sega CD, MegaSampleDK: 5 FM + 8 PCM or wavetable channels, extended channel 3)"), {
-        CH(DIV_SYSTEM_YM2612_MSDK_EXT, 1.0f, 0, ""),
-        CH(DIV_SYSTEM_SMS, 0.68f, 0, ""),
+      _("Sega Genesis (with Sega CD, MegaSampleDK: 5 FM + 8 samples or wavetables, 5 on the DAC and 3 on the PSG, extended channel 3)"), {
+        CH(DIV_SYSTEM_YM2612_MSDK_EXT, 1.0f, 0, "msdk17k=true\nmsdkGain=80"),
+        CH(DIV_SYSTEM_SMS, 0.68f, 0, "rgDac=true"),
         CH(DIV_SYSTEM_RF5C68, 1.0f, 0,
           "clockSel=2\n"
           "chipType=1\n"
@@ -204,9 +204,9 @@ void initSystemPresetsGameConsoles(std::vector<FurnaceGUISysCategory>& sysCatego
       }
     );
     SUB_ENTRY( // Registro Gamer: MegaSampleDK
-      _("Sega Genesis (with Sega CD, MegaSampleDK: 5 FM + 8 PCM or wavetable channels, extended channel 3, CSM on emulators only)"), {
-        CH(DIV_SYSTEM_YM2612_MSDK_CSM, 1.0f, 0, ""),
-        CH(DIV_SYSTEM_SMS, 0.68f, 0, ""),
+      _("Sega Genesis (with Sega CD, MegaSampleDK: 5 FM + 8 samples or wavetables, 5 on the DAC and 3 on the PSG, extended channel 3, CSM on emulators only)"), {
+        CH(DIV_SYSTEM_YM2612_MSDK_CSM, 1.0f, 0, "msdk17k=true\nmsdkGain=80"),
+        CH(DIV_SYSTEM_SMS, 0.68f, 0, "rgDac=true"),
         CH(DIV_SYSTEM_RF5C68, 1.0f, 0,
           "clockSel=2\n"
           "chipType=1\n"

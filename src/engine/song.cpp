@@ -1034,18 +1034,20 @@ void DivSong::recalcChans() {
     int firstChan=chans;
     chans+=chanCount;
     for (int j=0; j<chanCount; j++) {
+      // RG: MegaSampleDK com CSM: o canal do CSM é o último, com 5 ou com 8 canais de PCM
+      int sj=(system[i]==DIV_SYSTEM_YM2612_MSDK_CSM && j==chanCount-1 && j<16)?16:j;
       sysOfChan[chanIndex]=system[i];
       dispatchOfChan[chanIndex]=i;
       if (sysDef==NULL) {
         dispatchChanOfChan[chanIndex]=-1;
       } else if (j<sysDef->maxChans) {
-        dispatchChanOfChan[chanIndex]=j;
+        dispatchChanOfChan[chanIndex]=sj;
       } else {
         dispatchChanOfChan[chanIndex]=-1;
       }
       dispatchFirstChan[chanIndex]=firstChan;
       if (sysDef!=NULL) {
-        chanDef[chanIndex]=sysDef->getChanDef(j);
+        chanDef[chanIndex]=sysDef->getChanDef(sj);
         if (chanDef[chanIndex].insType[0]!=DIV_INS_NULL) {
           isInsTypePossible[chanDef[chanIndex].insType[0]]=true;
         }
