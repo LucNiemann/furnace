@@ -339,9 +339,9 @@ void DivExportMSDK::run() {
   std::vector<unsigned char> out;
   const char* id="MSDK";
   out.insert(out.end(),id,id+4);
-  // versão 2: DAC a 17,8 kHz, menos canais de PCM ou amostras no PSG. o resto sai na 1, que os players antigos abrem
-  p16(out,(usaPsg || nPcm<MSDK_VOICES || fm->rgRapido())?2:1);
-  p16(out,((loopTick>=0)?1:0)|(fm->rgOito()?2:0)|(fm->rgRapido()?4:0)|((nPcm<MSDK_VOICES)?(nPcm<<8):0));
+  // versão 2: DAC a 17,8 ou 26,6 kHz, menos canais de PCM ou amostras no PSG. o resto sai na 1, que os players antigos abrem
+  p16(out,(usaPsg || nPcm<MSDK_VOICES || fm->rgTaxa()>0)?2:1);
+  p16(out,((loopTick>=0)?1:0)|(fm->rgOito()?2:0)|((fm->rgTaxa()==1)?4:0)|((fm->rgTaxa()==2)?8:0)|((nPcm<MSDK_VOICES)?(nPcm<<8):0));
   p32(out,(unsigned int)(dispatchOf(sysFM)->chipClock+0.5));
   p32(out,(sysSN>=0)?(unsigned int)(dispatchOf(sysSN)->chipClock+0.5):0);
   p32(out,(unsigned int)(tickRate*65536.0+0.5));

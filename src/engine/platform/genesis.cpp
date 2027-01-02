@@ -2611,8 +2611,8 @@ void DivPlatformGenesis::setFlags(const DivConfig& flags) {
   }
   OPN2_SetMSW(&fm,msw?1:0);
   CHECK_CUSTOM_CLOCK;
-  rgMsdkRapido=flags.getBool("msdk17k",false);   // 5 canais em vez de 8: sobra tempo para somar a 17,8 kHz (Timer A de 3 em 3)
-  rgPcmRate=(rgXgm && !rgXgm2 && !rgMsdk)?14000:(chipClock/((rgMsdk && rgMsdkRapido)?432:576));
+  rgMsdkTaxa=flags.getBool("msdk27k",false)?2:(flags.getBool("msdk17k",false)?1:0);   // 2: a 26,6 kHz (Timer A de 2 em 2), ainda sem teste no console. 1:   // 5 canais em vez de 8: sobra tempo para somar a 17,8 kHz (Timer A de 3 em 3)
+  rgPcmRate=(rgXgm && !rgXgm2 && !rgMsdk)?14000:(chipClock/(rgMsdk?(576-144*rgMsdkTaxa):576));
   rgMsdkGain=flags.getInt("msdkGain",70);
   rgMsdk8=flags.getBool("msdk8",false);
   for (int i=0; i<128; i++) rgMsdkVol[i]=(i==0)?0.0:(rgMsdkGain/100.0*pow(10.0,-(127-i)*0.75/20.0));

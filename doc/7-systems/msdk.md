@@ -13,7 +13,7 @@ size | description
 -----|------------------------------------
   4  | "MSDK"
   2  | version. 1: 8 channels at 13317Hz, no samples on the PSG. 2: with the three things marked (v2) below
-  2  | flags. bit 0: loops. bit 1: each sample channel is rounded to 8 bits before mixing (like the ROM). bit 2 (v2): the DAC runs at YM2612 clock / 432 (17756Hz). bits 8 to 11 (v2): number of sample channels on the DAC (0 is 8)
+  2  | flags. bit 0: loops. bit 1: each sample channel is rounded to 8 bits before mixing (like the ROM). bit 2 (v2): the DAC runs at YM2612 clock / 432 (17756Hz). bit 3 (v2): the DAC runs at YM2612 clock / 288 (26633Hz). bits 8 to 11 (v2): number of sample channels on the DAC (0 is 8)
   4  | YM2612 clock
   4  | PSG clock (0: no PSG)
   4  | ticks per second * 65536
@@ -64,4 +64,4 @@ FF                          | end of the song (go back to the loop position, if 
 on the PSG channels (v2), the volume is 0 to 15 (2dB per step). add 16, 32 or 48 to it when the channel plays the first, second or third part of a sample shared by the three square channels. each sample value becomes the nearest of the 16 volume levels, and the square channel stays at period 1.
 samples on PSG channel 4 (noise) only sound in emulators and players: the console stays silent.
 
-unless flag bit 2 is set, samples on the DAC are played at YM2612 clock / 576 (13317Hz). the DAC enable and DAC data registers are never in the FM writes.
+unless flag bit 2 or 3 is set, samples on the DAC are played at YM2612 clock / 576 (13317Hz). the DAC enable and DAC data registers are never in the FM writes.

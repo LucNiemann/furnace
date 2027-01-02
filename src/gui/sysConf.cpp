@@ -136,9 +136,16 @@ bool FurnaceGUI::drawSysConf(int chan, int sysPos, DivSystem type, DivConfig& fl
         if (ImGui::IsItemHovered()) {
           ImGui::SetTooltip("%s",_("the samples share the DAC's 8 bits. lower this if loud parts distort.\nthe ROM compiler finds the best level by itself."));
         }
-        bool msdk17k=flags.getBool("msdk17k",false);
-        if (ImGui::Checkbox(_("Mix at 17.8kHz instead of 13.3kHz (brighter)"),&msdk17k)) {
-          e->lockSave([&]() { flags.set("msdk17k",msdk17k); });
+        int msdkTaxa=flags.getBool("msdk27k",false)?2:(flags.getBool("msdk17k",false)?1:0);
+        bool msdkMudou=false;
+        ImGui::Text(_("DAC mixing rate (MegaSampleDK):"));
+        ImGui::Indent();
+        if (ImGui::RadioButton(_("26.6kHz (best sound; not tested on the console yet)"),msdkTaxa==2)) { msdkTaxa=2; msdkMudou=true; }
+        if (ImGui::RadioButton(_("17.8kHz"),msdkTaxa==1)) { msdkTaxa=1; msdkMudou=true; }
+        if (ImGui::RadioButton(_("13.3kHz (the current ROM driver; duller)"),msdkTaxa==0)) { msdkTaxa=0; msdkMudou=true; }
+        ImGui::Unindent();
+        if (msdkMudou) {
+          e->lockSave([&]() { flags.set("msdk17k",msdkTaxa==1); flags.set("msdk27k",msdkTaxa==2); });
           altered=true;
         }
         ImGui::PushTextWrapPos(0.0f);

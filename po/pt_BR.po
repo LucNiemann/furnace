@@ -24795,8 +24795,17 @@ msgstr "sons diferentes demais para um arquivo só"
 msgid "MegaSampleDK export (Sega Mega Drive/Genesis).\nkeeps the 8 sample/wavetable channels apart, with the original samples, notes and volumes, plus the FM and PSG.\nplay it in the blog's Chiptune Player, where each of the 8 channels can be seen, muted and soloed."
 msgstr "Exporta para o MegaSampleDK (Mega Drive).\nguarda os 8 canais de amostra ou onda separados, com as amostras, notas e volumes originais, mais o FM e o PSG.\ntoque no Chiptune Player do blog, onde dá para ver, silenciar e solar cada um dos 8 canais."
 
-msgid "Mix at 17.8kHz instead of 13.3kHz (brighter)"
-msgstr "Somar a 17,8 kHz em vez de 13,3 (mais agudo)"
+msgid "DAC mixing rate (MegaSampleDK):"
+msgstr "Taxa da mistura no DAC (MegaSampleDK):"
+
+msgid "26.6kHz (best sound; not tested on the console yet)"
+msgstr "26,6 kHz (melhor som; ainda sem teste no console)"
+
+msgid "17.8kHz"
+msgstr "17,8 kHz"
+
+msgid "13.3kHz (the current ROM driver; duller)"
+msgstr "13,3 kHz (o driver da ROM de hoje; mais abafado)"
 
 msgid "These channels are best for drums and percussion. For melodies, use samples on the PSG square channels: they sound better."
 msgstr "Estes canais são melhores para bateria e percussão. Para melodias, use amostras nos canais de onda quadrada do PSG: a qualidade é superior."
