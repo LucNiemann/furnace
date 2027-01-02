@@ -186,6 +186,21 @@ void DivDispatchContainer::flush(size_t offset, size_t count) {
   }
 }
 
+// RG: filtro simétrico de 7 pontos (3 amostras de atraso)
+static void rgMaisAgudo(short* b, size_t n, short* ant, const float* c) {
+  float x[7];
+  for (int i=0; i<6; i++) x[i]=ant[i];
+  for (size_t i=0; i<n; i++) {
+    x[6]=b[i];
+    float y=c[0]*x[3]+c[1]*(x[2]+x[4])+c[2]*(x[1]+x[5])+c[3]*(x[0]+x[6]);
+    b[i]=(short)CLAMP(lrintf(y),-32768,32767);
+    for (int j=0; j<6; j++) x[j]=x[j+1];
+  }
+  for (int i=0; i<6; i++) ant[i]=(short)x[i];
+}
+static const float rgAgudoYM[4]={1.13268f,-0.05133f,0.01218f,-0.02719f};
+static const float rgAgudoSN[4]={1.34652f,-0.18296f,0.01372f,-0.00402f};
+
 void DivDispatchContainer::fillBuf(size_t runtotal, size_t offset, size_t size) {
   CHECK_MISSING_BUFS;
 
@@ -217,6 +232,7 @@ void DivDispatchContainer::fillBuf(size_t runtotal, size_t offset, size_t size) 
     blip_end_frame(bb[i],runtotal);
     blip_read_samples(bb[i],bbOut[i]+offset,size,0);
     dispatch->postProcess(bbOut[i]+offset,i,size,rateMemory);
+    if (rgAgudo) rgMaisAgudo(bbOut[i]+offset,size,rgAnt[i],(rgAgudo==2)?rgAgudoSN:rgAgudoYM);
   }
 }
 
@@ -225,6 +241,7 @@ void DivDispatchContainer::clear() {
     if (bb[i]!=NULL) blip_clear(bb[i]);
     temp[i]=0;
     prevSample[i]=0;
+    memset(rgAnt[i],0,sizeof(rgAnt[i]));
   }
 
   if (dispatch->getDCOffRequired() && hiPass) {
@@ -235,6 +252,21 @@ void DivDispatchContainer::clear() {
 void DivDispatchContainer::init(DivSystem sys, DivEngine* eng, int chanCount, double gotRate, const DivConfig& flags, bool isRender) {
   // quit if we already initialized
   if (dispatch!=NULL) return;
+
+  rgAgudo=0;
+  switch (sys) {
+    case DIV_SYSTEM_YM2612: case DIV_SYSTEM_YM2612_EXT: case DIV_SYSTEM_YM2612_CSM:
+    case DIV_SYSTEM_YM2612_DUALPCM: case DIV_SYSTEM_YM2612_DUALPCM_EXT:
+    case DIV_SYSTEM_YM2612_XGM: case DIV_SYSTEM_YM2612_XGM_EXT:
+    case DIV_SYSTEM_YM2612_MSDK: case DIV_SYSTEM_YM2612_MSDK_EXT: case DIV_SYSTEM_YM2612_MSDK_CSM:
+      rgAgudo=1;
+      break;
+    case DIV_SYSTEM_SMS:
+      rgAgudo=2;
+      break;
+    default:
+      break;
+  }
 
   // initialize chip
   switch (sys) {

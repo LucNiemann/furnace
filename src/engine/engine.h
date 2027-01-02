@@ -478,6 +478,10 @@ struct DivDispatchContainer {
   // temp: stores the current sample for delta calculation.
   // prevSample: stores the previous sample for delta calculation.
   int temp[DIV_MAX_OUTPUTS], prevSample[DIV_MAX_OUTPUTS];
+  // RG: o blip_buf corta agudo (1 dB em 5 kHz, 3 dB em 10 kHz). nos chips do Mega Drive, um filtro curto devolve o que falta
+  // em relação ao VGM no player (rgAgudo: 1=YM2612, 2=PSG, 0=nenhum). rgAnt: as 6 amostras anteriores de cada saída
+  int rgAgudo;
+  short rgAnt[DIV_MAX_OUTPUTS][6];
   // this is the same as bbIn, but has null pointers on unallocated outputs.
   short* bbInMapped[DIV_MAX_OUTPUTS];
   // allocates buffers for DivDispatch::acquire().
@@ -570,6 +574,8 @@ struct DivDispatchContainer {
     memset(bb,0,DIV_MAX_OUTPUTS*sizeof(blip_buffer_t*));
     memset(temp,0,DIV_MAX_OUTPUTS*sizeof(int));
     memset(prevSample,0,DIV_MAX_OUTPUTS*sizeof(int));
+    memset(rgAnt,0,sizeof(rgAnt));
+    rgAgudo=0;
     memset(bbIn,0,DIV_MAX_OUTPUTS*sizeof(short*));
     memset(bbInMapped,0,DIV_MAX_OUTPUTS*sizeof(short*));
     memset(bbOut,0,DIV_MAX_OUTPUTS*sizeof(short*));
